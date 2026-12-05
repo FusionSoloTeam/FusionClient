@@ -5215,13 +5215,13 @@ public:
 		for(auto Framebuffer : m_vFrameGenerationFramebuffers)
 			vkDestroyFramebuffer(m_VKDevice, Framebuffer, nullptr);
 		m_vFrameGenerationFramebuffers.clear();
-		vkDestroyFramebuffer(m_VKDevice, std::exchange(m_FrameGenerationMotionFramebuffer, VK_NULL_HANDLE), nullptr);
-		vkDestroyPipeline(m_VKDevice, std::exchange(m_FrameGenerationMotionPipeline, VK_NULL_HANDLE), nullptr);
-		vkDestroyPipeline(m_VKDevice, std::exchange(m_FrameGenerationOutputPipeline, VK_NULL_HANDLE), nullptr);
-		vkDestroyPipelineLayout(m_VKDevice, std::exchange(m_FrameGenerationLayout, VK_NULL_HANDLE), nullptr);
-		vkDestroyRenderPass(m_VKDevice, std::exchange(m_FrameGenerationMotionPass, VK_NULL_HANDLE), nullptr);
-		vkDestroyRenderPass(m_VKDevice, std::exchange(m_FrameGenerationOutputPass, VK_NULL_HANDLE), nullptr);
-		vkDestroyDescriptorPool(m_VKDevice, std::exchange(m_FrameGenerationPool, VK_NULL_HANDLE), nullptr);
+		vkDestroyFramebuffer(m_VKDevice, std::exchange(m_FrameGenerationMotionFramebuffer, (VkFramebuffer)0), nullptr);
+		vkDestroyPipeline(m_VKDevice, std::exchange(m_FrameGenerationMotionPipeline, (VkPipeline)0), nullptr);
+		vkDestroyPipeline(m_VKDevice, std::exchange(m_FrameGenerationOutputPipeline, (VkPipeline)0), nullptr);
+		vkDestroyPipelineLayout(m_VKDevice, std::exchange(m_FrameGenerationLayout, (VkPipelineLayout)0), nullptr);
+		vkDestroyRenderPass(m_VKDevice, std::exchange(m_FrameGenerationMotionPass, (VkRenderPass)0), nullptr);
+		vkDestroyRenderPass(m_VKDevice, std::exchange(m_FrameGenerationOutputPass, (VkRenderPass)0), nullptr);
+		vkDestroyDescriptorPool(m_VKDevice, std::exchange(m_FrameGenerationPool, (VkDescriptorPool)0), nullptr);
 		const auto DestroyImage = [this](SFrameGenerationImage &Image) {
 			vkDestroyImageView(m_VKDevice, Image.m_View, nullptr);
 			vkDestroyImage(m_VKDevice, Image.m_Image, nullptr);
