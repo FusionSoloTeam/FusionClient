@@ -199,6 +199,7 @@ MACRO_CONFIG_COL(TcOutlineGradientColor2, tc_outline_gradient_color2, 4288282496
 MACRO_CONFIG_INT(TcOutlineGradientSpeed, tc_outline_gradient_speed, 20, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Tile outline gradient scroll speed (0=static gradient)")
 MACRO_CONFIG_INT(TcOutlinePulsate, tc_outline_pulsate, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Pulse tile outlines to system audio")
 MACRO_CONFIG_INT(TcOutlinePulsateStrength, tc_outline_pulsate_strength, 50, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Tile outline pulsation strength")
+MACRO_CONFIG_COL(TcOutlinePulsateColor, tc_outline_pulsate_color, 4294967295, CFGFLAG_CLIENT | CFGFLAG_SAVE | CFGFLAG_COLALPHA, "Color tile outlines pulse toward (white-ish)")
 MACRO_CONFIG_INT(TcOutlinePulsateFilter, tc_outline_pulsate_filter, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Ignore the game's own audio and the filter list in outline pulsation")
 MACRO_CONFIG_STR(TcOutlinePulsateFilterList, tc_outline_pulsate_filter_list, 128, "discord.exe,ddnet.exe", CFGFLAG_CLIENT | CFGFLAG_SAVE, "Process names ignored by outline pulsation (comma separated)")
 MACRO_CONFIG_INT(TcOutlineAlpha, tc_outline_alpha, 0, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Transparency of all tile outlines (0 = opaque, 100 = invisible)")
@@ -330,6 +331,7 @@ MACRO_CONFIG_INT(TcProfileOverwriteClanWithEmpty, tc_profile_overwrite_clan_with
 MACRO_CONFIG_INT(TcRainbowTees, tc_rainbow_tees, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Turn on rainbow client side")
 MACRO_CONFIG_INT(TcRainbowHook, tc_rainbow_hook, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Rainbow hook")
 MACRO_CONFIG_INT(TcRainbowWeapon, tc_rainbow_weapon, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Rainbow Weapons")
+MACRO_CONFIG_INT(TcWeaponTeamColor, tc_weapon_team_color, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Color weapon sprites with team colors")
 
 MACRO_CONFIG_INT(TcRainbowOthers, tc_rainbow_others, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Turn on rainbow client side for others")
 MACRO_CONFIG_INT(TcRainbowMode, tc_rainbow_mode, 1, 1, 4, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Rainbow mode (1: rainbow, 2: pulse, 3: darkness, 4: random)")

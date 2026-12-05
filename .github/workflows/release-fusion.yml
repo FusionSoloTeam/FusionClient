@@ -177,6 +177,9 @@ jobs:
             libwavpack-dev \
             libwebsockets-dev \
             libx264-dev \
+            libvulkan-dev \
+            glslang-tools \
+            spirv-tools \
             ninja-build \
             pkg-config
 
@@ -185,7 +188,7 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=.
-          -DVULKAN=OFF
+          -DVULKAN=ON
           -DDISCORD=OFF
           -DTOOLS=OFF
           -DAUTOUPDATE=OFF
@@ -253,14 +256,15 @@ jobs:
             base-devel cmake ninja pkgconf rust python3 \
             curl openssl zlib tar gzip \
             ffmpeg freetype2 glew miniupnpc libnotify libogg opus opusfile libpng \
-            sdl2 sqlite libwebsockets x264 wavpack
+            sdl2 sqlite libwebsockets x264 wavpack \
+            vulkan-headers vulkan-icd-loader glslang spirv-tools
 
       - name: Configure
         run: >
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=.
-          -DVULKAN=OFF
+          -DVULKAN=ON
           -DDISCORD=OFF
           -DTOOLS=OFF
           -DAUTOUPDATE=OFF

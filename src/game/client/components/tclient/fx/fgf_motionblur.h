@@ -15,7 +15,8 @@ public:
 	void OnInit() override;
 	void OnReset() override;
 	void OnRender() override;
-	void RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, float Scale, const std::function<void(vec2, float, float)> &Draw);
+	// Track 0 is the default cursor, track 1 is the dynamic crosshair.
+	void RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, float Scale, const std::function<void(vec2, float, float)> &Draw, const ColorRGBA &TrailColor, int TrackId);
 private:
 	struct SSample
 	{
@@ -24,9 +25,9 @@ private:
 	};
 
 	std::vector<SSample> m_avTeePath[MAX_CLIENTS];
-	std::vector<SSample> m_vCrosshairPath;
+	std::vector<SSample> m_vCrosshairPath[2];
 
-	float m_LastCrosshairTime = -1.0f;
+	float m_LastCrosshairTime[2] = {-1.0f, -1.0f};
 
 	static vec2 PathAt(const std::vector<SSample> &vPath, float Time);
 	static void Prune(std::vector<SSample> &vPath, float Time, float Keep);

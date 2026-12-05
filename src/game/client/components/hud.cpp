@@ -991,30 +991,47 @@ void CHud::RenderCursor()
 	};
 	// only the own cursor gets a dynamic crosshair, others stay visible
 	if(!LocalCursor || !(g_Config.m_FcCrosshair && g_Config.m_FcCrosshairHideDefault))
-		GameClient()->m_FgfMotionBlur.RenderCrosshair(Center, TargetPos, Alpha, Scale, DrawCursor);
+		GameClient()->m_FgfMotionBlur.RenderCrosshair(Center, TargetPos, Alpha, Scale, DrawCursor, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), 0);
 }
 
 void CHud::RenderDynamicCrosshair()
 {
 	if(!g_Config.m_FcCrosshair)
 		return;
-	if(!GameClient()->m_Snap.m_pLocalCharacter)
-		return;
 
-	const int ActiveId = GameClient()->m_aLocalIds[g_Config.m_ClDummy];
-	if(ActiveId < 0 || ActiveId >= MAX_CLIENTS)
-		return;
-
+	// the dynamic crosshair must follow the same cursor as the default one: in demo
+	// playback the real (recorded) cursor comes from m_CursorInfo, not from local input
+	const bool LocalCursor = Client()->State() != IClient::STATE_DEMOPLAYBACK && GameClient()->m_Snap.m_pLocalCharacter;
 	const vec2 Center = GameClient()->m_Camera.m_Center;
 	const float Aspect = Graphics()->WorldAspect();
 
-	const vec2 AimPos = GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy];
-	const CScreenRect PrevScreen = Graphics()->GetScreen();
-	const CScreenRect MapRect = Graphics()->MapScreenToWorld(Center.x, Center.y, 100.0f, 100.0f, 100.0f, 0.0f, 0.0f, Aspect, 1.0f);
-	Graphics()->MapScreen(MapRect);
+	vec2 AimPos;
+	if(LocalCursor)
+	{
+		AimPos = GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy];
+	}
+	else
+	{
+		if(!g_Config.m_ClSpecCursor || !GameClient()->m_CursorInfo.IsAvailable())
+			return;
+		const bool RenderSpecCursor = (GameClient()->m_Snap.m_SpecInfo.m_Active && GameClient()->m_Snap.m_SpecInfo.m_SpectatorId != SPEC_FREEVIEW) || Client()->State() == IClient::STATE_DEMOPLAYBACK;
+		if(!RenderSpecCursor)
+			return;
+		const CScreenRect WorldRect = Graphics()->MapScreenToWorld(Center.x, Center.y, 100.0f, 100.0f, 100.0f, 0, 0, Aspect, 1.0f);
+		const vec2 HalfSize = Center - WorldRect.m_TopLeft;
+		const vec2 ScreenPos = (GameClient()->m_CursorInfo.WorldTarget() - Center) / GameClient()->m_Camera.m_RenderZoom;
+		const float ClampFactor = std::max({
+			1.0f,
+			absolute(ScreenPos.x / HalfSize.x),
+			absolute(ScreenPos.y / HalfSize.y),
+		});
+		AimPos = ScreenPos / ClampFactor + Center;
+	}
+
+	const int ActiveId = GameClient()->m_aLocalIds[g_Config.m_ClDummy];
 
 	float Target = 0.0f;
-	if(g_Config.m_FcCrosshairRotate && GameClient()->m_Snap.m_aCharacters[ActiveId].m_Active)
+	if(ActiveId >= 0 && ActiveId < MAX_CLIENTS && g_Config.m_FcCrosshairRotate && GameClient()->m_Snap.m_aCharacters[ActiveId].m_Active)
 	{
 		const CNetObj_Character *pPrev = &GameClient()->m_Snap.m_aCharacters[ActiveId].m_Prev;
 		const CNetObj_Character *pCur = &GameClient()->m_Snap.m_aCharacters[ActiveId].m_Cur;
@@ -1053,88 +1070,98 @@ void CHud::RenderDynamicCrosshair()
 	const float Gap = (float)g_Config.m_FcCrosshairGap;
 	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcCrosshairColor, true));
 
-	const auto Bar = [&](vec2 A, vec2 B, float W) {
-		const vec2 Delta = B - A;
-		const float Len = length(Delta);
-		if(Len < 0.001f)
+	const auto DrawAt = [&](vec2 Pos, float Alpha2, float) {
+		const float ColorAlpha = Color.a * Alpha2;
+		if(ColorAlpha <= 0.0f)
 			return;
-		const vec2 Dir = Delta / Len;
-		const vec2 Side(-Dir.y, Dir.x);
-		const vec2 Half = Side * (W * 0.5f);
-		const IGraphics::CFreeformItem Item(A + Half, B + Half, A - Half, B - Half);
-		Graphics()->QuadsDrawFreeform(&Item, 1);
-	};
-	const auto Arm = [&](float Angle, float R) {
-		Bar(AimPos + direction(Angle) * Gap, AimPos + direction(Angle) * R, Thickness);
-	};
-	const auto Polygon = [&](int Num, float R, float AngleOffset) {
-		vec2 aVerts[32];
-		if(Num > 32)
-			Num = 32;
-		for(int i = 0; i < Num; i++)
-			aVerts[i] = AimPos + direction(AngleOffset + i * (2.0f * pi / Num)) * R;
-		for(int i = 0; i < Num; i++)
-			Bar(aVerts[i], aVerts[(i + 1) % Num], Thickness);
-	};
-	const auto FillPoly = [&](int Num, float R, float AngleOffset) {
-		vec2 aVerts[32];
-		if(Num > 32)
-			Num = 32;
-		for(int i = 0; i < Num; i++)
-			aVerts[i] = AimPos + direction(AngleOffset + i * (2.0f * pi / Num)) * R;
-		for(int i = 0; i < Num; i++)
-		{
-			const IGraphics::CFreeformItem Item(AimPos, AimPos, aVerts[i], aVerts[(i + 1) % Num]);
+		const auto Bar = [&](vec2 A, vec2 B, float W) {
+			const vec2 Delta = B - A;
+			const float Len = length(Delta);
+			if(Len < 0.001f)
+				return;
+			const vec2 Dir = Delta / Len;
+			const vec2 Side(-Dir.y, Dir.x);
+			const vec2 Half = Side * (W * 0.5f);
+			const IGraphics::CFreeformItem Item(A + Half, B + Half, A - Half, B - Half);
 			Graphics()->QuadsDrawFreeform(&Item, 1);
+		};
+		const auto Arm = [&](float Angle, float R) {
+			Bar(Pos + direction(Angle) * Gap, Pos + direction(Angle) * R, Thickness);
+		};
+		const auto Polygon = [&](int Num, float R, float AngleOffset) {
+			vec2 aVerts[32];
+			if(Num > 32)
+				Num = 32;
+			for(int i = 0; i < Num; i++)
+				aVerts[i] = Pos + direction(AngleOffset + i * (2.0f * pi / Num)) * R;
+			for(int i = 0; i < Num; i++)
+				Bar(aVerts[i], aVerts[(i + 1) % Num], Thickness);
+		};
+		const auto FillPoly = [&](int Num, float R, float AngleOffset) {
+			vec2 aVerts[32];
+			if(Num > 32)
+				Num = 32;
+			for(int i = 0; i < Num; i++)
+				aVerts[i] = Pos + direction(AngleOffset + i * (2.0f * pi / Num)) * R;
+			for(int i = 0; i < Num; i++)
+			{
+				const IGraphics::CFreeformItem Item(Pos, Pos, aVerts[i], aVerts[(i + 1) % Num]);
+				Graphics()->QuadsDrawFreeform(&Item, 1);
+			}
+		};
+		const auto ShapePoly = [&](int Num, float R, float AngleOffset) {
+			if(g_Config.m_FcCrosshairFilled)
+				FillPoly(Num, R, AngleOffset);
+			else
+				Polygon(Num, R, AngleOffset);
+		};
+
+		Graphics()->TextureClear();
+		Graphics()->QuadsBegin();
+		Graphics()->SetColor(Color.r, Color.g, Color.b, ColorAlpha);
+
+		switch(g_Config.m_FcCrosshairShape)
+		{
+		case 0: // ring
+			ShapePoly(16, Size, Rotation);
+			break;
+		case 1: // cross
+			for(int i = 0; i < 4; i++)
+				Arm(Rotation + i * (pi / 2.0f), Size);
+			break;
+		case 2: // X
+			for(int i = 0; i < 4; i++)
+				Arm(Rotation + pi / 4.0f + i * (pi / 2.0f), Size);
+			break;
+		case 3: // reticle
+			for(int i = 0; i < 4; i++)
+				Arm(Rotation + i * (pi / 2.0f), Size);
+			for(int i = 0; i < 4; i++)
+				Arm(Rotation + pi / 4.0f + i * (pi / 2.0f), Size * 0.5f);
+			break;
+		case 4: // square
+			ShapePoly(4, Size, Rotation + pi / 4.0f);
+			break;
+		case 5: // diamond
+			ShapePoly(4, Size, Rotation);
+			break;
+		case 6: // triangle
+			ShapePoly(3, Size, Rotation - pi / 2.0f);
+			break;
+		case 7: // dot
+			Graphics()->DrawCircle(Pos.x, Pos.y, std::max(Thickness * 1.5f, Size * 0.15f), 24);
+			break;
+		default:
+			break;
 		}
-	};
-	const auto ShapePoly = [&](int Num, float R, float AngleOffset) {
-		if(g_Config.m_FcCrosshairFilled)
-			FillPoly(Num, R, AngleOffset);
-		else
-			Polygon(Num, R, AngleOffset);
+
+		Graphics()->QuadsEnd();
 	};
 
-	Graphics()->TextureClear();
-	Graphics()->QuadsBegin();
-	Graphics()->SetColor(Color.r, Color.g, Color.b, Color.a);
-
-	switch(g_Config.m_FcCrosshairShape)
-	{
-	case 0: // ring
-		ShapePoly(16, Size, Rotation);
-		break;
-	case 1: // cross
-		for(int i = 0; i < 4; i++)
-			Arm(Rotation + i * (pi / 2.0f), Size);
-		break;
-	case 2: // X
-		for(int i = 0; i < 4; i++)
-			Arm(Rotation + pi / 4.0f + i * (pi / 2.0f), Size);
-		break;
-	case 3: // reticle
-		for(int i = 0; i < 4; i++)
-			Arm(Rotation + i * (pi / 2.0f), Size);
-		for(int i = 0; i < 4; i++)
-			Arm(Rotation + pi / 4.0f + i * (pi / 2.0f), Size * 0.5f);
-		break;
-	case 4: // square
-		ShapePoly(4, Size, Rotation + pi / 4.0f);
-		break;
-	case 5: // diamond
-		ShapePoly(4, Size, Rotation);
-		break;
-	case 6: // triangle
-		ShapePoly(3, Size, Rotation - pi / 2.0f);
-		break;
-	case 7: // dot
-		Graphics()->DrawCircle(AimPos.x, AimPos.y, std::max(Thickness * 1.5f, Size * 0.15f), 24);
-		break;
-	default:
-		break;
-	}
-
-	Graphics()->QuadsEnd();
+	const CScreenRect PrevScreen = Graphics()->GetScreen();
+	const CScreenRect MapRect = Graphics()->MapScreenToWorld(Center.x, Center.y, 100.0f, 100.0f, 100.0f, 0.0f, 0.0f, Aspect, 1.0f);
+	Graphics()->MapScreen(MapRect);
+	GameClient()->m_FgfMotionBlur.RenderCrosshair(Center, AimPos, 1.0f, 1.0f, DrawAt, Color, 1);
 	Graphics()->MapScreen(PrevScreen);
 }
 

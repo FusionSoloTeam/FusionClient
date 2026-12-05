@@ -674,6 +674,9 @@ void CPlayers::RenderHook(
 
 	// TClient
 	bool Local = GameClient()->m_Snap.m_LocalClientId == ClientId;
+	// Fusion: tentacles replace the hook rope for the local tee
+	if(Local && g_Config.m_FcTentacles > 0 && g_Config.m_FcTentaclesHideHook > 0)
+		return;
 	bool DontOthers = !g_Config.m_TcRainbowOthers && !Local;
 	if(g_Config.m_TcRainbowHook && !DontOthers)
 		Graphics()->SetColor(GameClient()->m_Rainbow.m_RainbowColor.WithAlpha(Alpha));
@@ -935,6 +938,12 @@ void CPlayers::RenderPlayer(
 			ColorRGBA CallerColor = ColorRGBA(1.0f, 1.0f, 1.0f, Alpha);
 			if(g_Config.m_TcRainbowWeapon && !DontOthers)
 				CallerColor = GameClient()->m_Rainbow.m_RainbowColor.WithAlpha(Alpha);
+			else if(g_Config.m_TcWeaponTeamColor && ClientId >= 0)
+			{
+				const int WeaponTeam = GameClient()->m_Teams.Team(ClientId);
+				if(WeaponTeam > TEAM_FLOCK)
+					CallerColor = GameClient()->GetDDTeamColor(WeaponTeam, 0.75f).WithAlpha(Alpha);
+			}
 
 			if(g_Config.m_TcRenderWeaponsAsGun && (Player.m_Weapon == WEAPON_SHOTGUN || Player.m_Weapon == WEAPON_GRENADE || Player.m_Weapon == WEAPON_LASER))
 			{

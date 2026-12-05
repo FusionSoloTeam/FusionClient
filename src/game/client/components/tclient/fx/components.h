@@ -15,6 +15,8 @@
 #include "hooktentacle.h"
 #include "hooktroll.h"
 #include "hookwind.h"
+#include "interactive_pet.h"
+#include "tee_tentacles.h"
 #include "lightning.h"
 
 #endif

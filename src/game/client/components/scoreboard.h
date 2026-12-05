@@ -14,6 +14,15 @@
 #include <map>
 #include <string>
 
+// Per-player overrides for the celestial aura: halo/wings on/off and wing style.
+// -1 means "follow the global config", otherwise the forced value.
+struct SPlayerAuraSettings
+{
+	int m_Halo = -1;
+	int m_Wings = -1;
+	int m_WingsType = -1;
+};
+
 class CScoreboard : public CComponent
 {
 	struct CScoreboardRenderState
@@ -48,10 +57,16 @@ class CScoreboard : public CComponent
 	void LoadSkins();
 	void SaveSkins() const;
 
+	void SetPlayerAuraSettings(const char *pName, const SPlayerAuraSettings &Settings);
+	void LoadAura();
+	void SaveAura() const;
+
 	std::map<std::string, std::string> m_Notes;
 	bool m_NotesDirty = false;
 	std::map<std::string, std::string> m_Skins;
 	bool m_SkinsDirty = false;
+	std::map<std::string, SPlayerAuraSettings> m_AuraSettings;
+	bool m_AuraDirty = false;
 
 	bool m_Active;
 
@@ -70,8 +85,14 @@ class CScoreboard : public CComponent
 		CButtonContainer m_FriendAction;
 		CButtonContainer m_MuteAction;
 		CButtonContainer m_EmoticonAction;
+		CButtonContainer m_CopySkinAction;
+		CButtonContainer m_CopyColorAction;
+		CButtonContainer m_InviteAction;
 
 		CButtonContainer m_SpectateButton;
+		CButtonContainer m_HaloAction;
+		CButtonContainer m_WingsAction;
+		CButtonContainer m_WingStyleAction;
 
 		int m_ClientId;
 		bool m_IsLocal;
@@ -134,6 +155,7 @@ public:
 
 	bool IsActive() const;
 	const char *PlayerGameSkin(const char *pName) const;
+	SPlayerAuraSettings AuraSettings(const char *pName) const;
 };
 
 #endif

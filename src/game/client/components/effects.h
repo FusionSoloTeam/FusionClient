@@ -32,7 +32,7 @@ public:
 	void SkidTrail(vec2 Pos, vec2 Vel, int Direction, float Alpha, float Volume);
 	void Explosion(vec2 Pos, float Alpha);
 	void HammerHit(vec2 Pos, float Alpha, float Volume);
-	void AirJump(vec2 Pos, float Alpha, float Volume);
+	void AirJump(vec2 Pos, float Alpha, float Volume, bool HideParticles = false);
 	void DamageIndicator(vec2 Pos, vec2 Dir, float Alpha);
 	void PlayerSpawn(vec2 Pos, float Alpha, float Volume);
 	void PlayerDeath(vec2 Pos, int ClientId, float Alpha);

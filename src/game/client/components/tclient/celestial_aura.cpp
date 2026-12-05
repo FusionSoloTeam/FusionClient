@@ -6,6 +6,7 @@
 #include <engine/image.h>
 #include <engine/shared/config.h>
 
+#include <game/client/components/scoreboard.h>
 #include <game/client/components/tclient/fx/fgf_glow.h>
 #include <game/client/gameclient.h>
 
@@ -17,7 +18,6 @@ namespace
 constexpr float HALO_RADIUS = 21.0f;
 constexpr float HALO_HEAD_GAP = 9.0f;
 constexpr float TEE_HEAD_TOP = 32.0f;
-constexpr float WING_SHOULDER_Y = -12.0f;
 constexpr float RING_TEXTURE_FACTOR = 1.25f;
 
 const ColorRGBA HALO_AMBER(1.0f, 0.36f, 0.05f, 1.0f);
@@ -49,6 +49,89 @@ ColorRGBA WarmHighlight(ColorRGBA Color, float Amount)
 		std::min(1.0f, Color.b * 0.66f + 0.08f),
 		Color.a);
 	return LerpColor(Color, Warm, std::clamp(Amount, 0.0f, 1.0f));
+}
+
+SWingPalette GetWingPalette(int Type)
+{
+	// crimson (default)
+	SWingPalette Pal = {
+		ColorRGBA(0.44f, 0.08f, 0.22f, 1.0f),
+		ColorRGBA(0.17f, 0.02f, 0.12f, 1.0f),
+		ColorRGBA(0.78f, 0.20f, 0.38f, 1.0f),
+		ColorRGBA(0.64f, 0.13f, 0.31f, 1.0f),
+		ColorRGBA(0.46f, 0.05f, 0.28f, 1.0f),
+		ColorRGBA(0.34f, 0.03f, 0.24f, 1.0f),
+		ColorRGBA(0.92f, 0.44f, 0.54f, 1.0f),
+		ColorRGBA(0.82f, 0.31f, 0.45f, 1.0f),
+		ColorRGBA(0.70f, 0.15f, 0.38f, 1.0f),
+		ColorRGBA(0.56f, 0.09f, 0.32f, 1.0f),
+		ColorRGBA(0.99f, 0.90f, 0.90f, 1.0f),
+		ColorRGBA(0.97f, 0.82f, 0.85f, 1.0f),
+		ColorRGBA(0.95f, 0.66f, 0.74f, 1.0f),
+		ColorRGBA(0.88f, 0.54f, 0.66f, 1.0f),
+		ColorRGBA(0.94f, 0.42f, 0.26f, 1.0f),
+	};
+	if(Type == 1) // dragon - dark purple
+	{
+		Pal = {
+			ColorRGBA(0.30f, 0.11f, 0.46f, 1.0f),
+			ColorRGBA(0.11f, 0.04f, 0.20f, 1.0f),
+			ColorRGBA(0.58f, 0.25f, 0.76f, 1.0f),
+			ColorRGBA(0.45f, 0.15f, 0.58f, 1.0f),
+			ColorRGBA(0.32f, 0.09f, 0.46f, 1.0f),
+			ColorRGBA(0.22f, 0.05f, 0.34f, 1.0f),
+			ColorRGBA(0.74f, 0.40f, 0.84f, 1.0f),
+			ColorRGBA(0.63f, 0.29f, 0.73f, 1.0f),
+			ColorRGBA(0.50f, 0.19f, 0.65f, 1.0f),
+			ColorRGBA(0.41f, 0.13f, 0.54f, 1.0f),
+			ColorRGBA(0.86f, 0.69f, 0.97f, 1.0f),
+			ColorRGBA(0.79f, 0.59f, 0.92f, 1.0f),
+			ColorRGBA(0.79f, 0.45f, 0.90f, 1.0f),
+			ColorRGBA(0.71f, 0.37f, 0.83f, 1.0f),
+			ColorRGBA(0.56f, 0.28f, 0.80f, 1.0f),
+		};
+	}
+	else if(Type == 2) // void - fully dark antimatter
+	{
+		Pal = {
+			ColorRGBA(0.07f, 0.05f, 0.12f, 1.0f),
+			ColorRGBA(0.02f, 0.01f, 0.04f, 1.0f),
+			ColorRGBA(0.16f, 0.12f, 0.25f, 1.0f),
+			ColorRGBA(0.09f, 0.06f, 0.16f, 1.0f),
+			ColorRGBA(0.05f, 0.03f, 0.09f, 1.0f),
+			ColorRGBA(0.03f, 0.02f, 0.05f, 1.0f),
+			ColorRGBA(0.20f, 0.16f, 0.30f, 1.0f),
+			ColorRGBA(0.13f, 0.10f, 0.22f, 1.0f),
+			ColorRGBA(0.07f, 0.05f, 0.14f, 1.0f),
+			ColorRGBA(0.04f, 0.03f, 0.09f, 1.0f),
+			ColorRGBA(0.28f, 0.24f, 0.36f, 1.0f),
+			ColorRGBA(0.21f, 0.18f, 0.29f, 1.0f),
+			ColorRGBA(0.11f, 0.09f, 0.18f, 1.0f),
+			ColorRGBA(0.07f, 0.06f, 0.12f, 1.0f),
+			ColorRGBA(0.12f, 0.08f, 0.24f, 1.0f),
+		};
+	}
+	else if(Type == 3) // angel - white / light yellow
+	{
+		Pal = {
+			ColorRGBA(0.98f, 0.96f, 0.88f, 1.0f),
+			ColorRGBA(0.68f, 0.64f, 0.42f, 1.0f),
+			ColorRGBA(0.99f, 0.97f, 0.91f, 1.0f),
+			ColorRGBA(0.95f, 0.90f, 0.70f, 1.0f),
+			ColorRGBA(0.86f, 0.81f, 0.55f, 1.0f),
+			ColorRGBA(0.78f, 0.72f, 0.42f, 1.0f),
+			ColorRGBA(1.00f, 0.98f, 0.92f, 1.0f),
+			ColorRGBA(0.96f, 0.88f, 0.70f, 1.0f),
+			ColorRGBA(0.89f, 0.80f, 0.58f, 1.0f),
+			ColorRGBA(0.82f, 0.74f, 0.48f, 1.0f),
+			ColorRGBA(1.00f, 1.00f, 0.97f, 1.0f),
+			ColorRGBA(0.97f, 0.93f, 0.81f, 1.0f),
+			ColorRGBA(0.92f, 0.90f, 0.71f, 1.0f),
+			ColorRGBA(0.84f, 0.78f, 0.57f, 1.0f),
+			ColorRGBA(1.00f, 0.94f, 0.62f, 1.0f),
+		};
+	}
+	return Pal;
 }
 
 ColorRGBA Shade(ColorRGBA Color, float Factor)
@@ -193,12 +276,14 @@ void CCelestialAura::OnReset()
 	m_NextParticle = 0;
 	m_SpawnAccum = 0.0f;
 	m_Fade = 0.0f;
-	for(int i = 0; i < 2; i++)
+	for(int i = 0; i < MAX_TARGETS; i++)
 	{
 		m_aFlapPhase[i] = 0.0f;
 		m_aMoveAmt[i] = 0.0f;
 		m_aSpeed[i] = 0.0f;
 		m_aSpin[i] = 0.0f;
+		m_aRotAngle[i] = 0.0f;
+		m_aFold[i] = 0.0f;
 		m_aLastPos[i] = vec2(0.0f, 0.0f);
 		m_aLastPosValid[i] = false;
 		m_aHaloPos[i] = vec2(0.0f, 0.0f);
@@ -416,7 +501,7 @@ void CCelestialAura::DrawFeather(IGraphics::CTextureHandle Texture, const vec2 &
 	Graphics()->QuadsDrawTL(&Quad, 1);
 }
 
-void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Params, float WingScale)
+void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Params, float WingScale, const SWingPalette &Pal)
 {
 	const float S = (float)Side;
 	const float Alpha = Params.m_Alpha;
@@ -424,8 +509,10 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 	const float Time = Params.m_Time;
 	const float Highlight = 0.22f + 0.32f * Params.m_Pulse;
 
+	const float Fold = Params.m_Fold;
 	const auto Local = [&](float X, float Y) {
-		return Shoulder + vec2(X * S, Y) * WingScale;
+		const vec2 Rel = vec2(X * S, Y) * WingScale;
+		return Shoulder + rotate_radians(Rel, Params.m_Rot - Fold * 0.45f * S);
 	};
 
 	const vec2 Spine0 = Local(1.0f, -1.0f);
@@ -438,7 +525,7 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 
 	const float Stroke = std::sin(Flap);
 	const float LiftAngle = -Stroke * (0.040f + 0.170f * Move) * Anim * S;
-	const float Fold = (0.5f - 0.5f * Stroke) * (0.050f + 0.150f * Move) * Anim;
+	const float FoldSkew = (0.5f - 0.5f * Stroke) * (0.050f + 0.150f * Move) * Anim;
 
 	const auto SpinePoint = [&](float T) {
 		const float U = 1.0f - T;
@@ -448,18 +535,18 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		const float C = std::cos(LiftAngle);
 		const float Sn = std::sin(LiftAngle);
 		const vec2 Rot(Rel.x * C - Rel.y * Sn, Rel.x * Sn + Rel.y * C);
-		return Spine0 + vec2(Rot.x * (1.0f - Fold), Rot.y);
+		return Spine0 + vec2(Rot.x * (1.0f - FoldSkew), Rot.y);
 	};
 
 	const auto Hang = [&](float T) {
 		const float Base = mix(1.52f, 0.94f, std::pow(T, 0.85f));
 		const float Swing = std::sin(Flap - T * 1.75f);
-		return Base + Swing * (0.014f + 0.105f * Move) * Anim + Fold * 0.42f;
+		return Base + Swing * (0.014f + 0.105f * Move) * Anim + FoldSkew * 0.42f;
 	};
 
 	const auto SpanLength = [&](float T) {
 		const float Splay = 1.0f + Stroke * Move * (0.05f + 0.09f * T) * Anim;
-		return mix(30.0f, 56.0f, std::pow(T, 0.62f)) * WingScale * Splay;
+		return mix(30.0f, 56.0f, std::pow(T, 0.62f)) * WingScale * Splay * (1.0f - 0.45f * Fold);
 	};
 
 	struct SFeather
@@ -475,7 +562,7 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		const float Ang = Hang(T) + HashSigned(Seed) * 0.045f +
 			std::sin(Time * 0.62f + (float)Seed * 0.07f) * Wobble * Anim +
 			std::sin(Flap - T * 1.75f + Lag) * (0.010f + 0.060f * Move) * Anim;
-		const float Dir = S > 0.0f ? Ang : pi - Ang;
+		const float Dir = (S > 0.0f ? Ang : pi - Ang) + Params.m_Rot - Fold * 1.85f * S;
 		const float Breathe = 1.0f + std::sin(Flap - T * 2.15f + Lag) * (0.008f + 0.040f * Move) * Anim;
 		Out.m_Root = SpinePoint(T);
 		Out.m_Angle = Dir;
@@ -483,8 +570,8 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		Out.m_Width = WidthBias * WingScale;
 	};
 
-	const ColorRGBA MembTop(0.44f, 0.08f, 0.22f, 1.0f);
-	const ColorRGBA MembBottom(0.17f, 0.02f, 0.12f, 1.0f);
+	const ColorRGBA MembTop = Pal.MembTop;
+	const ColorRGBA MembBottom = Pal.MembBottom;
 
 	Graphics()->TextureClear();
 	Graphics()->QuadsBegin();
@@ -497,8 +584,8 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		const float T1 = (float)(i + 1) / MEMBRANE_STEPS;
 		const vec2 R0 = SpinePoint(T0);
 		const vec2 R1 = SpinePoint(T1);
-		const vec2 B0 = R0 + direction(S > 0.0f ? Hang(T0) : pi - Hang(T0)) * SpanLength(T0) * 0.58f;
-		const vec2 B1 = R1 + direction(S > 0.0f ? Hang(T1) : pi - Hang(T1)) * SpanLength(T1) * 0.58f;
+		const vec2 B0 = R0 + direction((S > 0.0f ? Hang(T0) : pi - Hang(T0)) + Params.m_Rot - Fold * 1.85f * S) * SpanLength(T0) * 0.58f;
+		const vec2 B1 = R1 + direction((S > 0.0f ? Hang(T1) : pi - Hang(T1)) + Params.m_Rot - Fold * 1.85f * S) * SpanLength(T1) * 0.58f;
 		const ColorRGBA Top = WithAlpha(MembTop, Alpha * 0.90f);
 		const ColorRGBA Bottom = WithAlpha(MembBottom, Alpha * 0.80f);
 		Graphics()->SetColor4(Top, Top, Bottom, Bottom);
@@ -522,8 +609,8 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		SFeather Feather;
 		Place(Tt, Seed, 0.055f, 1.0f, mix(13.5f, 17.5f, Tt), Feather);
 		const float Tone = Hash01(2000 + i * 53);
-		const ColorRGBA ColorRoot = LerpColor(ColorRGBA(0.78f, 0.20f, 0.38f, 1.0f), ColorRGBA(0.64f, 0.13f, 0.31f, 1.0f), Tone);
-		const ColorRGBA ColorTip = LerpColor(ColorRGBA(0.46f, 0.05f, 0.28f, 1.0f), ColorRGBA(0.34f, 0.03f, 0.24f, 1.0f), Tone);
+		const ColorRGBA ColorRoot = LerpColor(Pal.PrimaryRoot1, Pal.PrimaryRoot2, Tone);
+		const ColorRGBA ColorTip = LerpColor(Pal.PrimaryTip1, Pal.PrimaryTip2, Tone);
 		DrawFeather(m_FeatherTexture, Feather.m_Root, Feather.m_Angle, Feather.m_Length, Feather.m_Width, ColorRoot, ColorTip, Alpha * 0.99f, Highlight * 0.45f);
 	}
 
@@ -535,8 +622,8 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		SFeather Feather;
 		Place(Tt, Seed, 0.045f, 0.72f, mix(14.0f, 18.0f, Tt), Feather);
 		const float Tone = Hash01(4000 + i * 47);
-		const ColorRGBA ColorRoot = LerpColor(ColorRGBA(0.92f, 0.44f, 0.54f, 1.0f), ColorRGBA(0.82f, 0.31f, 0.45f, 1.0f), Tone);
-		const ColorRGBA ColorTip = LerpColor(ColorRGBA(0.70f, 0.15f, 0.38f, 1.0f), ColorRGBA(0.56f, 0.09f, 0.32f, 1.0f), Tone);
+		const ColorRGBA ColorRoot = LerpColor(Pal.SecondaryRoot1, Pal.SecondaryRoot2, Tone);
+		const ColorRGBA ColorTip = LerpColor(Pal.SecondaryTip1, Pal.SecondaryTip2, Tone);
 		DrawFeather(m_FeatherTexture, Feather.m_Root, Feather.m_Angle, Feather.m_Length, Feather.m_Width, ColorRoot, ColorTip, Alpha, Highlight * 0.85f);
 	}
 
@@ -555,8 +642,8 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 		Place(Tt, Seed, 0.040f, 0.60f, mix(17.0f, 21.0f, Tt), Feather);
 		Feather.m_Root.y -= 2.5f * WingScale;
 		const float Tone = Hash01(6000 + i * 43);
-		const ColorRGBA ColorRoot = LerpColor(ColorRGBA(0.99f, 0.90f, 0.90f, 1.0f), ColorRGBA(0.97f, 0.82f, 0.85f, 1.0f), Tone);
-		const ColorRGBA ColorTip = LerpColor(ColorRGBA(0.95f, 0.66f, 0.74f, 1.0f), ColorRGBA(0.88f, 0.54f, 0.66f, 1.0f), Tone);
+		const ColorRGBA ColorRoot = LerpColor(Pal.CovertRoot1, Pal.CovertRoot2, Tone);
+		const ColorRGBA ColorTip = LerpColor(Pal.CovertTip1, Pal.CovertTip2, Tone);
 		DrawFeather(m_FeatherRoundTexture, Feather.m_Root, Feather.m_Angle, Feather.m_Length, Feather.m_Width, ColorRoot, ColorTip, Alpha, Highlight * 1.25f);
 	}
 
@@ -568,6 +655,7 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 
 void CCelestialAura::DrawHalo(const vec2 &Center, const SParams &Params, float HaloScale)
 {
+	const ColorRGBA HaloBase = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHaloColor, true));
 	const float Time = Params.m_Time;
 	const float Alpha = Params.m_Alpha;
 	const float Anim = Params.m_Anim;
@@ -588,7 +676,8 @@ void CCelestialAura::DrawHalo(const vec2 &Center, const SParams &Params, float H
 		for(int i = 0; i < 3; i++)
 		{
 			const float R = Radius * s_aSizes[i] * (1.0f + 0.05f * std::sin(Time * 0.85f + i * 1.9f) * Anim);
-			Graphics()->SetColor(1.0f, 0.46f + 0.06f * i, 0.15f + 0.03f * i, s_aAlphas[i] * Glow * Alpha * Pulse);
+			const float T = std::clamp(0.6f - 0.18f * i, 0.3f, 1.0f);
+			Graphics()->SetColor(std::min(1.0f, HaloBase.r * T + 0.25f), std::min(1.0f, HaloBase.g * T + 0.12f), HaloBase.b * T, s_aAlphas[i] * Glow * Alpha * Pulse);
 			const IGraphics::CQuadItem Quad(Center.x - R, Center.y - R, R * 2.0f, R * 2.0f);
 			Graphics()->QuadsDrawTL(&Quad, 1);
 		}
@@ -627,7 +716,7 @@ void CCelestialAura::DrawHalo(const vec2 &Center, const SParams &Params, float H
 			const vec2 P = Center + vec2(X2, Y1) * Radius * Persp;
 			const float Size = Radius * 0.175f * Persp;
 
-			const ColorRGBA Color = ColorRGBA(1.0f, 0.84f + 0.10f * Z2, 0.42f + 0.16f * Z2, 1.0f);
+			const ColorRGBA Color = ColorRGBA(std::min(1.0f, HaloBase.r * 1.06f + 0.04f), std::min(1.0f, HaloBase.g * 1.05f + 0.06f), std::min(1.0f, HaloBase.b * 0.9f + 0.14f), 1.0f);
 			Graphics()->SetColor(WithAlpha(Color, 0.62f * Depth * Alpha * Pulse));
 
 			const IGraphics::CQuadItem Quad(P.x - Size, P.y - Size, Size * 2.0f, Size * 2.0f);
@@ -649,27 +738,45 @@ void CCelestialAura::OnRender()
 		return;
 
 	const bool Enabled = g_Config.m_FcCelestial != 0;
-	int aIds[2] = {GameClient()->m_aLocalIds[0], g_Config.m_FcCelestialDummy ? GameClient()->m_aLocalIds[1] : -1};
 
-	bool AnyVisible = false;
-	if(Enabled)
+	// gather the targets: the local tee, the optional dummy, and any player with
+	// explicit per-player halo/wings overrides
+	int aTargets[MAX_TARGETS] = {};
+	int TargetCount = 0;
+	auto AddTarget = [&](int Id)
 	{
-		for(int i = 0; i < 2; i++)
-		{
-			const int Id = aIds[i];
-			if(Id < 0 || Id >= MAX_CLIENTS || (i == 1 && Id == aIds[0]))
-				continue;
-			if(GameClient()->m_aClients[Id].m_Active && GameClient()->m_Snap.m_aCharacters[Id].m_Active)
-			{
-				AnyVisible = true;
-				break;
-			}
-		}
+		if(Id < 0 || Id >= MAX_CLIENTS || TargetCount >= MAX_TARGETS)
+			return;
+		for(int i = 0; i < TargetCount; i++)
+			if(aTargets[i] == Id)
+				return;
+		if(!GameClient()->m_aClients[Id].m_Active || !GameClient()->m_Snap.m_aCharacters[Id].m_Active)
+			return;
+		aTargets[TargetCount] = Id;
+		TargetCount++;
+	};
+	AddTarget(GameClient()->m_aLocalIds[0]);
+	AddTarget(g_Config.m_FcCelestialDummy ? GameClient()->m_aLocalIds[1] : -1);
+	for(int Id = 0; Id < MAX_CLIENTS; Id++)
+	{
+		const SPlayerAuraSettings Settings = GameClient()->m_Scoreboard.AuraSettings(GameClient()->m_aClients[Id].m_aName);
+		if(Settings.m_Halo != -1 || Settings.m_Wings != -1 || Settings.m_WingsType != -1)
+			AddTarget(Id);
 	}
-	else
+
+	// a target is visible if its effective halo/wings/particles are on
+	bool AnyVisible = false;
+	for(int i = 0; i < TargetCount; i++)
 	{
-		aIds[0] = -1;
-		aIds[1] = -1;
+		const SPlayerAuraSettings Settings = GameClient()->m_Scoreboard.AuraSettings(GameClient()->m_aClients[aTargets[i]].m_aName);
+		const bool bHalo = Settings.m_Halo == -1 ? (Enabled && g_Config.m_FcCelestialHalo != 0) : (Settings.m_Halo == 1);
+		const bool bWings = Settings.m_Wings == -1 ? (Enabled && g_Config.m_FcCelestialWings != 0) : (Settings.m_Wings == 1);
+		const bool bParticles = Enabled && g_Config.m_FcCelestialParticles != 0 && g_Config.m_FcCelestialDensity > 0;
+		if(bHalo || bWings || bParticles)
+		{
+			AnyVisible = true;
+			break;
+		}
 	}
 
 	const float Dt = std::clamp(Client()->RenderFrameTime(), 0.0f, 0.1f);
@@ -692,26 +799,54 @@ void CCelestialAura::OnRender()
 	const float WingScale = g_Config.m_FcCelestialWingScale / 100.0f;
 	const float Density = g_Config.m_FcCelestialDensity / 100.0f;
 
-	const bool bHalo = g_Config.m_FcCelestialHalo != 0;
-	const bool bWings = g_Config.m_FcCelestialWings != 0;
-	const bool bParticles = g_Config.m_FcCelestialParticles != 0 && Density > 0.0f;
+	const bool bRotate = g_Config.m_FcWingsRotate != 0;
 
-	for(int i = 0; i < 2; i++)
+	for(int i = 0; i < TargetCount; i++)
 	{
-		const int Id = aIds[i];
-		if(Id < 0 || Id >= MAX_CLIENTS || (i == 1 && Id == aIds[0]))
-			continue;
-		if(!GameClient()->m_aClients[Id].m_Active || !GameClient()->m_Snap.m_aCharacters[Id].m_Active)
+		const int Id = aTargets[i];
+		const SPlayerAuraSettings AuraSettings = GameClient()->m_Scoreboard.AuraSettings(GameClient()->m_aClients[Id].m_aName);
+
+		const bool bHalo = AuraSettings.m_Halo == -1 ? (Enabled && g_Config.m_FcCelestialHalo != 0) : (AuraSettings.m_Halo == 1);
+		const bool bWings = AuraSettings.m_Wings == -1 ? (Enabled && g_Config.m_FcCelestialWings != 0) : (AuraSettings.m_Wings == 1);
+		const bool bParticles = Enabled && g_Config.m_FcCelestialParticles != 0 && Density > 0.0f;
+		const SWingPalette Pal = GetWingPalette(AuraSettings.m_WingsType != -1 ? AuraSettings.m_WingsType : g_Config.m_FcWingsType);
+
+		if(!bHalo && !bWings && !bParticles)
 			continue;
 
 		const vec2 Pos = GameClient()->m_aClients[Id].m_RenderPos;
 
 		if(m_aLastPosValid[i])
 		{
-			const float RawSpeed = length(Pos - m_aLastPos[i]) / std::max(Dt, 0.0001f);
+			const vec2 Velocity = (Pos - m_aLastPos[i]) / std::max(Dt, 0.0001f);
+			const float RawSpeed = length(Velocity);
 			m_aSpeed[i] = mix(m_aSpeed[i], RawSpeed, std::clamp(Dt * 3.0f, 0.0f, 1.0f));
+
+			// wings fold up while the tee is falling (velocity mostly downward)
+			const bool Falling = Velocity.y > 170.0f;
+			const float FoldTarget = Falling ? 1.0f : 0.0f;
+			m_aFold[i] = mix(m_aFold[i], FoldTarget, 1.0f - std::exp(-Dt * (Falling ? 9.0f : 3.5f)));
 			const float Target = std::clamp(m_aSpeed[i] / 520.0f, 0.0f, 1.0f);
 			m_aMoveAmt[i] = mix(m_aMoveAmt[i], Target, std::clamp(Dt * (Target > m_aMoveAmt[i] ? 2.0f : 1.1f), 0.0f, 1.0f));
+
+			if(bRotate)
+			{
+				// the wings lean only with horizontal motion, scaled by how fast the tee is moving:
+				// low speed keeps the wings nearly level
+				const float SpeedFactor = std::clamp(m_aSpeed[i] / 520.0f, 0.0f, 1.0f);
+				float TargetRot = 0.0f;
+				if(std::abs(Velocity.x) > 10.0f && SpeedFactor > 0.02f)
+				{
+					const float RawTilt = atan2(Velocity.x, 260.0f) * SpeedFactor;
+					TargetRot = std::clamp(RawTilt, -pi / 6, pi / 6); // never past 30 degrees
+				}
+				float DeltaRot = TargetRot - m_aRotAngle[i];
+				while(DeltaRot > pi)
+					DeltaRot -= 2.0f * pi;
+				while(DeltaRot < -pi)
+					DeltaRot += 2.0f * pi;
+				m_aRotAngle[i] += DeltaRot * std::clamp(Dt * 6.0f, 0.0f, 1.0f);
+			}
 		}
 		m_aLastPos[i] = Pos;
 		m_aLastPosValid[i] = true;
@@ -742,7 +877,7 @@ void CCelestialAura::OnRender()
 		}
 
 		const vec2 HaloCenter = m_aHaloPos[i];
-		const vec2 Shoulder = Pos + vec2(0.0f, WING_SHOULDER_Y);
+		const vec2 Shoulder = Pos + vec2(0.0f, -(float)g_Config.m_FcWingsHeight);
 
 		SParams Params;
 		Params.m_Alpha = m_Fade;
@@ -753,6 +888,8 @@ void CCelestialAura::OnRender()
 		Params.m_Flap = m_aFlapPhase[i];
 		Params.m_Move = m_aMoveAmt[i];
 		Params.m_Spin = m_aSpin[i];
+		Params.m_Rot = bRotate ? m_aRotAngle[i] : 0.0f;
+		Params.m_Fold = m_aFold[i];
 
 		if(bParticles)
 		{
@@ -774,7 +911,8 @@ void CCelestialAura::OnRender()
 			{
 				const vec2 HazeCenter = Shoulder + vec2((float)Side * 30.0f * WingScale, -30.0f * WingScale);
 				const float HazeRadius = 54.0f * WingScale;
-				Graphics()->SetColor(0.94f, 0.42f, 0.26f, 0.045f * Glow * Params.m_Alpha * Params.m_Pulse);
+				const ColorRGBA HazeColor = Pal.Haze;
+				Graphics()->SetColor(HazeColor.r, HazeColor.g, HazeColor.b, 0.045f * Glow * Params.m_Alpha * Params.m_Pulse);
 				const IGraphics::CQuadItem Haze(HazeCenter.x - HazeRadius, HazeCenter.y - HazeRadius, HazeRadius * 2.0f, HazeRadius * 2.0f);
 				Graphics()->QuadsDrawTL(&Haze, 1);
 			}
@@ -786,8 +924,8 @@ void CCelestialAura::OnRender()
 		if(bWings)
 		{
 			Graphics()->BlendNormal();
-			DrawWing(-1, Shoulder, Params, WingScale);
-			DrawWing(1, Shoulder, Params, WingScale);
+			DrawWing(-1, Shoulder, Params, WingScale, Pal);
+			DrawWing(1, Shoulder, Params, WingScale, Pal);
 			Graphics()->TextureClear();
 		}
 

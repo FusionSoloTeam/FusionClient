@@ -31,8 +31,10 @@ static constexpr float MARGIN = 10.0f;
 
 static constexpr const char *PLAYER_NOTES_FILE = "player_notes.txt";
 static constexpr const char *PLAYER_SKINS_FILE = "player_skins.txt";
+static constexpr const char *PLAYER_AURA_FILE = "player_aura.txt";
 static constexpr int MAX_PLAYER_NOTE_LENGTH = 128;
 static constexpr int MAX_PLAYER_SKIN_LENGTH = 64;
+static constexpr int MAX_PLAYER_AURA_LENGTH = 32;
 
 CScoreboard::CScoreboard()
 {
@@ -117,6 +119,7 @@ void CScoreboard::OnInit()
 	m_DeadTeeTexture = Graphics()->LoadTexture("deadtee.png", IStorage::TYPE_ALL);
 	LoadNotes();
 	LoadSkins();
+	LoadAura();
 }
 
 void CScoreboard::OnReset()
@@ -152,6 +155,8 @@ void CScoreboard::OnShutdown()
 		SaveNotes();
 	if(m_SkinsDirty)
 		SaveSkins();
+	if(m_AuraDirty)
+		SaveAura();
 	ResetTexts();
 }
 
@@ -263,6 +268,76 @@ void CScoreboard::LoadSkins()
 void CScoreboard::SaveSkins() const
 {
 	SavePlayerDataFile(Storage(), PLAYER_SKINS_FILE, m_Skins);
+}
+
+SPlayerAuraSettings CScoreboard::AuraSettings(const char *pName) const
+{
+	if(pName == nullptr || pName[0] == '\0')
+		return SPlayerAuraSettings();
+	const auto It = m_AuraSettings.find(pName);
+	if(It == m_AuraSettings.end())
+		return SPlayerAuraSettings();
+	return It->second;
+}
+
+void CScoreboard::SetPlayerAuraSettings(const char *pName, const SPlayerAuraSettings &Settings)
+{
+	if(pName == nullptr || pName[0] == '\0')
+		return;
+	if(Settings.m_Halo == -1 && Settings.m_Wings == -1 && Settings.m_WingsType == -1)
+	{
+		m_AuraSettings.erase(pName);
+	}
+	else
+	{
+		m_AuraSettings[pName] = Settings;
+	}
+	m_AuraDirty = true;
+}
+
+void CScoreboard::LoadAura()
+{
+	std::map<std::string, std::string> Entries;
+	LoadPlayerDataFile(Storage(), PLAYER_AURA_FILE, Entries, MAX_PLAYER_AURA_LENGTH);
+
+	m_AuraSettings.clear();
+	for(const auto &[Name, Value] : Entries)
+	{
+		const int Second = Value.find(',');
+		const int Third = Value.find(',', Second == std::string::npos ? 0 : Second + 1);
+		if(Second == std::string::npos)
+			continue;
+
+		SPlayerAuraSettings Settings;
+		try
+		{
+			Settings.m_Halo = std::stoi(Value.substr(0, Second));
+			Settings.m_Wings = std::stoi(Value.substr(Second + 1, Third == std::string::npos ? std::string::npos : Third - Second - 1));
+			if(Third != std::string::npos)
+				Settings.m_WingsType = std::stoi(Value.substr(Third + 1));
+		}
+		catch(const std::exception &)
+		{
+			continue;
+		}
+		if(Settings.m_Halo == -1 && Settings.m_Wings == -1 && Settings.m_WingsType == -1)
+			continue;
+		m_AuraSettings[Name] = Settings;
+	}
+}
+
+void CScoreboard::SaveAura() const
+{
+	IOHANDLE File = Storage()->OpenFile(PLAYER_AURA_FILE, IOFLAG_WRITE, IStorage::TYPE_SAVE);
+	if(!File)
+		return;
+	for(const auto &[Name, Settings] : m_AuraSettings)
+	{
+		char aLine[MAX_NAME_LENGTH + 128];
+		str_format(aLine, sizeof(aLine), "%s\t%d,%d,%d\n", Name.c_str(), Settings.m_Halo, Settings.m_Wings, Settings.m_WingsType);
+		io_write(File, aLine, str_length(aLine));
+	}
+	io_close(File);
 }
 
 void CScoreboard::OnWindowResize()
@@ -596,7 +671,7 @@ void CScoreboard::RenderSpectators(CUIRect Spectators)
 				m_ScoreboardPopupContext.m_SkinInput.Set(PlayerGameSkin(GameClient()->m_aClients[pInfo->m_ClientId].m_aName));
 
 				Ui()->DoPopupMenu(&m_ScoreboardPopupContext, Ui()->MouseX(), Ui()->MouseY(), 150.0f,
-					m_ScoreboardPopupContext.m_IsLocal ? 75.5f : 105.5f, &m_ScoreboardPopupContext, CScoreboardPopupContext::Render);
+					m_ScoreboardPopupContext.m_IsLocal ? 138.0f : 169.0f, &m_ScoreboardPopupContext, CScoreboardPopupContext::Render);
 			}
 
 			if(Ui()->HotItem() == &m_aPlayers[pInfo->m_ClientId].m_PlayerButtonId ||
@@ -927,8 +1002,8 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 					m_ScoreboardPopupContext.m_NoteInput.Set(PlayerNote(ClientData.m_aName));
 					m_ScoreboardPopupContext.m_SkinInput.Set(PlayerGameSkin(ClientData.m_aName));
 
-					Ui()->DoPopupMenu(&m_ScoreboardPopupContext, Ui()->MouseX(), Ui()->MouseY(), 150.0f,
-						m_ScoreboardPopupContext.m_IsLocal ? 104.0f : 133.0f, &m_ScoreboardPopupContext, CScoreboardPopupContext::Render);
+					Ui()->DoPopupMenu(&m_ScoreboardPopupContext, Ui()->MouseX(), Ui()->MouseY(), m_ScoreboardPopupContext.m_IsLocal ? 150.0f : 190.0f,
+						m_ScoreboardPopupContext.m_IsLocal ? 168.0f : 236.0f, &m_ScoreboardPopupContext, CScoreboardPopupContext::Render);
 				}
 
 				if(Ui()->HotItem() == &Player.m_PlayerButtonId ||
@@ -1014,7 +1089,8 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 
 			// name
 			{
-				if(g_Config.m_ClShowIds)
+				const bool ShowIds = g_Config.m_ClShowIds;
+				if(ShowIds)
 				{
 					char aClientId[16];
 					GameClient()->FormatClientId(pInfo->m_ClientId, aClientId, EClientIdFormat::INDENT_AUTO);
@@ -1070,7 +1146,7 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 					TextRender()->TextColor(GameClient()->m_HeartList.GetFriendColor(pInfo->m_ClientId).WithAlpha(TextColor.a));
 				else if(pInfo->m_ClientId >= 0 && g_Config.m_TcWarList && g_Config.m_TcWarListScoreboard && GameClient()->m_WarList.GetAnyWar(pInfo->m_ClientId))
 					TextRender()->TextColor(GameClient()->m_WarList.GetNameplateColor(pInfo->m_ClientId));
-				else if(pInfo->m_ClientId >= 0 && g_Config.m_TcNameplateGradient)
+				else if(pInfo->m_ClientId >= 0 && !ShowIds && g_Config.m_TcNameplateGradient)
 				{
 					const float Phase = CBcGradient::AnimatePhase(Client()->GlobalTime());
 					const std::vector<STextColorSplit> vGradientSplits = CBcGradient::BuildAnimatedTextSplits(ClientData.m_aName, pInfo->m_ClientId, GameClient(), Phase);
@@ -1081,7 +1157,7 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 				else
 					TextRender()->TextColor(NameColor);
 
-				TextRender()->TextEx(&Cursor, ClientData.m_aName);
+				TextRender()->TextEx(&Cursor, ShowIds ? aBuf : ClientData.m_aName);
 				Cursor.m_vColorSplits.clear();
 
 				const char *pNote = PlayerNote(ClientData.m_aName);
@@ -1237,6 +1313,7 @@ void CScoreboard::OnRender()
 
 	CUIRect Scoreboard = {(Screen.w - ScoreboardWidth) / 2.0f, 75.0f, ScoreboardWidth, 355.0f + TitleHeight};
 	CScoreboardRenderState RenderState{};
+
 
 	if(Teams)
 	{
@@ -1403,6 +1480,11 @@ void CScoreboard::OnRender()
 			SaveSkins();
 			m_SkinsDirty = false;
 		}
+		if(m_AuraDirty)
+		{
+			SaveAura();
+			m_AuraDirty = false;
+		}
 	}
 
 	if(!GameClient()->m_Menus.IsActive() && !GameClient()->m_Chat.IsActive())
@@ -1498,8 +1580,9 @@ CUi::EPopupMenuFunctionResult CScoreboard::CScoreboardPopupContext::Render(void 
 		const int ActionsNum = 3;
 		const float ActionSize = 25.0f;
 		const float ActionSpacing = (View.w - (ActionsNum * ActionSize)) / 2;
-		int ActionCorners = IGraphics::CORNER_ALL;
+		const int ActionCorners = IGraphics::CORNER_ALL;
 
+		// row 1: friend / mute / emoticons
 		View.HSplitTop(ItemSpacing * 2, nullptr, &View);
 		View.HSplitTop(ActionSize, &Container, &View);
 
@@ -1541,6 +1624,48 @@ CUi::EPopupMenuFunctionResult CScoreboard::CScoreboardPopupContext::Render(void 
 			Client.m_EmoticonIgnore ^= 1;
 		}
 		pScoreboard->GameClient()->m_Tooltips.DoToolTip(&pPopupContext->m_EmoticonAction, &Action, Client.m_EmoticonIgnore ? Localize("Unmute emoticons") : Localize("Mute emoticons"));
+
+		// row 2: copy skin / copy colors / invite to team
+		View.HSplitTop(ItemSpacing, nullptr, &View);
+		View.HSplitTop(ActionSize, &Container, &View);
+
+		Container.VSplitLeft(ActionSize, &Action, &Container);
+
+		if(pUi->DoButton_FontIcon(&pPopupContext->m_CopySkinAction, FontIcon::USER, 0, &Action, BUTTONFLAG_LEFT, ActionCorners))
+		{
+			char aCommand[2 * MAX_NAME_LENGTH + 32];
+			str_copy(aCommand, "tc_copy_skin ");
+			char *pDst = aCommand + str_length(aCommand);
+			str_escape(&pDst, Client.m_aName, aCommand + sizeof(aCommand));
+			pScoreboard->Console()->ExecuteLine(aCommand, IConsole::CLIENT_ID_UNSPECIFIED);
+		}
+		pScoreboard->GameClient()->m_Tooltips.DoToolTip(&pPopupContext->m_CopySkinAction, &Action, Localize("Copy skin"));
+
+		Container.VSplitLeft(ActionSpacing, nullptr, &Container);
+		Container.VSplitLeft(ActionSize, &Action, &Container);
+
+		if(pUi->DoButton_FontIcon(&pPopupContext->m_CopyColorAction, FontIcon::BRUSH, 0, &Action, BUTTONFLAG_LEFT, ActionCorners))
+		{
+			char aCommand[2 * MAX_NAME_LENGTH + 32];
+			str_copy(aCommand, "tc_copy_color ");
+			char *pDst = aCommand + str_length(aCommand);
+			str_escape(&pDst, Client.m_aName, aCommand + sizeof(aCommand));
+			pScoreboard->Console()->ExecuteLine(aCommand, IConsole::CLIENT_ID_UNSPECIFIED);
+		}
+		pScoreboard->GameClient()->m_Tooltips.DoToolTip(&pPopupContext->m_CopyColorAction, &Action, Localize("Copy colors"));
+
+		Container.VSplitLeft(ActionSpacing, nullptr, &Container);
+		Container.VSplitLeft(ActionSize, &Action, &Container);
+
+		if(pUi->DoButton_FontIcon(&pPopupContext->m_InviteAction, FontIcon::ICON_USERS, 0, &Action, BUTTONFLAG_LEFT, ActionCorners))
+		{
+			char aCommand[2 * MAX_NAME_LENGTH + 32];
+			str_copy(aCommand, "/invite ");
+			char *pDst = aCommand + str_length(aCommand);
+			str_escape(&pDst, Client.m_aName, aCommand + sizeof(aCommand));
+			pScoreboard->GameClient()->m_Chat.SendChat(0, aCommand);
+		}
+		pScoreboard->GameClient()->m_Tooltips.DoToolTip(&pPopupContext->m_InviteAction, &Action, Localize("Invite to team"));
 	}
 
 	const float ButtonSize = 17.5f;
@@ -1576,6 +1701,59 @@ CUi::EPopupMenuFunctionResult CScoreboard::CScoreboardPopupContext::Render(void 
 					pScoreboard->Console()->ExecuteLine(aEscapedCommand, IConsole::CLIENT_ID_UNSPECIFIED);
 				}
 			}
+		}
+	}
+
+	// per-player halo / wings overrides
+	SPlayerAuraSettings AuraSettings = pScoreboard->AuraSettings(Client.m_aName);
+
+	View.HSplitTop(ItemSpacing * 2, nullptr, &View);
+	View.HSplitTop(ButtonSize, &Container, &View);
+	{
+		const char *pHaloText = AuraSettings.m_Halo == 1 ? Localize("Halo: On") : (AuraSettings.m_Halo == 0 ? Localize("Halo: Off") : Localize("Halo: Auto"));
+		if(pUi->DoButton_PopupMenu(&pPopupContext->m_HaloAction, pHaloText, &Container, FontSize, TEXTALIGN_MC))
+		{
+			SPlayerAuraSettings NewSettings = AuraSettings;
+			NewSettings.m_Halo = AuraSettings.m_Halo == -1 ? 1 : (AuraSettings.m_Halo == 1 ? 0 : -1);
+			pScoreboard->SetPlayerAuraSettings(Client.m_aName, NewSettings);
+		}
+	}
+
+	View.HSplitTop(ItemSpacing * 2, nullptr, &View);
+	View.HSplitTop(ButtonSize, &Container, &View);
+	{
+		const char *pWingsText = AuraSettings.m_Wings == 1 ? Localize("Wings: On") : (AuraSettings.m_Wings == 0 ? Localize("Wings: Off") : Localize("Wings: Auto"));
+		if(pUi->DoButton_PopupMenu(&pPopupContext->m_WingsAction, pWingsText, &Container, FontSize, TEXTALIGN_MC))
+		{
+			SPlayerAuraSettings NewSettings = AuraSettings;
+			NewSettings.m_Wings = AuraSettings.m_Wings == -1 ? 1 : (AuraSettings.m_Wings == 1 ? 0 : -1);
+			pScoreboard->SetPlayerAuraSettings(Client.m_aName, NewSettings);
+		}
+	}
+
+	View.HSplitTop(ItemSpacing * 2, nullptr, &View);
+	View.HSplitTop(ButtonSize, &Container, &View);
+	{
+		static const char *s_StyleNames[4] = {Localize("Crimson"), Localize("Dragon"), Localize("Void"), Localize("Angel")};
+		char aStyleText[64];
+		if(AuraSettings.m_WingsType < 0)
+		{
+			str_copy(aStyleText, Localize("Style: Auto"));
+		}
+		else
+		{
+			str_format(aStyleText, sizeof(aStyleText), "%s: %s", Localize("Style"), s_StyleNames[AuraSettings.m_WingsType]);
+		}
+		if(pUi->DoButton_PopupMenu(&pPopupContext->m_WingStyleAction, aStyleText, &Container, FontSize, TEXTALIGN_MC))
+		{
+			SPlayerAuraSettings NewSettings = AuraSettings;
+			if(NewSettings.m_WingsType < 0)
+				NewSettings.m_WingsType = 0;
+			else if(NewSettings.m_WingsType < 3)
+				NewSettings.m_WingsType++;
+			else
+				NewSettings.m_WingsType = -1;
+			pScoreboard->SetPlayerAuraSettings(Client.m_aName, NewSettings);
 		}
 	}
 

@@ -273,6 +273,8 @@ public:
 	CPet m_Pet;
 	CCelestialAura m_CelestialAura;
 	CBlackFrost m_BlackFrost;
+	CTeeTentacles m_TeeTentacles;
+	CInteractivePet m_InteractivePet;
 	CCasino m_Casino;
 	CAboveBelowPlayer m_AboveBelowPlayer;
 	CSwapTimer m_SwapTimer;

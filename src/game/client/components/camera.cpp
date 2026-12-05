@@ -568,7 +568,7 @@ void CCamera::OnRender()
 		}
 		else
 		{
-			const float Deadzone = (float)g_Config.m_FcCameraDeadzone;
+			const float Deadzone = GameClient()->IsCameraAllowedServer() ? (float)g_Config.m_FcCameraDeadzone : 0.0f;
 			float TeeSpeed = -1.0f;
 			if(Deadzone > 0.0f && g_Config.m_FcCameraDeadzoneSpeed > 0)
 			{

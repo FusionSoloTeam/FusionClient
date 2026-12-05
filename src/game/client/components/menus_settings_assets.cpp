@@ -886,6 +886,45 @@ static int InitSearchList(std::vector<const TName *> &vpSearchList, std::vector<
 	return vAssetList.size();
 }
 
+void CMenus::ApplyAssetSelection(int CurTab, const char *pName)
+{
+	if(CurTab == ASSETS_TAB_ENTITIES)
+	{
+		str_copy(g_Config.m_ClAssetsEntities, pName);
+		GameClient()->m_MapImages.ChangeEntitiesPath(pName);
+	}
+	else if(CurTab == ASSETS_TAB_GAME)
+	{
+		str_copy(g_Config.m_ClAssetGame, pName);
+		GameClient()->LoadGameSkin(g_Config.m_ClAssetGame);
+	}
+	else if(CurTab == ASSETS_TAB_EMOTICONS)
+	{
+		str_copy(g_Config.m_ClAssetEmoticons, pName);
+		GameClient()->LoadEmoticonsSkin(g_Config.m_ClAssetEmoticons);
+	}
+	else if(CurTab == ASSETS_TAB_PARTICLES)
+	{
+		str_copy(g_Config.m_ClAssetParticles, pName);
+		GameClient()->LoadParticlesSkin(g_Config.m_ClAssetParticles);
+	}
+	else if(CurTab == ASSETS_TAB_HUD)
+	{
+		str_copy(g_Config.m_ClAssetHud, pName);
+		GameClient()->LoadHudSkin(g_Config.m_ClAssetHud);
+	}
+	else if(CurTab == ASSETS_TAB_EXTRAS)
+	{
+		str_copy(g_Config.m_ClAssetExtras, pName);
+		GameClient()->LoadExtrasSkin(g_Config.m_ClAssetExtras);
+	}
+	else if(CurTab == ASSETS_TAB_AUDIO)
+	{
+		str_copy(g_Config.m_ClAssetAudio, pName);
+		GameClient()->LoadAudioAssets(g_Config.m_ClAssetAudio);
+	}
+}
+
 void CMenus::RenderSettingsAssets(CUIRect MainView)
 {
 	CUIRect TabBar, CustomList, QuickSearch, DirectoryButton, ReloadButton, AssetsEditorButton;
@@ -918,7 +957,7 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 	}
 
 	CUIRect DropHintRect;
-	MainView.HSplitTop(14.0f, &DropHintRect, &MainView);
+	MainView.HSplitTop(20.0f, &DropHintRect, &MainView);
 	Ui()->DoLabel(&DropHintRect, Localize("Drag & drop .png, .gif files or .zip packs here to upload"), 10.0f, TEXTALIGN_ML);
 
 	auto LoadStartTime = time_get_nanoseconds();
@@ -1033,11 +1072,6 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 		gs_aCustomListSize[s_CurCustomTab] = ListSize;
 	}
 
-	int OldSelected = -1;
-	float Margin = 10;
-	float TextureWidth = 150;
-	float TextureHeight = 150;
-
 	size_t SearchListSize = 0;
 
 	if(s_CurCustomTab == ASSETS_TAB_ENTITIES)
@@ -1047,7 +1081,6 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 	else if(s_CurCustomTab == ASSETS_TAB_GAME)
 	{
 		SearchListSize = gs_vpSearchGamesList.size();
-		TextureHeight = 75;
 	}
 	else if(s_CurCustomTab == ASSETS_TAB_EMOTICONS)
 	{
@@ -1069,6 +1102,11 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 	{
 		SearchListSize = gs_vpSearchAudioList.size();
 	}
+
+	int OldSelected = -1;
+	float Margin = 10;
+	float TextureWidth = 150;
+	float TextureHeight = (s_CurCustomTab == ASSETS_TAB_GAME) ? 75 : 150;
 
 	static CListBox s_ListBox;
 	s_ListBox.DoStart(TextureHeight + 15.0f + 10.0f + Margin, SearchListSize, CustomList.w / (Margin + TextureWidth), 1, OldSelected, &CustomList, false);
@@ -1202,47 +1240,14 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 	else if(gs_aAssetsContextName[0] != '\0' && !Ui()->IsPopupOpen(&gs_AssetsContextMenu))
 		gs_aAssetsContextName[0] = '\0';
 
-	const int NewSelected = s_ListBox.DoEnd();	if(OldSelected != NewSelected)
+	const int NewSelected = s_ListBox.DoEnd();
+	if(OldSelected != NewSelected && NewSelected >= 0)
 	{
-		if(GetCustomItem(s_CurCustomTab, NewSelected)->m_aName[0] != '\0')
-		{
-			if(s_CurCustomTab == ASSETS_TAB_ENTITIES)
-			{
-				str_copy(g_Config.m_ClAssetsEntities, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->m_MapImages.ChangeEntitiesPath(GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_GAME)
-			{
-				str_copy(g_Config.m_ClAssetGame, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadGameSkin(g_Config.m_ClAssetGame);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_EMOTICONS)
-			{
-				str_copy(g_Config.m_ClAssetEmoticons, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadEmoticonsSkin(g_Config.m_ClAssetEmoticons);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_PARTICLES)
-			{
-				str_copy(g_Config.m_ClAssetParticles, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadParticlesSkin(g_Config.m_ClAssetParticles);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_HUD)
-			{
-				str_copy(g_Config.m_ClAssetHud, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadHudSkin(g_Config.m_ClAssetHud);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_EXTRAS)
-			{
-				str_copy(g_Config.m_ClAssetExtras, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadExtrasSkin(g_Config.m_ClAssetExtras);
-			}
-			else if(s_CurCustomTab == ASSETS_TAB_AUDIO)
-			{
-				str_copy(g_Config.m_ClAssetAudio, GetCustomItem(s_CurCustomTab, NewSelected)->m_aName);
-				GameClient()->LoadAudioAssets(g_Config.m_ClAssetAudio);
-			}
-		}
+		const SCustomItem *pItem = GetCustomItem(s_CurCustomTab, (size_t)NewSelected);
+		if(pItem != nullptr && pItem->m_aName[0] != '\0')
+			ApplyAssetSelection(s_CurCustomTab, pItem->m_aName);
 	}
+
 
 	// Quick search
 	MainView.HSplitBottom(ms_ButtonHeight, &MainView, &QuickSearch);

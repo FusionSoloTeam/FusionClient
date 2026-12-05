@@ -364,10 +364,42 @@ void SplitList(const char *pList, std::vector<std::string> &vOut)
 
 } // namespace
 
-const char *UwuChat::Transform(int Team, const char *pText, char *pOut, int OutSize)
+const char *UwuChat::Transform(int Team, const char *pText, const char **pTags, int NumTags, char *pOut, int OutSize)
 {
 	if(!g_Config.m_FcUwuChat || pText == nullptr || pOut == nullptr || OutSize <= 1)
 		return pText;
+
+	auto IsTag = [&](const std::string &Word) {
+		// tolerate wrapping punctuation: "Bob!" and "«Bob»" are the tag "Bob"
+		std::vector<int> vCodes;
+		const char *p = Word.c_str();
+		while(*p)
+		{
+			const int Code = str_utf8_decode(&p);
+			if(Code <= 0)
+				break;
+			vCodes.push_back(Code);
+		}
+		int First = 0;
+		int Last = (int)vCodes.size() - 1;
+		while(First <= Last && IsTrailingPunctuation(vCodes[First]))
+			First++;
+		while(Last > First && IsTrailingPunctuation(vCodes[Last]))
+			Last--;
+		if(First > Last)
+			return false;
+		std::string Core;
+		for(int i = First; i <= Last; i++)
+			AppendCodepoint(Core, vCodes[i]);
+		if(Core.empty())
+			return false;
+		for(int i = 0; i < NumTags; i++)
+		{
+			if(pTags[i] && pTags[i][0] && str_comp_nocase(pTags[i], Core.c_str()) == 0)
+				return true;
+		}
+		return false;
+	};
 	if(Team == 1 && !g_Config.m_FcUwuChatTeam)
 		return pText;
 
@@ -403,7 +435,11 @@ const char *UwuChat::Transform(int Team, const char *pText, char *pOut, int OutS
 
 		if(!Word.empty())
 		{
-			Out += TransformWord(Word, FirstWord);
+			// a tag is a player nickname: keep it verbatim, whatever the cute style does
+			if(IsTag(Word))
+				Out += Word;
+			else
+				Out += TransformWord(Word, FirstWord);
 			FirstWord = false;
 		}
 

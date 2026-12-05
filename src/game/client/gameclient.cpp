@@ -159,6 +159,7 @@ void CGameClient::OnConsoleInit()
 					      &m_CelestialAura, // Fusion (before m_Players so the wings render behind the tee)
 					      &m_BlackFrost, // Fusion (before m_Players so the ice disc renders behind the tee)
 					      &m_Casino, // Fusion
+					      &m_TeeTentacles, // Fusion (before m_Players so the arms emerge from under the tee)
 					      &m_Players,
 						  &m_MovingTilesBackground, // TClient
 						  &m_FastPractice,
@@ -168,6 +169,7 @@ void CGameClient::OnConsoleInit()
 					      &m_Outlines,  // TClient
 					      &m_Mumble, // TClient
 					      &m_Pet, // TClient
+					      &m_InteractivePet, // Fusion
 					      &m_FgfWeather,
 					      &m_Lightning,
 					      &m_HookWind,
@@ -2673,9 +2675,9 @@ void CGameClient::OnNewSnapshot(bool DummySwapped)
 
 				const bool Grounded = Collision()->IsOnGround(vec2(m_Snap.m_aCharacters[i].m_Prev.m_X, m_Snap.m_aCharacters[i].m_Prev.m_Y), CCharacterCore::PhysicalSize());
 				const bool HideAirJumpParticles = (IsLocalPlayer || IsDummy) && g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles;
-				if(!Grounded && !HideAirJumpParticles)
+				if(!Grounded)
 				{
-					m_Effects.AirJump(Pos, Alpha, Volume);
+					m_Effects.AirJump(Pos, Alpha, Volume, HideAirJumpParticles);
 				}
 			}
 		}
@@ -3102,9 +3104,9 @@ void CGameClient::OnPredict()
 			vec2 Pos = pLocalChar->Core()->m_Pos;
 			int Events = pLocalChar->Core()->m_TriggeredEvents;
 
-			if(g_Config.m_ClPredict && !m_SuppressEvents && !(g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles))
+			if(g_Config.m_ClPredict && !m_SuppressEvents)
 				if(Events & COREEVENT_AIR_JUMP)
-					m_Effects.AirJump(Pos, 1.0f, 1.0f);
+					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles);
 			if(g_Config.m_SndGame && !m_SuppressEvents)
 			{
 				if(Events & COREEVENT_GROUND_JUMP)
@@ -3126,9 +3128,9 @@ void CGameClient::OnPredict()
 			m_aLastNewPredictedTick[!Dummy] = Tick;
 			vec2 Pos = pDummyChar->Core()->m_Pos;
 			int Events = pDummyChar->Core()->m_TriggeredEvents;
-			if(g_Config.m_ClPredict && !m_SuppressEvents && !(g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles))
+			if(g_Config.m_ClPredict && !m_SuppressEvents)
 				if(Events & COREEVENT_AIR_JUMP)
-					m_Effects.AirJump(Pos, 1.0f, 1.0f);
+					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles);
 		}
 
 		if(Tick <= FinalTickRegular && !PracticeActive)
@@ -5071,7 +5073,7 @@ bool CGameClient::IsCameraAllowedServer() const
 		pGameType++;
 	if(pGameType[0] == '\0')
 		return true;
-	static const char *s_apAllowedGameTypes[] = {"TestDDrace", "0XF", "E-Gores", "Gores", "DDRace", "DDNet"};
+	static const char *s_apAllowedGameTypes[] = {"TestDDrace", "0XF", "E-Gores", "Gores", "DDRace", "DDNet", "TSpace"};
 	for(const char *pAllowed : s_apAllowedGameTypes)
 	{
 		if(str_comp_nocase_num(pGameType, pAllowed, str_length(pAllowed)) == 0)

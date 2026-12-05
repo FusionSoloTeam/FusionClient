@@ -586,18 +586,192 @@ void CSystemAudio::ThreadRun()
 
 #else
 
-CSystemAudio::~CSystemAudio() {}
+#include <algorithm>
+#include <cmath>
+#include <poll.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <unistd.h>
+
+#include <sys/wait.h>
+
+namespace
+{
+	constexpr int kSampleRate = 48000;
+
+	struct AudioStream
+	{
+		int m_ReadFd = -1;
+		pid_t m_Pid = -1;
+		float m_BassCoef = 0.0f;
+		float m_Alpha = 0.0f;
+		float m_BassState = 0.0f;
+		float m_Env = 0.0f;
+	};
+
+	void SetupStream(AudioStream &Stream)
+	{
+		Stream.m_BassCoef = 1.0f - std::exp(-2.0f * 3.14159265358979323846f * 160.0f / (float)kSampleRate);
+		Stream.m_Alpha = 1.0f - std::exp(-1.0f / (0.050f * (float)kSampleRate));
+		Stream.m_BassState = 0.0f;
+		Stream.m_Env = 0.0f;
+	}
+
+	void StopStream(AudioStream &Stream)
+	{
+		if(Stream.m_ReadFd >= 0)
+		{
+			close(Stream.m_ReadFd);
+			Stream.m_ReadFd = -1;
+		}
+		if(Stream.m_Pid > 0)
+		{
+			kill(Stream.m_Pid, SIGTERM);
+			int Reaped = 0;
+			for(int i = 0; i < 100; i++)
+			{
+				pid_t Result = waitpid(Stream.m_Pid, nullptr, WNOHANG);
+				if(Result == Stream.m_Pid || Result == -1)
+				{
+					Reaped = 1;
+					break;
+				}
+				usleep(10000);
+			}
+			if(!Reaped)
+			{
+				kill(Stream.m_Pid, SIGKILL);
+				waitpid(Stream.m_Pid, nullptr, 0);
+			}
+			Stream.m_Pid = -1;
+		}
+		Stream.m_BassState = 0.0f;
+		Stream.m_Env = 0.0f;
+	}
+
+	bool StartStream(AudioStream &Stream)
+	{
+		int PipeFds[2];
+		if(pipe(PipeFds) != 0)
+			return false;
+		const pid_t Pid = fork();
+		if(Pid == -1)
+		{
+			close(PipeFds[0]);
+			close(PipeFds[1]);
+			return false;
+		}
+		if(Pid == 0)
+		{
+			// child: pipe to stdout, then exec parec and die
+			if(dup2(PipeFds[1], STDOUT_FILENO) == -1)
+				_exit(127);
+			if(PipeFds[0] != STDIN_FILENO)
+				close(PipeFds[0]);
+			if(PipeFds[1] != STDOUT_FILENO)
+				close(PipeFds[1]);
+			const char *aBinaries[] = {"parec", "/usr/bin/parec", "/usr/sbin/parec", "/usr/local/bin/parec", nullptr};
+			const char *aArgs[] = {"parec", "--raw", "--device=@DEFAULT_MONITOR@", "--format=s16le", "--rate=48000", "--channels=2", "--latency-msec=30", nullptr};
+			for(const char **ppBin = aBinaries; *ppBin != nullptr; ppBin++)
+				execvp(*ppBin, const_cast<char *const *>(aArgs));
+			_exit(127);
+		}
+		close(PipeFds[1]);
+		Stream.m_ReadFd = PipeFds[0];
+		Stream.m_Pid = Pid;
+		SetupStream(Stream);
+		return true;
+	}
+}
+
+CSystemAudio::~CSystemAudio()
+{
+	SetEnabled(false);
+}
 
 void CSystemAudio::SetEnabled(bool Enabled)
 {
-	(void)Enabled;
+	if(Enabled)
+	{
+		if(!m_WantEnabled.exchange(true) && m_pThread == nullptr)
+			m_pThread = thread_init(ThreadEntry, this, "SystemAudio");
+	}
+	else if(m_WantEnabled.exchange(false) && m_pThread != nullptr)
+	{
+		thread_wait(m_pThread);
+		m_pThread = nullptr;
+		m_Level.store(0.0f, std::memory_order_relaxed);
+	}
 }
 
 void CSystemAudio::ThreadEntry(void *pUser)
 {
-	(void)pUser;
+	static_cast<CSystemAudio *>(pUser)->ThreadRun();
 }
 
-void CSystemAudio::ThreadRun() {}
+void CSystemAudio::ThreadRun()
+{
+	AudioStream Device;
+	if(!StartStream(Device))
+	{
+		log_warn("SystemAudio", "Could not start parec -- is pipewire-pulse (or pulseaudio) installed and the default sink running?");
+		return;
+	}
+
+	float GateState = 0.0f;
+	float BeatAverage = 0.0f;
+	int64_t LastBeatTime = 0;
+	uint8_t aBuf[8192];
+
+	while(m_WantEnabled.load(std::memory_order_relaxed))
+	{
+		struct pollfd ReadFd { Device.m_ReadFd, POLLIN, 0 };
+		const int Ready = poll(&ReadFd, 1, 50);
+		if(Ready < 0)
+			break;
+		if(Ready > 0)
+		{
+			const ssize_t Read = read(Device.m_ReadFd, aBuf, sizeof(aBuf));
+			if(Read <= 0)
+				break;
+			const int64_t Frames = Read / 4;
+			for(int64_t i = 0; i < Frames; i++)
+			{
+				const int16_t Left = (int16_t)(aBuf[i * 4] | (aBuf[i * 4 + 1] << 8));
+				const int16_t Right = (int16_t)(aBuf[i * 4 + 2] | (aBuf[i * 4 + 3] << 8));
+				const float Sample = ((float)Left + (float)Right) / 65536.0f;
+				Device.m_BassState += (Sample - Device.m_BassState) * Device.m_BassCoef;
+				Device.m_Env += (Device.m_BassState * Device.m_BassState - Device.m_Env) * Device.m_Alpha;
+			}
+		}
+
+		const float Level = std::min(1.0f, std::sqrt(Device.m_Env) * 16.0f);
+		if(Level > GateState)
+			GateState += (Level - GateState) * 0.5f;
+		else
+			GateState += (Level - GateState) * 0.1f;
+		m_Level.store(GateState, std::memory_order_relaxed);
+
+		const int64_t BeatNow = time_get();
+		if(GateState - BeatAverage > 0.06f && GateState > 0.05f && BeatNow - LastBeatTime >= 200)
+		{
+			if(LastBeatTime > 0)
+				m_BeatInterval.store((float)(BeatNow - LastBeatTime) / 1000.0f, std::memory_order_relaxed);
+			LastBeatTime = BeatNow;
+			m_Beat.store(1.0f, std::memory_order_relaxed);
+		}
+		else
+		{
+			m_Beat.store(m_Beat.load(std::memory_order_relaxed) * 0.8f, std::memory_order_relaxed);
+		}
+		BeatAverage += (GateState - BeatAverage) * 0.02f;
+	}
+
+	StopStream(Device);
+	m_Level.store(0.0f, std::memory_order_relaxed);
+	m_Beat.store(0.0f, std::memory_order_relaxed);
+	m_BeatInterval.store(0.0f, std::memory_order_relaxed);
+}
 
 #endif

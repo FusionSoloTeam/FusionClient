@@ -155,6 +155,8 @@ protected:
 	static void ConchainAssetExtras(IConsole::IResult *pResult, void *pUserData, IConsole::FCommandCallback pfnCallback, void *pCallbackUserData);
 
 	void ClearCustomItems(int CurTab);
+
+	void ApplyAssetSelection(int CurTab, const char *pName);
 	void AssetsContextAction(int Tab, const char *pName, int Selection);
 	void AssetsHandleDrop(const char *pPath);
 	void AssetsRenameApply();

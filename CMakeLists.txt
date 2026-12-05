@@ -2115,6 +2115,7 @@ set(EXPECTED_DATA
   tclient/fonts/Rubik-Regular.ttf
   tclient/fonts/minecraft_font.ttf
   tclient/gui_logo.png
+  tclient/interactive_pet.png
   tclient/languages/arabic.txt
   tclient/languages/azerbaijani.txt
   tclient/languages/belarusian.txt
@@ -3028,6 +3029,10 @@ if(CLIENT)
     components/tclient/fx/hooktroll.h
     components/tclient/fx/hookwind.cpp
     components/tclient/fx/hookwind.h
+    components/tclient/fx/tee_tentacles.cpp
+    components/tclient/fx/tee_tentacles.h
+    components/tclient/fx/interactive_pet.cpp
+    components/tclient/fx/interactive_pet.h
     components/tclient/fx/lightning.cpp
     components/tclient/fx/lightning.h
     components/tooltips.cpp

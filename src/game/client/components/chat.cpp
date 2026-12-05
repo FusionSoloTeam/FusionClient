@@ -227,16 +227,33 @@ void CChat::OnStateChange(int NewState, int OldState)
 		Reset();
 }
 
+int CChat::UwuTagList(const char **pTags, int MaxTags) const
+{
+	int Count = 0;
+	for(int i = 0; i < MAX_CLIENTS && Count < MaxTags; i++)
+	{
+		const auto &Client = GameClient()->m_aClients[i];
+		if(!Client.m_Active || Client.m_aName[0] == '\0')
+			continue;
+		pTags[Count++] = Client.m_aName;
+	}
+	return Count;
+}
+
 void CChat::ConSay(IConsole::IResult *pResult, void *pUserData)
 {
+	const char *aTags[MAX_CLIENTS];
+	const int NumTags = ((CChat *)pUserData)->UwuTagList(aTags, (int)(sizeof(aTags) / sizeof(aTags[0])));
 	char aCute[MAX_CHAT_LENGTH];
-	((CChat *)pUserData)->SendChat(0, UwuChat::Transform(0, pResult->GetString(0), aCute, sizeof(aCute)));
+	((CChat *)pUserData)->SendChat(0, UwuChat::Transform(0, pResult->GetString(0), aTags, NumTags, aCute, sizeof(aCute)));
 }
 
 void CChat::ConSayTeam(IConsole::IResult *pResult, void *pUserData)
 {
+	const char *aTags[MAX_CLIENTS];
+	const int NumTags = ((CChat *)pUserData)->UwuTagList(aTags, (int)(sizeof(aTags) / sizeof(aTags[0])));
 	char aCute[MAX_CHAT_LENGTH];
-	((CChat *)pUserData)->SendChat(1, UwuChat::Transform(1, pResult->GetString(0), aCute, sizeof(aCute)));
+	((CChat *)pUserData)->SendChat(1, UwuChat::Transform(1, pResult->GetString(0), aTags, NumTags, aCute, sizeof(aCute)));
 }
 
 void CChat::ConChat(IConsole::IResult *pResult, void *pUserData)
@@ -518,8 +535,10 @@ bool CChat::OnInput(const IInput::CEvent &Event)
 			; // Do nothing as outgoing translate was queued
 		else
 		{
+			const char *aTags[MAX_CLIENTS];
+			const int NumTags = UwuTagList(aTags, (int)(sizeof(aTags) / sizeof(aTags[0])));
 			char aCute[MAX_CHAT_LENGTH];
-			const char *pCute = UwuChat::Transform(m_Mode == MODE_TEAM ? 1 : 0, m_Input.GetString(), aCute, sizeof(aCute));
+			const char *pCute = UwuChat::Transform(m_Mode == MODE_TEAM ? 1 : 0, m_Input.GetString(), aTags, NumTags, aCute, sizeof(aCute));
 			StartSmoothSend(pCute);
 			SendChatQueued(pCute);
 		}

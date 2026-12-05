@@ -20,8 +20,10 @@ void CFgfMotionBlur::OnReset()
 {
 	for(int i = 0; i < MAX_CLIENTS; i++)
 		m_avTeePath[i].clear();
-	m_vCrosshairPath.clear();
-	m_LastCrosshairTime = -1.0f;
+	m_vCrosshairPath[0].clear();
+	m_vCrosshairPath[1].clear();
+	m_LastCrosshairTime[0] = -1.0f;
+	m_LastCrosshairTime[1] = -1.0f;
 }
 
 void CFgfMotionBlur::OnRender()
@@ -85,25 +87,28 @@ void CFgfMotionBlur::RenderTeeBlur(int ClientId, float Time, float Alpha)
 	}
 }
 
-void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, float Scale, const std::function<void(vec2, float, float)> &Draw)
+void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, float Scale, const std::function<void(vec2, float, float)> &Draw, const ColorRGBA &TrailColor, int TrackId)
 {
+	auto &vPath = m_vCrosshairPath[TrackId];
+	auto &LastTime = m_LastCrosshairTime[TrackId];
 	if(!g_Config.m_TcCursorMotionBlur)
 	{
-		m_vCrosshairPath.clear();
+		vPath.clear();
+		LastTime = -1.0f;
 		Draw(TargetPos, Alpha, Scale);
 		return;
 	}
 
 	const float Time = Client()->GlobalTime();
 	const vec2 Offset = TargetPos - Center;
-	if(!m_vCrosshairPath.empty() && distance(m_vCrosshairPath.back().m_Pos, Offset) > 1500.0f)
-		m_vCrosshairPath.clear();
-	if(Time > m_LastCrosshairTime)
+	if(!vPath.empty() && distance(vPath.back().m_Pos, Offset) > 1500.0f)
+		vPath.clear();
+	if(Time > LastTime)
 	{
-		m_vCrosshairPath.push_back({Time, Offset});
-		m_LastCrosshairTime = Time;
+		vPath.push_back({Time, Offset});
+		LastTime = Time;
 	}
-	Prune(m_vCrosshairPath, Time, PATH_KEEP);
+	Prune(vPath, Time, PATH_KEEP);
 
 	{
 		const float TrailTime = 0.04f + 0.16f * g_Config.m_TcCursorMotionBlurStrength / 100.0f;
@@ -112,7 +117,7 @@ void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, f
 		for(int i = 1; i <= 14; i++)
 		{
 			const float k = (float)i / 14.0f;
-			const vec2 Next = PathAt(m_vCrosshairPath, Time - TrailTime * k);
+			const vec2 Next = PathAt(vPath, Time - TrailTime * k);
 			if(distance(Prev, Next) > 0.5f)
 			{
 				const float Width = mix(3.5f, 0.6f, k) * Scale;
@@ -120,7 +125,7 @@ void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, f
 				if(a > 0.0f)
 				{
 					IGraphics::CQuadItem q(Center.x + Prev.x - Width, Center.y + Prev.y - Width, Width * 2.0f, Width * 2.0f);
-					Graphics()->SetColor(1.0f, 1.0f, 1.0f, a);
+					Graphics()->SetColor(TrailColor.r, TrailColor.g, TrailColor.b, TrailColor.a * a);
 					Graphics()->QuadsDraw(&q, 1);
 				}
 			}
@@ -131,7 +136,7 @@ void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, f
 
 	{
 		const float Shutter = 0.01f + 0.05f * g_Config.m_TcCursorMotionBlurStrength / 100.0f;
-		const float Moved = distance(Offset, PathAt(m_vCrosshairPath, Time - Shutter));
+		const float Moved = distance(Offset, PathAt(vPath, Time - Shutter));
 		if(Moved > 4.0f)
 		{
 			const int Num = std::clamp((int)(Moved / 3.0f), 3, 16);
@@ -139,7 +144,7 @@ void CFgfMotionBlur::RenderCrosshair(vec2 Center, vec2 TargetPos, float Alpha, f
 			for(int i = Num; i >= 1; i--)
 			{
 				const float k = (float)i / (float)Num;
-				const vec2 GhostOffset = PathAt(m_vCrosshairPath, Time - Shutter * k);
+				const vec2 GhostOffset = PathAt(vPath, Time - Shutter * k);
 				const float GhostAlpha = Alpha * SpeedFade * std::min(2.4f / (float)Num, 0.4f) * (1.0f - k * 0.9f);
 				if(Draw && GhostAlpha > 0.0f)
 					Draw(Center + GhostOffset, GhostAlpha, Scale);

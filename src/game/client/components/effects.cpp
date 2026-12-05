@@ -26,27 +26,30 @@ CEffects::CEffects()
 	m_Add100hz = false;
 }
 
-void CEffects::AirJump(vec2 Pos, float Alpha, float Volume)
+void CEffects::AirJump(vec2 Pos, float Alpha, float Volume, bool HideParticles)
 {
-	CParticle p;
-	p.SetDefault();
-	p.m_Spr = SPRITE_PART_AIRJUMP;
-	p.m_Pos = Pos + vec2(-6.0f, 16.0f);
-	p.m_Vel = vec2(0.0f, -200.0f);
-	p.m_LifeSpan = 0.5f;
-	p.m_StartSize = 48.0f;
-	p.m_EndSize = 0.0f;
-	p.m_Rot = random_angle();
-	p.m_Rotspeed = pi * 2.0f;
-	p.m_Gravity = 500.0f;
-	p.m_Friction = 0.7f;
-	p.m_FlowAffected = 0.0f;
-	p.m_Color.a = Alpha;
-	p.m_StartAlpha = Alpha;
-	GameClient()->m_Particles.Add(CParticles::GROUP_GENERAL, &p);
+	if(!HideParticles)
+	{
+		CParticle p;
+		p.SetDefault();
+		p.m_Spr = SPRITE_PART_AIRJUMP;
+		p.m_Pos = Pos + vec2(-6.0f, 16.0f);
+		p.m_Vel = vec2(0.0f, -200.0f);
+		p.m_LifeSpan = 0.5f;
+		p.m_StartSize = 48.0f;
+		p.m_EndSize = 0.0f;
+		p.m_Rot = random_angle();
+		p.m_Rotspeed = pi * 2.0f;
+		p.m_Gravity = 500.0f;
+		p.m_Friction = 0.7f;
+		p.m_FlowAffected = 0.0f;
+		p.m_Color.a = Alpha;
+		p.m_StartAlpha = Alpha;
+		GameClient()->m_Particles.Add(CParticles::GROUP_GENERAL, &p);
 
-	p.m_Pos = Pos + vec2(6.0f, 16.0f);
-	GameClient()->m_Particles.Add(CParticles::GROUP_GENERAL, &p);
+		p.m_Pos = Pos + vec2(6.0f, 16.0f);
+		GameClient()->m_Particles.Add(CParticles::GROUP_GENERAL, &p);
+	}
 
 	if(g_Config.m_SndGame)
 		if(!SoundFromOthersMuted(Pos))

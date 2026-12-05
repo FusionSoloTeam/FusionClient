@@ -284,6 +284,8 @@ public:
 	bool GetLayoutFixCommand(char *pOut, int OutSize) const;
 	const char *FindCommandByPrefix(const char *pName) const;
 	void GetGhostHint(const char **ppText, int *pSkip, int *pAnchorOffset) const;
+	// fills pTags with the nicknames currently in the game (for UwuChat::Transform)
+	int UwuTagList(const char **pTags, int MaxTags) const;
 	void TagPlayerUnderCursor();
 	bool TagChatNameUnderCursor(const CLine &Line, const CUIRect &RowRect, float LineWidth, const vec2 &MousePos);
 	void InsertChatTag(const char *pName);
