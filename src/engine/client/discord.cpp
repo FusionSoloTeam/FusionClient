@@ -290,7 +290,7 @@ class CDiscord : public IDiscord
 	static constexpr const char *LARGE_IMAGE = "fusion";
 
 	static constexpr const char *BUTTON1_LABEL = "Discord";
-	static constexpr const char *BUTTON1_URL = "https://discord.gg/AYeDKHk9f3";
+	static constexpr const char *BUTTON1_URL = "https://discord.gg/V2shbmtqG7";
 
 	HANDLE m_Pipe = INVALID_HANDLE_VALUE;
 	int64_t m_NextConnectAttempt = 0;

@@ -737,7 +737,7 @@ float CMenusModern::RenderReleaseNotesPanel(CUIRect Panel, float RevealAlpha)
 		if(Cell(R2C1, FontIcon::BOOKMARK, Localize("Learn"), &s_aLinkButtons[2]))
 			Client()->ViewLink(Localize("https://wiki.ddnet.org/"));
 		if(Cell(R2C2, FontIcon::COMMENT, Localize("Discord"), &s_aLinkButtons[3]))
-			Client()->ViewLink("https://discord.gg/AYeDKHk9f3");
+			Client()->ViewLink("https://discord.gg/V2shbmtqG7");
 	}
 
 	return 1.0f;
