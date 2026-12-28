@@ -1,383 +1,144 @@
-[![DDraceNetwork](docs/assets/TClient_Logo_Horizontal.svg)](https://tclient.app) 
+# Fusion Client
 
-[![Build status](https://github.com/TaterClient/TClient/workflows/Build/badge.svg)](https://github.com/TaterClient/TClient/actions/workflows/build.yml)
+**Fusion Client 2.3** - a feature-packed DDNet client built on TClient 10.9.0 and DDNet 20.1.
 
-### Official TClient repository
+[Discord](https://discord.gg/V2shbmtqG7) - [GitHub](https://github.com/FusionSoloTeam/FusionClient)
 
-Not guaranteed to be bug free, but I will try to fix them.
+### Credits
 
-If ddnet devs are reading this and want to steal my changes please feel free.
+- Fusion Client by **artixion / FusionSoloTeam**, with git work by Lucent, Kyouki-Arx, Arm1g3d0n and FusionTeam.
+- Based on TClient, originally made by **Tater (sjrc6)**, with SollyBunny, PeBox, Teero and ChillerDragon among other TClient contributors. Thanks to tela for the logo design and Solly for the SVG.
+- Includes BestClient-derived code from the BestProject Team, inherited through TClient.
+- Base game upstream is DDNet, originally from DDRace and Teeworlds by Magnus Auvinen.
 
-Thanks to tela for the logo design, and solly for svg <3
+Fusion features live in **Settings - Fusion** and **Settings - TClient**, plus the standalone **Profiles** and **Configs** pages. Both settings pages share one searchable module list (`Modules: N - search matches: N`). Most standalone Fusion `fc_*` features are off by default in 2.3, so switch on the ones you want. Old `tc_*` config names still load and are migrated to `fc_*` where applicable.
 
-### Links
+### Performance and graphics
 
-[Discord](https://discord.gg/BgPSapKRkZ)
-[Website](https://tclient.app)
+- **Vulkan frame generation** (`gfx_frame_generation`) - interpolated intermediate frames at 2x, 3x or 4x, or off. Vulkan only, in Settings - Graphics.
+- **VRAM / RAM budgets** - allocations above `fc_vram_limit` or `fc_ram_limit` spill to system RAM, optional fallback when VRAM is full (`fc_vram_fallback`), and oversized textures can be downscaled (`fc_texture_max_size`). A HUD overlay shows VRAM/RAM use and loaded map textures (`fc_info_vram`, `fc_info_textures`). Reapply with `tc_reload_textures`.
+- **Animated and video assets** - drop `.gif`, `.mp4`, `.webm`, `.mkv`, `.mov` or `.avi` files into `assets/` or `skins/` and pick them in Settings - Assets (badged `[ANIM]`). Can animate game, HUD, particles, emoticons, extras and entities, with alpha keying, FPS cap, speed and frame limits.
+- **Modern UI** (`fc_modern_ui`) - classic, dark or white interface, panel translucency, animated startup card, page transitions, glass panels and hover easing.
+- **Discord Rich Presence** as Fusion Client (`fc_discord_rpc`), plus process priority controls - high priority for the client, normal priority for Discord (`fc_high_process_priority`, `fc_discord_normal_process_priority`).
 
-### Installation
+### Input, prediction and anti-latency
 
-* Download the latest [release](https://github.com/sjrc6/TaterClient-ddnet/releases)
-* Download a [nightly (dev/unstable) build](https://github.com/sjrc6/TaterClient-ddnet/actions/workflows/fast-build.yml?query=branch%3Amaster)
-* [Clone](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) this repo and build using the [guide from DDNet](https://github.com/ddnet/ddnet?tab=readme-ov-file#cloning)
+- **Input-ahead modes** (`tc_inputs`) - None, Tater/Fast, Best, Saiko, Delta, F, Cloud, Fusion and Ascend. Each mode has its own amount, smoothing, latency compensation and interpolation options, plus apply-to-others toggles (`tc_fast_input*`, `tc_best_input_*`, `tc_saiko_input_*`, `tc_delta_input_*`, `tc_f_input_*`, `tc_cloud_input_others`, `fc_fusion_amount`, `fc_fusion_smoothing`, `fc_ascend_input_*`).
+- **Anti-latency suite** - remove prediction and anti-ping while frozen (`tc_remove_anti` with tick counts and delay), do not predict others while frozen, adjustable prediction margin while frozen, predict teleport, solo and laser tiles and your own guns, prediction margin that auto-adjusts on lag spikes, and `cl_showpred` peak, color and extreme-difference coloring.
+- **Improved anti-ping** - negative buffer, stable-direction optimism, uncertainty scale, interaction-radius-only mode, and smooth prediction margin.
+- **Lag smoothing** (`fc_lag_smooth*`) - glide smoothly after packet-loss stalls instead of snapping, with stall threshold, ease time, minimum jump and extrapolate-while-frozen options.
+- **Kill hold** (`fc_kill_hold`, `fc_kill_hold_ms`) - holding a `kill` bind only kills after the hold time; releasing early cancels it.
+- **Mouse and aim misc** - limit mouse to screen, scale max mouse distance, hammer rotates with cursor, cursor scale, and allow any resolution (`tc_allow_any_res`).
 
-### Translation
+### Camera
 
-FTAPI (a simple wrapper for Google translate) will work out of the box, however it will quickly become overloaded
+- **Dynamic camera** (`fc_dynamic_camera*`) - zoom in and out with speed, with curve, strength, speed range, smoothing, zoom-out limit, and separate toggles for others, frozen and hooking states.
+- **Drift camera** (`fc_drift_camera*`) - camera leads or lags your movement vector, with axis choice, max offset, speed reference and smoothing.
+- **Camera tilt** (`fc_camera_tilt*`) - view rolls with velocity, with axis modes, max angle, curve, fit-zoom so the screen stays covered, and the same state toggles.
+- **Camera deadzone** (`fc_camera_deadzone`, `fc_camera_deadzone_speed`) - camera holds still while your tee stays near screen center.
+- **Cinematic spectate camera** (`fc_cinematic_cam*`) plus smooth camera flights on respawn, teleport and spectate (`fc_smooth_respawn_camera`, `fc_smooth_camera_teleport`, `fc_smooth_camera_spec`).
+- **Custom aspect ratio** (`fc_custom_aspect_ratio*`) - preset or custom fraction, applied to game only, full screen, game without HUD, or stretched.
+- **Center lines** (`tc_show_center*`, width and color) and a cursor in free spectate (`tc_render_cursor_spec*`).
 
-This is a guide for setting up [libretranslate](https://docs.libretranslate.com/guides/installation/)
+### HUD and HUD editor
 
-First you need an old version of python (3.8, 3.9 or 3.10), along with `pip`
+- **Draggable HUD editor** - press **HUDE** in the ESC menu to drag, resize and snap 19 modules with per-module popups for position, scale, enable state and background. Modules include Score, Movement Info, Game Timer, Health/Ammo, Player State, Spectator Count, Dummy Actions, Local Time, FPS/Ping, Frozen Text, Swap Timer, Frozen Tee HUD, Keystrokes, Vote, VRAM/RAM Info, Above/Below, Last Alive, Emote Wheel and Finish Prediction. Layouts persist automatically.
+- **Keystrokes HUD** (`fc_keystrokes`) with LMB/RMB clicks-per-second (`fc_keystrokes_cps`).
+- **Finish prediction** (`fc_finish_prediction*`) - predicted remaining and total race time from current or average measured speed, with smoothing and millisecond/percent display options.
+- **Movement Info extras** - dummy position, speed and angle next to your own (`tc_showhud_dummy_*`), smaller one-line HUD, checkpoint display and vote percent.
+- **Frozen-tee HUD** (`tc_frozen_tees_hud*`) and frozen/alive text (`tc_frozen_tees_text`) - skins or ninja icons, size, max rows, team-only mode.
+- **Player indicator** (`tc_player_indicator*`) - radial off-screen markers as circles or tiny tees, with alive/frozen/being-saved colors, variable distance offset, hide-on-screen-tees, freeze-only and team-only modes, and war-list group coloring.
+- **Above / below / same-position notify** (`fc_notify_when_*_pos_player`) with wall check and screen position.
+- **Last alive notify** (`tc_last_notify*`), **mini-debug** (position and angle), **mini vote HUD** (`tc_mini_vote_hud`) and **swap timer** (`fc_enable_swap_timer`).
+- **Status bar** (`tc_statusbar*`) - own settings tab, item scheme codes for angle, ping, prediction, coords, local time, race time, FPS, velocity and zoom, plus labels, 12-hour clock, seconds, colors, alpha and height.
+- **Coordinates above nameplates** (`fc_coord`, `fc_coord_size`) and scoreboard extras - gradient team blocks, friends-first / war-last sorting, right-click player popup with per-player notes and per-player halo/wings overrides.
 
-If you do not have this you can use [conda](https://www.anaconda.com/docs/getting-started/miniconda/install#quickstart-install-instructions) to install it
+### Chat, social and automation
 
-```sh
-conda create -n libretranslate python=3.9
-conda activate libretranslate
-```
+- **Chat quality of life** - scrolling, cursor in chat, click a tee or nick to insert the name, click a "spec me" line to spectate (`fc_chat_spec_click`), no empty input gap (`fc_better_chat_no_input_gap`), save unsent text, muted players diverted to console, wrong-keyboard-layout command hint, regex ignore filter (`tc_regex_chat_ignore`), hide enemy chat, and customizable server/client/war/friend/spectator prefixes.
+- **Smooth chat** (`fc_smooth_chat_*`) - animated typing, send animation and caret animation.
+- **Chat log** (`fc_chat_log`) - saves chat to `chatlog/` with 7-day pruning, browsable in the **Chat Logs** tab under Settings - Fusion.
+- **Gradient chat and nameplates** (`fc_gradient_chat*`, `fc_nameplate_gradient*`) - nicknames and messages tinted from skin/appearance colors, animated gradient nicks, clans and all text.
+- **GIF chat** (`fc_gif_chat`) - Tenor and Giphy links render as animations inline in chat.
+- **UwU / Cute Chat** (`fc_uwu_chat*`) - rewrites your outgoing chat with stutters, doubled or shifted letters, pet words, emotes and soft signs, each with probability sliders and editable word/emote lists. Never rewrites team chat, whispers or mentions.
+- **Hover notifications** (`fc_hover_message*`) - system messages as corner toasts in four placements, optional hover-only mode, history while chat is open, and max active/history counts.
+- **Notifications** - moved while tabbed out or moved in spectate (with on-screen text), switch-button press (`@num` / `@type` template), listed player joining (`fc_auto_notify_*` with `@nick` substitution), and **react-to-bypass** (`fc_react_bypass`) which re-applies mute/war/heart when a listed player changes nick.
+- **Automation** - auto-reply to muted players and while minimized, auto-vote-no on map change when far behind, run commands on connect and on join with tick delay (`tc_execute_on_connect`, `tc_execute_on_join`), anti-unspectate confirmation (`fc_anti_unspectate`), and finish automation - rename near finish, `/unlock` near finish, delayed finish chat message, and screenshot on finish.
+- **Chat-invoked commands** - `!sendpos` broadcasts your position and receivers see fading markers (`fc_sendpos_markers`), `!hours` / `!findhours [name]` looks up DDNet playtime, `!startteam N` auto-invites friends. Built-in chat binds also ship `.findplayer`, `.findskin`, `.copyskin`, `.copycolor`, `.backupprofile`, tracker commands, `.findtele` / `.findfinish`, war/team list shortcuts and kaomoji (`!shrug`, `!flip`, `!unflip`, `!cute`, `!lenny`).
+- **Chat binds system** - type a trigger like `!war` to run a console command (`bindchat`, `bindchats`, `unbindchat`, `unbindchatall`, `bindchatdefaults`), with an editor in the Chat Binds tab.
+- **War list** (`tc_warlist*`) - own tab, colored enemy/team groups with name/clan entries and reasons shown in chat, scoreboard, spectate and nameplates, with indicator integration. Commands: `war_name`, `war_clan`, `remove_war_name`, `remove_war_clan` and their `_index` variants.
+- **Friend list with hearts** - Fusion - Friendlist tab, friends with custom heart types (name, color, priority) shown in prefixes and scoreboard, plus a Prioritized Friends section in the server browser. Commands: `friend`, `unfriend`, `update_heart_type`, `add_heart_entry`.
+- **Custom client detection** (`fc_custom_clients*`) - identify other players by skin-color-encoded ID and show client icons on the scoreboard and nameplates, optionally tinted to their tee. Recognizes Kaizo, Duck & Infclass, Gamer 0.7, ZillyWoods, F-Client, Rushie, Ascend, ChillerbotUX, BestClient, TaterClient and Fusion. Sharing your own ID is opt-in and off by default.
+- **Skin profiles** - save and apply whole looks from the Profiles page or `add_profile`, with per-field toggles for skin, name, clan, flag, colors and emote (`tc_profile_*`).
+- **Bind wheel** - radial command selector on a hold-bind (`+bindwheel`), managed with `add_bindwheel`, `remove_bindwheel` and `delete_all_bindwheel_binds`, with animated opening and an emote wheel layout option (circle / horizontal / vertical, `fc_emote_wheel_layout`).
+- **Background draw** - draw and erase freehand strokes on the map background (`+bg_draw`, `+bg_draw_erase`), saved per map with autosave, and optionally usable as client-side time checkpoints.
 
-Then you can install and run libretranslate, do note that this requires large libraries like `torch` so it's a couple of gigs
+### Tee, aura and effect visuals
 
-```sh
-pip install libretranslate
-libretranslate
-```
+- **Celestial aura** (`fc_celestial_*`) - halo, wings, particles and dummy toggles, halo and wing size, glow, animation, particle density and halo follow-trail. Wing styles: crimson feathered, dragon, void and angel (`fc_wings_type`), with velocity rotation and shoulder offset.
+- **Black Frost** (`fc_black_frost_*`) - ice shards and frost motes orbiting your tee on erratic paths.
+- **Idle aura** (`fc_player_idle_*`, `fc_idle_aura_type`) - Starfall or Clock aura after standing still, with particle count and radius.
+- **Skin gradient** (`fc_skin_gradient*`) - animated glowing two-color gradient over the tee skin, diagonal/vertical/horizontal/radial, with bands, speed, intensity and glow.
+- **Tee tentacles** (`fc_tentacles*`) - living tentacles grow from your tee, reach walls and targets, coil on a hooked player and writhe while idle, with count, length, thickness, speed and color options.
+- **Interactive pet** (`fc_interactive_pet*`) - a jelly sprite that darts around your tee, bounces off tiles, reacts to hammer, players and walls, with speech bubbles, expressions and optional hitbox collision. Plus the classic follower pet (`tc_pet_*`).
+- **Weapon idle flourishes** (`fc_weapon_idle_*`) - twirl, toss, figure-8, helicopter, loop and slash animations while standing still. Manual triggers: `tc_weaponanim`, `tc_weaponanim_twirl`, `tc_weaponanim_toss`, `tc_weaponanim_combo`.
+- **Appearance toggles** - tiny tees, white-feet skin substitution, weapons-as-gun sprite, colored/darkened frozen skins, mute others' sounds, fake CTF flags, volleyball "better ball" skins, dummy-specific gameskin (`fc_dummy_gameskin`), rainbow tees/weapons/hook (`tc_rainbow_*`), and reverts for frozen katana, old team colors and hook line tip.
+- **Motion and trails** - tee motion blur for self, dummy and others (`tc_motion_blur*`), cursor motion blur and cursor trail (`fc_cursor_trail*`), tee trails with five color modes (`tc_tee_trail*`).
+- **Jelly tee** (`fc_jelly_tee*`), **idle breathing** (`fc_tee_breathing*`), **hitbox display** (`fc_show_hitbox*`, `tc_show_player_hit_boxes`), nameplate extras (ping circle, country flag, skin name) and flying kite nameplates (`fc_flying_name_plates*`).
 
-You can then set `tc_translate_backend libretranslate`, the port is automatically 5000
+### Hooks, weapons and the world
 
-### Scripting
+- **Custom hook styles** (`fc_hook_style`) - Whirlwind, Black hole, Magic, Fire, Troll, Rainbow, Lightning, Tentacle and Frost, each with colors and per-style parameters (wind eye/gust/dust/leaves/spin, black-hole disk and streaks, magic runes and sparkles, fire embers and smoke, rainbow glitter and rays, lightning arcs and branches, tentacle suckers and slime, frost crystals, mist and snow). Includes grown-while-holding charge, styled rope and grip rings, tether lasso with corner brackets, and gathered-energy motes with a burst on release.
+- **Action effects** - air-jump light ring (`fc_air_jump*`), glowing hammer slash (`fc_hammer_slash*`).
+- **Freeze lightning** (`fc_freeze_lightning*`) - lightning bolt, frost nova or ice shards when a tee freezes, with branches, color, impact flash, screen shake, and an in-menu preview.
+- **Weapon glows** - laser, shotgun and rocket glow (`fc_laser_glow*`, `fc_shotgun_glow*`, `fc_rocket_glow*`) with color, power and Classic/Prism/Pulse/Crystal/Plasma/Aurora modes, plus a meme nuke rocket explosion (`tc_meme_nuke_*`).
+- **Dynamic crosshair** (`fc_crosshair*`) - ring, cross, X, reticle, square, diamond, triangle or dot aim points, filled option, speed rotation, pulse to system audio, and hide the default cursor.
+- **Tile outlines** (`tc_outline*`) - per-type outlines for solid, freeze, unfreeze, kill and tele tiles with own width/color/gradient, a scrolling global gradient, alpha, entities-only mode, and pulsate-to-system-audio with a process exclusion list. Plus an outline under the cursor (`fc_outline_under_cursor*`).
+- **Tile entry animations** (`fc_tile_animations*`) - tiles glitch, fade or place in as they enter the camera.
+- **World helpers** - moving tiles in entities (`tc_moving_tiles_entities`), platform tiles while spectating (`fc_platform_render*`), teleporter links drawn as connecting lines (`fc_tele_links`), death tracker markers (`fc_death_tracker*`), practice tags at practice-command positions (`fc_practice_tag*`), center lines, and weather and atmosphere - snow, rain, fireflies, dust, leaves and sakura (`fc_weather`, `fc_atmosphere`, `fc_ambient_dust`).
+- **Vignette** (`fc_vignette*`) and **3D lyrics** (`fc_lyrics*`) - current song lyrics drawn as drifting gold-glitter extruded text in-world, from online fetch, cache or local `.lrc` files, with beat pulse.
+- **Raycast 3D sound** (`fc_raycast_sounds*`) - walls muffle positional sounds, echo in enclosed spaces, blocked teammates muted.
+- **Ghost tools** - show others' ghosts, swap ghosts, hide frozen ghosts, predicted/unpredicted ghost alpha, and ghosts rendered as circles.
 
-TClient supports the [ChaiScript](https://chaiscript.com/) language for simple tasks
+### Practice and tools
 
-Add scripts to your config dir then run them with `chai [scriptname] [args]`
+- **Fast Practice** - ESC menu button or `fast_practice_toggle`. Runs a local practice world where `/practice` commands (teleport, weapons, invincible, collision toggles, rescue) execute instantly client-side, with kill-to-anchor reset, main and dummy ghosts, simulated pickups/doors and **10 bookmark slots** (`fast_practice_bookmark_save/load <slot>`). Auto-sends `/practice` for the dummy with `fc_practice_auto_dummy`.
+- **Utility commands** - `calc <expr>`, `airrescue`, `teleport_info`, `tc_random_player`, `spec_id`, `emote_cycle`, `tc_reload_textures`, `mumble_reconnect`, plus the mumble positional voice link.
+- **Mod tools** (RCON authed) - point-and-shoot command (`tc_mod_weapon`) and hide own chat bubbles (`tc_hide_chat_bubbles`).
+- **ChaiScript scripting** - `chai [scriptname] [args]` runs ChaiScript from your config dir with `print`, `exec`, `state(...)`, `include()`, math and regex modules.
+- **Editor envelope help** (`fc_editor_envelope_help`) - quick-start hints, richer tooltips and a live time-scrub preview bar in the map editor.
 
-> [!CAUTION]
-> There are no runtime restrictions, you can easily `while (true) {}` yourself or run out of memory, be careful!
+### Casino
 
-```js
-var a // Declare a variable
-a = 1 // Set it
-var b = 2 // Do both at once
-var c = "strings"
-var d = ["lists", 2] // not strongly typed
-// var e, f = d // no list deconstruction
-print(d[0] + to_string(d[1])) // explicit to_string required for string concat
-var bass = "ba" + "s" + "s"
-var ass = bass.substr(1, -1) // both indices required, use -1 for end
-if (a == b) { // brackets required
-	print("this will never happen") // output
-} else if (c == "strings") { // string comparison
-	exec("echo hello world") // run console stuff
-}
-var current_game_mode = state("game_mode") // Get the current game mode, all states you can get are listed below
-def myfunc(a, b, c) { // yeah it uses def for function definition idk
-	print(a, b, c)
-	if (a == b) { return "early" }
-	c // last statement returns like in rust
-}
-print(myfunc(1, 2, 3)) // prints "early"
-for (var i = 0; i < 10; i += 1) { // for loops (c style)
-	print(i) // auto converts to string, will throw if it cant
-}
-return "top level return"
-```
+Settings - Fusion - Games, or the `fc_casino` command. Persistent credit balance (starts at 1000, daily +500 bonus, lifetime wagered/won/biggest-win stats) across 12 games: Slots, Wheel of Fortune, Blackjack (hit/stand/double/split/surrender), Caribbean Stud poker, Hi-Lo streak, Dragon Tiger, Craps, Sic Bo, Lottery, Crash (cash-out), Mines, and Dice over/under.
 
-Here is a list of states which are available:
-
-| Return type | Call | Description |
-| --- | -- | --- |
-| `string` | `state("game_mode")` | Returns the current game mode name (e.g., “DM”, “TDM”, “CTF”). |
-| `bool` | `state("game_mode_pvp")` | Whether the current mode is PvP. |
-| `bool` | `state("game_mode_race")` | Whether the current mode is a race mode. |
-| `bool` | `state("eye_wheel_allowed")` | Whether the “eye wheel” feature is allowed on this server. |
-| `bool` | `state("zoom_allowed")` | Whether camera zoom is allowed. |
-| `bool` | `state("dummy_allowed")` | Whether using a dummy client is allowed. |
-| `bool` | `state("dummy_connected")` | Whether the dummy client is currently connected. |
-| `bool` | `state("rcon_authed")` | Whether the client is authenticated with RCON (admin access). |
-| `int` | `state("team")` | The player’s current team number. |
-| `int` | `state("ddnet_team")` | The player’s DDNet team number. |
-| `string` | `state("map")` | The name of the current or connecting map. |
-| `string` | `state("server_ip")` | The IP address of the connected or connecting server. |
-| `int` | `state("players_connected")` | Number of currently connected players. |
-| `int` | `state("players_cap")` | Maximum number of players the server supports. |
-| `string` | `state("server_name")` | The server’s name. |
-| `string` | `state("community")` | The server’s community identifier. |
-| `string` | `state("location")` | The player’s approximate map location (“NW”, “C”, “SE”, etc.). |
-| `string` | `state("state")` | The client’s connection state (e.g., “online”, “offline”, “loading”, “demo”). |
-| `int` | `state("id", string Name)` | Finds and returns a client ID by player name (exact or case-insensitive match). |
-| `string` | `state("name", int Id)` | Returns the name of a player given their client ID. |
-| `string` | `state("clan", int Id)` | Returns the clan name of a player given their client ID. |
-
-```js
-var what = include("thatscript.chai") // you can include other scripts, they use absolute paths from config dir
-print(what) // prints "top level return"
-if (!file_exists("file")) { // check if a file exists, also absolute from config dir
-	throw("why doesn't this file exist")
-}
-```
-
-There is also `math` and `re` modules
-
-```js
-import("math")
-math.pi
-math.e
-math.pow(1, 2)
-math.sqrt(3)
-math.sin(1)
-math.cos(1)
-math.tan(1)
-math.asin(1)
-math.acos(1)
-math.atan(1)
-math.atan2(1, 1)
-math.log(1)
-math.log10(1)
-math.log2(1)
-math.ceil(1)
-math.floor(1)
-math.round(1)
-math.abs(1)
-```
-
-```js
-import("re")
-
-if(re.test(re.compile(".+?ello.+?"), "hello")) { // re.test(r, string)
-	print("hi")
-}
-re.match(re.compile("\\d"), "h3ll0", false, fun[](str, match, group) { // re.match(r, string, global, callback)
-	print("not global: " + to_string(match) + " " + str)
-})
-re.match(re.compile("\\d"), "h3ll0", true, fun[](str, match, group) {
-	print("global: " + to_string(match) + " " + str)
-})
-re.match(re.compile("(h3)l(l0)"), "h3ll0", false, fun[](str, match, group) {
-	print("groups: " + to_string(match) + " " + to_string(group) + " " + str)
-})
-print(re.replace(re.compile("\\d"), "h3ll0", true, fun[](str, match, group) { // re.replace(r, string, global, callback)
-	if (str == "3") {
-		return "e"
-	} else if (str == "0") {
-		return "o"
-	}
-	return str
-}))
-```
-
-### Settings Page
-
-> [!NOTE]
-> This is out of date
-
-![image](https://github.com/user-attachments/assets/a6ccb206-9fed-48be-a2d2-8fc50a6be882)
-![image](https://github.com/user-attachments/assets/9251509a-d852-41ac-bf6b-9a610db08945)
-![image](https://github.com/user-attachments/assets/47dab977-1311-4963-a11a-81b78005b12b)
-![image](https://github.com/user-attachments/assets/29bddfd9-fcf1-420c-b7e0-958493051a3c)
-![image](https://github.com/user-attachments/assets/efe3528f-a962-4dc0-aa8c-9ca963c246e5)
-![image](https://github.com/user-attachments/assets/9f15023d-2a27-44ee-8157-e76da53c875a)
-
-![image](https://user-images.githubusercontent.com/22122579/182528700-4c8238c3-836e-49c3-9996-68025e7f5d58.png)
-
-### Config List
+### Quick command reference
 
 ```
-tc_allow_any_res
-tc_show_chat_client
-tc_frozen_tees_text
-tc_frozen_tees_hud
-tc_frozen_tees_hud_skins
-tc_frozen_tees_size
-tc_frozen_tees_max_rows
-tc_frozen_tees_only_inteam
-tc_nameplate_ping_circle
-tc_nameplate_country
-tc_nameplate_skins
-tc_fake_ctf_flags
-tc_limit_mouse_to_screen
-tc_scale_mouse_distance
-tc_hammer_rotates_with_cursor
-tc_mini_vote_hud
-tc_remove_anti
-tc_remove_anti_ticks
-tc_remove_anti_delay_ticks
-tc_unpred_others_in_freeze
-tc_pred_margin_in_freeze
-tc_pred_margin_in_freeze_amount
-tc_show_others_ghosts
-tc_swap_ghosts
-tc_hide_frozen_ghosts
-tc_pred_ghosts_alpha
-tc_unpred_ghosts_alpha
-tc_render_ghost_as_circle
-tc_show_center
-tc_show_center_width
-tc_show_center_color
-tc_fast_input
-tc_fast_input_amount
-tc_fast_input_others
-tc_fast_input_repredict_hook
-tc_antiping_improved
-tc_antiping_negative_buffer
-tc_antiping_stable_direction
-tc_antiping_uncertainty_scale
-tc_color_freeze
-tc_color_freeze_darken
-tc_color_freeze_feet
-tc_prediction_margin_smooth
-tc_frozen_katana
-tc_old_team_colors
-tc_revert_hook_line
-tc_outline
-tc_outline_in_entities
-tc_outline_solid
-tc_outline_freeze
-tc_outline_unfreeze
-tc_outline_kill
-tc_outline_tele
-tc_outline_width_solid
-tc_outline_width_freeze
-tc_outline_width_unfreeze
-tc_outline_width_kill
-tc_outline_width_tele
-tc_outline_color_solid
-tc_outline_color_freeze
-tc_outline_color_unfreeze
-tc_outline_color_kill
-tc_outline_color_tele
-tc_indicator_alive
-tc_indicator_freeze
-tc_indicator_dead
-tc_indicator_offset
-tc_indicator_offset_max
-tc_indicator_variable_distance
-tc_indicator_variable_max_distance
-tc_indicator_radius
-tc_indicator_opacity
-tc_player_indicator
-tc_player_indicator_freeze
-tc_indicator_inteam
-tc_indicator_tees
-tc_indicator_hide_visible_tees
-tc_reset_bindwheel_mouse
-tc_regex_chat_ignore
-tc_white_feet
-tc_white_feet_skin
-tc_render_weapons_as_gun
-tc_moving_tiles_entities
-tc_mini_debug
-tc_last_notify
-tc_last_notify_text
-tc_last_notify_color
-tc_last_notify_x
-tc_last_notify_y
-tc_last_notify_size
-tc_cursor_in_spec
-tc_cursor_in_spec_alpha
-tc_tiny_tees
-tc_indicator_tees_size
-tc_tiny_tees_others
-tc_cursor_scale
-tc_profile_skin
-tc_profile_name
-tc_profile_clan
-tc_profile_flag
-tc_profile_colors
-tc_profile_emote
-tc_profile_overwrite_clan_with_empty
-tc_rainbow_tees
-tc_rainbow_hook
-tc_rainbow_weapon
-tc_rainbow_others
-tc_rainbow_mode
-tc_rainbow_speed
-tc_warlist
-tc_warlist_show_clan_if_war
-tc_warlist_reason
-tc_warlist_chat
-tc_warlist_scoreboard
-tc_warlist_allow_duplicates
-tc_warlist_spectate
-tc_warlist_indicator
-tc_warlist_indicator_colors
-tc_warlist_indicator_all
-tc_warlist_indicator_enemy
-tc_warlist_indicator_team
-tc_statusbar
-tc_statusbar_12_hour_clock
-tc_statusbar_local_time_seconds
-tc_statusbar_height
-tc_statusbar_color
-tc_statusbar_text_color
-tc_statusbar_alpha
-tc_statusbar_text_alpha
-tc_statusbar_labels
-tc_statusbar_scheme
-tc_tee_trail
-tc_tee_trail_others
-tc_tee_trail_width
-tc_tee_trail_length
-tc_tee_trail_alpha
-tc_tee_trail_color
-tc_tee_trail_taper
-tc_tee_trail_fade
-tc_tee_trail_color_mode
-tc_auto_reply_muted
-tc_auto_reply_muted_message
-tc_auto_reply_minimized
-tc_auto_reply_minimized_message
-tc_auto_vote_when_far
-tc_auto_vote_when_far_message
-tc_auto_vote_when_far_time
-tc_custom_font
-tc_bg_draw_width
-tc_bg_draw_fade_time
-tc_bg_draw_max_items
-tc_bg_draw_color
-tc_bg_draw_auto_save_load
-tc_translate_backend
-tc_translate_target
-tc_translate_endpoint
-tc_translate_key
-tc_translate_auto
-tc_translate_outgoing
-tc_translate_outgoing_target
-tc_animate_wheel_time
-tc_pet_show
-tc_pet_skin
-tc_pet_size
-tc_pet_alpha
-tc_change_name_near_finish
-tc_finish_name
-tc_tclient_settings_tabs
-tc_volleyball_better_ball
-tc_volleyball_better_ball_skin
-tc_show_player_hit_boxes
-tc_hide_chat_bubbles
-tc_mod_weapon
-tc_mod_weapon_command
-tc_execute_on_connect
-tc_execute_on_join
-tc_execute_on_join_delay
-tc_custom_communities_url
-tc_discord_rpc
-tc_show_local_time_seconds
-tc_ui_show_ddnet
-tc_ui_show_tclient
-tc_ui_only_modified
-tc_ui_compact_list
-tc_showhud_dummy_position
-tc_showhud_dummy_speed
-tc_showhud_dummy_angle
-```
-
-Additional commands:
-
-```
+fc_casino
+fast_practice_toggle
+fast_practice_bookmark_save <slot> / fast_practice_bookmark_load <slot>
++bindwheel / +bindwheel_execute_hover
+add_bindwheel / remove_bindwheel / delete_all_bindwheel_binds
+bindchat / bindchats / unbindchat / unbindchatall / bindchatdefaults
+war_name / war_clan / remove_war_name / remove_war_clan (+ _index variants)
+friend / unfriend / update_heart_type / add_heart_entry
 add_profile
-add_bindwheel
-remove_bindwheel
-delete_all_bindwheel_binds
-+bindwheel_execute_hover
-+bindwheel
+tc_find_player / tc_find_skin / tc_copy_skin / tc_copy_color / tc_backup_player_profile
+tc_tracker_add / tc_tracker_remove / tc_tracker_reset
+tc_goto_tele_cursor / tc_goto_finish_cursor
+tc_random_player / spec_id / emote_cycle / calc / airrescue / teleport_info
+tc_weaponanim / tc_weaponanim_twirl / tc_weaponanim_toss / tc_weaponanim_combo
++bg_draw / +bg_draw_erase / bg_draw_reset / bg_draw_save / bg_draw_load
+hud_layout_set
+chai <script> [args...]
 ```
+
+Chat commands: `!sendpos`, `!hours [name]`, `!findhours [name]`, `!startteam <n>`, plus the chat binds listed above.
+
+### Settings layout
+
+- **DDNet** - Language, General, Player, Tee, Appearance, Controls, Graphics, Sound, DDNet, Credits (standard upstream pages, with Fusion additions such as Frame Generation, dummy gameskin, tele links and mute-others-sounds).
+- **TClient** - Settings, Bind Wheel, War List, Chat Binds, Status Bar, Info.
+- **Fusion** - Settings, Friendlist, Chat Logs, Games, Info.
+- **Profiles** and **Configs** - skin profiles, and a browser for all settings with domain filters, modified-only and compact-list views.
