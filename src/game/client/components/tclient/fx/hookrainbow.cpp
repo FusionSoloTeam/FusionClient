@@ -14,8 +14,8 @@
 
 static constexpr float FADE_TIME = 0.45f;
 
-static float RainbowSpeed() { return g_Config.m_TcHookRainbowSpeed / 100.0f; }
-static float RainbowGlitter() { return g_Config.m_TcHookRainbowGlitter / 100.0f; }
+static float RainbowSpeed() { return g_Config.m_FcHookRainbowSpeed / 100.0f; }
+static float RainbowGlitter() { return g_Config.m_FcHookRainbowGlitter / 100.0f; }
 
 void CHookRainbow::OnInit()
 {
@@ -116,6 +116,7 @@ void CHookRainbow::EmitGlitter(int Owner, const CHookGripTracker::CGrip &Grip, f
 
 void CHookRainbow::Update(float Passed)
 {
+	const float Drag = std::pow(0.4f, Passed);
 	for(int i = 0; i < m_NumFalling;)
 	{
 		CFalling &Falling = m_aFalling[i];
@@ -126,7 +127,7 @@ void CHookRainbow::Update(float Passed)
 			continue;
 		}
 		Falling.m_Vel.y += 520.0f * Passed;
-		Falling.m_Vel *= std::pow(0.4f, Passed);
+		Falling.m_Vel *= Drag;
 		Falling.m_Pos += Falling.m_Vel * Passed;
 		i++;
 	}
@@ -201,7 +202,7 @@ void CHookRainbow::Draw(float Scale, float Time)
 		const float Alpha = Grip.m_Fade * Grip.m_Alpha;
 		const float Open = std::min(1.0f, Grip.m_HoldTime / 0.18f);
 
-		if(g_Config.m_TcHookRainbowRays)
+		if(g_Config.m_FcHookRainbowRays)
 		{
 			for(int Ray = 0; Ray < NUM_RAYS; Ray++)
 			{
@@ -251,14 +252,14 @@ void CHookRainbow::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_RAINBOW)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_RAINBOW)
 	{
 		OnReset();
 		return;
 	}
 
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

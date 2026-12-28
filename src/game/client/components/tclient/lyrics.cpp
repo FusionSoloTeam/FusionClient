@@ -41,7 +41,7 @@
 
 static int LyricsLayoutFontSize()
 {
-	return std::clamp((int)(g_Config.m_TcLyricsSize + 0.5f), 16, 120);
+	return std::clamp((int)(g_Config.m_FcLyricsSize + 0.5f), 16, 120);
 }
 static constexpr int LYRICS_MAX_STORED_LINES = 600;
 static constexpr int LYRICS_MAX_SPARKLES = 128;
@@ -386,7 +386,7 @@ void CLyrics::ClearState()
 void CLyrics::ResetSong()
 {
 	ClearState();
-	m_Position = g_Config.m_TcLyricsOffset / 1000.0f;
+	m_Position = g_Config.m_FcLyricsOffset / 1000.0f;
 }
 
 void CLyrics::ResetState()
@@ -418,7 +418,7 @@ vec2 CLyrics::LineOrigin(const SDrawnLine &Line) const
 
 float CLyrics::LineScale(const SDrawnLine &Line) const
 {
-	return (g_Config.m_TcLyricsSize / (float)Line.m_LayoutFontSize) / ScreenPxPerUnit();
+	return (g_Config.m_FcLyricsSize / (float)Line.m_LayoutFontSize) / ScreenPxPerUnit();
 }
 
 IGraphics::CTextureHandle CLyrics::EnsureGlyphAtlas(int Index)
@@ -494,7 +494,7 @@ void CLyrics::OnReset()
 
 void CLyrics::OnUpdate()
 {
-	if(!g_Config.m_TcLyrics)
+	if(!g_Config.m_FcLyrics)
 	{
 		m_Smtc.Stop();
 		if(!m_vLines.empty() || !m_vDrawn.empty() || m_pRequest)
@@ -511,7 +511,7 @@ void CLyrics::OnUpdate()
 		StartRequest();
 	}
 
-	if(g_Config.m_TcLyricsTest)
+	if(g_Config.m_FcLyricsTest)
 	{
 		if(str_comp(m_aSongKey, "<test>") != 0)
 		{
@@ -599,7 +599,7 @@ void CLyrics::UpdatePosition(float FrameTime)
 		const float Length = SongLength();
 		if(Length > 0.0f && m_Position >= Length)
 		{
-			m_Position = g_Config.m_TcLyricsOffset / 1000.0f;
+			m_Position = g_Config.m_FcLyricsOffset / 1000.0f;
 			m_LastLineIndex = -2;
 			m_vDrawn.clear();
 			m_HasPosAnchor = false;
@@ -641,11 +641,11 @@ void CLyrics::UpdateTrack()
 {
 	const float Now = Client()->LocalTime();
 
-	if(g_Config.m_TcLyricsFile[0] != '\0')
+	if(g_Config.m_FcLyricsFile[0] != '\0')
 	{
-		if(str_comp(m_aLoadedFile, g_Config.m_TcLyricsFile) == 0)
+		if(str_comp(m_aLoadedFile, g_Config.m_FcLyricsFile) == 0)
 			return;
-		str_copy(m_aLoadedFile, g_Config.m_TcLyricsFile);
+		str_copy(m_aLoadedFile, g_Config.m_FcLyricsFile);
 		ResetSong();
 		str_copy(m_aSongKey, m_aLoadedFile);
 		if(LoadLrcFile(m_aLoadedFile))
@@ -1184,7 +1184,7 @@ void CLyrics::ApplyLrcDoc(const char *pText)
 	if(LengthSeconds > 5.0f && m_SongDuration <= 5.0f)
 		m_SongDuration = LengthSeconds;
 	if(!m_HasPosAnchor)
-		m_Position = g_Config.m_TcLyricsOffset / 1000.0f;
+		m_Position = g_Config.m_FcLyricsOffset / 1000.0f;
 	m_LastLineIndex = -2;
 	m_vDrawn.clear();
 }
@@ -1314,7 +1314,7 @@ void CLyrics::SpawnLine(int Index)
 		Hold = std::clamp(m_vLines[Index + 1].m_Time - Source.m_Time, 1.2f, 7.5f);
 	Line.m_EndTime = Now + Hold;
 
-	const float Drift = g_Config.m_TcLyricsDrift / 100.0f;
+	const float Drift = g_Config.m_FcLyricsDrift / 100.0f;
 	Line.m_Seed = Hash01((unsigned)(Index * 2654435761u + 17));
 	Line.m_Tilt = (Hash01((unsigned)(Index * 40503u + 991)) * 2.0f - 1.0f) * 0.10f;
 	Line.m_SwayPhase = Hash01((unsigned)(Index * 7817u + 33)) * 6.2831853f;
@@ -1326,9 +1326,9 @@ void CLyrics::SpawnLine(int Index)
 		-7.0f) *
 			     Drift * ScreenPxPerUnit();
 
-	const float TextScale = g_Config.m_TcLyricsSize / (float)maximum(1, Line.m_LayoutFontSize);
+	const float TextScale = g_Config.m_FcLyricsSize / (float)maximum(1, Line.m_LayoutFontSize);
 	const float TextHalfWidth = 0.5f * Line.m_LayoutWidth * TextScale;
-	const float TextHalfHeight = 0.5f * g_Config.m_TcLyricsSize;
+	const float TextHalfHeight = 0.5f * g_Config.m_FcLyricsSize;
 	Line.m_ScreenOffset = vec2(
 		(Hash01((unsigned)(Index * 6151u + 3)) * 2.0f - 1.0f) * ScreenW * 0.30f / Zoom,
 		(Hash01((unsigned)(Index * 24593u + 11)) * 2.0f - 1.0f) * ScreenH * 0.26f / Zoom + DepthVariation * ScreenH * 0.05f / Zoom);
@@ -1345,7 +1345,7 @@ void CLyrics::SpawnLine(int Index)
 
 	m_vDrawn.push_back(std::move(Line));
 
-	const int MaxLines = std::clamp(g_Config.m_TcLyricsLines, 1, 6);
+	const int MaxLines = std::clamp(g_Config.m_FcLyricsLines, 1, 6);
 	const int Excess = (int)m_vDrawn.size() - MaxLines;
 	for(int i = 0; i < Excess && i < (int)m_vDrawn.size(); i++)
 		m_vDrawn[i].m_EndTime = std::min(m_vDrawn[i].m_EndTime, Now + 0.35f);
@@ -1353,7 +1353,7 @@ void CLyrics::SpawnLine(int Index)
 
 void CLyrics::OnRender()
 {
-	if(!g_Config.m_TcLyrics)
+	if(!g_Config.m_FcLyrics)
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
 		return;
@@ -1368,7 +1368,7 @@ void CLyrics::OnRender()
 	Graphics()->BlendNormal();
 
 	float Beat = 0.0f;
-	if(g_Config.m_TcLyricsBeat)
+	if(g_Config.m_FcLyricsBeat)
 	{
 		const float Raw = GameClient()->m_Outlines.SystemAudio().Beat();
 		m_BeatSmooth = std::max(Raw, m_BeatSmooth - FrameTime * 6.0f);
@@ -1376,7 +1376,7 @@ void CLyrics::OnRender()
 		if(Beat > 0.6f && Now - m_LastBeatTime > 0.1f)
 		{
 			m_LastBeatTime = Now;
-			if(g_Config.m_TcLyricsGlitter && !m_vDrawn.empty())
+			if(g_Config.m_FcLyricsGlitter && !m_vDrawn.empty())
 			{
 				std::vector<vec2> vPoints;
 				const SDrawnLine &Line = m_vDrawn.back();
@@ -1384,7 +1384,7 @@ void CLyrics::OnRender()
 				const float Scale = LineScale(Line);
 				for(const SGlyphPlacement &G : Line.m_vGlyphs)
 					vPoints.push_back(Origin + vec2((G.m_X + G.m_Metrics.m_Width * 0.5f - Line.m_LayoutWidth * 0.5f) * Scale, 0.0f));
-				if(g_Config.m_TcLyricsClean == 0)
+				if(g_Config.m_FcLyricsClean == 0)
 					SpawnSparkles(vPoints, 10, Now);
 			}
 		}
@@ -1394,7 +1394,7 @@ void CLyrics::OnRender()
 	for(SDrawnLine &Line : m_vDrawn)
 		DrawLine(Line, Now, Beat, vGlitterPoints);
 
-	if(g_Config.m_TcLyricsGlitter)
+	if(g_Config.m_FcLyricsGlitter)
 	{
 		m_SparkleAccum += FrameTime * 26.0f;
 		const int Amount = (int)m_SparkleAccum;
@@ -1439,20 +1439,20 @@ void CLyrics::DrawLine(SDrawnLine &Line, float Now, float Beat, std::vector<vec2
 
 	const float PxPerUnit = ScreenPxPerUnit();
 	float Scale = LineScale(Line);
-	const float Width = Line.m_LayoutWidth * (g_Config.m_TcLyricsSize / (float)Line.m_LayoutFontSize);
+	const float Width = Line.m_LayoutWidth * (g_Config.m_FcLyricsSize / (float)Line.m_LayoutFontSize);
 	const float MaxWidth = Graphics()->ScreenWidth() * 0.72f;
 	if(Width > MaxWidth && Width > 0.0f)
 		Scale *= MaxWidth / Width;
-	if(g_Config.m_TcLyricsClean == 0)
+	if(g_Config.m_FcLyricsClean == 0)
 		Scale *= 1.0f + Beat * 0.05f;
 
-	const bool Clean = g_Config.m_TcLyricsClean != 0;
-	const float Drift = g_Config.m_TcLyricsDrift / 100.0f;
+	const bool Clean = g_Config.m_FcLyricsClean != 0;
+	const float Drift = g_Config.m_FcLyricsDrift / 100.0f;
 	vec2 Origin = LineOrigin(Line) + Line.m_Velocity * Age / PxPerUnit;
 	Origin.x += sinf(Age * 0.85f + Line.m_SwayPhase) * 7.0f * Drift / PxPerUnit;
 	Origin.y += sinf(Age * 0.55f + Line.m_SwayPhase * 1.7f) * 2.5f * Drift / PxPerUnit;
 
-	const float Tilt = Line.m_Tilt * (g_Config.m_TcLyricsTilt / 100.0f);
+	const float Tilt = Line.m_Tilt * (g_Config.m_FcLyricsTilt / 100.0f);
 	const float Cos = cosf(Tilt);
 	const float Sin = sinf(Tilt);
 
@@ -1460,12 +1460,12 @@ void CLyrics::DrawLine(SDrawnLine &Line, float Now, float Beat, std::vector<vec2
 	DepthDir = vec2(DepthDir.x * Cos - DepthDir.y * Sin, DepthDir.x * Sin + DepthDir.y * Cos);
 	DepthDir = normalize(DepthDir);
 
-	const float Extrusion = Clean ? 0.0f : g_Config.m_TcLyricsExtrusion / 100.0f;
+	const float Extrusion = Clean ? 0.0f : g_Config.m_FcLyricsExtrusion / 100.0f;
 	const int Layers = (int)std::clamp(roundf(Extrusion * 6.0f), 0.0f, 12.0f);
-	const float MaxDepth = g_Config.m_TcLyricsSize * 0.12f / PxPerUnit;
-	const float Step = Layers > 0 ? minimum(g_Config.m_TcLyricsSize * 0.05f / PxPerUnit, MaxDepth / Layers) * (1.0f + Beat * 0.10f) : 0.0f;
+	const float MaxDepth = g_Config.m_FcLyricsSize * 0.12f / PxPerUnit;
+	const float Step = Layers > 0 ? minimum(g_Config.m_FcLyricsSize * 0.05f / PxPerUnit, MaxDepth / Layers) * (1.0f + Beat * 0.10f) : 0.0f;
 
-	const ColorRGBA Gold = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcLyricsColor));
+	const ColorRGBA Gold = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcLyricsColor));
 
 	for(int Layer = Layers; Layer >= 1; Layer--)
 	{
@@ -1475,7 +1475,7 @@ void CLyrics::DrawLine(SDrawnLine &Line, float Now, float Beat, std::vector<vec2
 		DrawGlyphPass(Line, Origin, Scale, Tilt, DepthDir, Step, Layer, false, Dark, Alpha, false, nullptr);
 	}
 
-	DrawGlyphPass(Line, Origin, Scale, Tilt, DepthDir, Step, 0, false, Gold, Alpha, !Clean && g_Config.m_TcLyricsGlitter != 0, &vGlitterPoints);
+	DrawGlyphPass(Line, Origin, Scale, Tilt, DepthDir, Step, 0, false, Gold, Alpha, !Clean && g_Config.m_FcLyricsGlitter != 0, &vGlitterPoints);
 }
 
 void CLyrics::DrawGlyphPass(const SDrawnLine &Line, vec2 Origin, float Scale, float Tilt, vec2 DepthDir, float Step, int Layer, bool Outline, const ColorRGBA &BaseColor, float Alpha, bool Glitter, std::vector<vec2> *pvGlitterPoints)
@@ -1490,7 +1490,7 @@ void CLyrics::DrawGlyphPass(const SDrawnLine &Line, vec2 Origin, float Scale, fl
 	const float CenterX = Line.m_LayoutWidth * 0.5f;
 	const float CenterY = FontSize * 0.5f;
 	const float Time = Client()->LocalTime();
-	const bool Flat = g_Config.m_TcLyricsClean != 0;
+	const bool Flat = g_Config.m_FcLyricsClean != 0;
 
 	Graphics()->TextureSet(EnsureGlyphAtlas(Outline || Flat ? TEXT_TEXTURE_OUTLINE : TEXT_TEXTURE_FILL));
 	Graphics()->QuadsBegin();
@@ -1566,10 +1566,10 @@ void CLyrics::DrawGlyphPass(const SDrawnLine &Line, vec2 Origin, float Scale, fl
 
 void CLyrics::SpawnSparkles(const std::vector<vec2> &vPoints, int Amount, float Now)
 {
-	if(!g_Config.m_TcLyricsGlitter || Amount <= 0 || vPoints.empty())
+	if(!g_Config.m_FcLyricsGlitter || Amount <= 0 || vPoints.empty())
 		return;
 
-	const float Size = g_Config.m_TcLyricsSize;
+	const float Size = g_Config.m_FcLyricsSize;
 	for(int i = 0; i < Amount; i++)
 	{
 		if((int)m_vSparkles.size() >= LYRICS_MAX_SPARKLES)
@@ -1590,7 +1590,7 @@ void CLyrics::DrawSparkles(float Now)
 	if(m_vSparkles.empty())
 		return;
 
-	const ColorRGBA Gold = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcLyricsColor));
+	const ColorRGBA Gold = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcLyricsColor));
 	Graphics()->TextureClear();
 	Graphics()->BlendAdditive();
 	Graphics()->QuadsBegin();

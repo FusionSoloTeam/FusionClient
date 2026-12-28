@@ -303,10 +303,10 @@ void CScoreboard::LoadAura()
 	m_AuraSettings.clear();
 	for(const auto &[Name, Value] : Entries)
 	{
-		const int Second = Value.find(',');
-		const int Third = Value.find(',', Second == std::string::npos ? 0 : Second + 1);
+		const size_t Second = Value.find(',');
 		if(Second == std::string::npos)
 			continue;
+		const size_t Third = Value.find(',', Second + 1);
 
 		SPlayerAuraSettings Settings;
 		try
@@ -826,7 +826,8 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 			int m_Priority;
 		};
 
-		std::vector<SPlayerBlock> vBlocks;
+		static thread_local std::vector<SPlayerBlock> vBlocks;
+		vBlocks.clear();
 		for(int i = 0; i < MAX_CLIENTS;)
 		{
 			if(apPlayers[i] == nullptr)
@@ -1146,7 +1147,7 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 					TextRender()->TextColor(GameClient()->m_HeartList.GetFriendColor(pInfo->m_ClientId).WithAlpha(TextColor.a));
 				else if(pInfo->m_ClientId >= 0 && g_Config.m_TcWarList && g_Config.m_TcWarListScoreboard && GameClient()->m_WarList.GetAnyWar(pInfo->m_ClientId))
 					TextRender()->TextColor(GameClient()->m_WarList.GetNameplateColor(pInfo->m_ClientId));
-				else if(pInfo->m_ClientId >= 0 && !ShowIds && g_Config.m_TcNameplateGradient)
+				else if(pInfo->m_ClientId >= 0 && !ShowIds && g_Config.m_FcNameplateGradient)
 				{
 					const float Phase = CBcGradient::AnimatePhase(Client()->GlobalTime());
 					const std::vector<STextColorSplit> vGradientSplits = CBcGradient::BuildAnimatedTextSplits(ClientData.m_aName, pInfo->m_ClientId, GameClient(), Phase);
@@ -1197,7 +1198,7 @@ void CScoreboard::RenderScoreboard(CUIRect Scoreboard, int Team, int CountStart,
 				Cursor.m_Flags |= TEXTFLAG_ELLIPSIS_AT_END;
 				Cursor.m_LineWidth = ClanLength;
 
-				if(pInfo->m_ClientId >= 0 && g_Config.m_TcNameplateGradientClan)
+				if(pInfo->m_ClientId >= 0 && g_Config.m_FcNameplateGradientClan)
 				{
 					const bool WarColored = g_Config.m_TcWarList && g_Config.m_TcWarListScoreboard && GameClient()->m_WarList.GetAnyWar(pInfo->m_ClientId);
 					if(!WarColored)

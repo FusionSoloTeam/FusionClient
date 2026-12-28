@@ -30,7 +30,7 @@ static std::vector<STextColorSplit> BuildMultiColorSplits(const char *pText, con
 
 float CBcGradient::AnimatePhase(double GlobalTime)
 {
-	return (float)std::fmod(GlobalTime * (g_Config.m_TcNameplateGradientAnimateSpeed / 100.0), 1.0);
+	return (float)std::fmod(GlobalTime * (g_Config.m_FcNameplateGradientAnimateSpeed / 100.0), 1.0);
 }
 
 ColorRGBA CBcGradient::MixColors(const ColorRGBA &From, const ColorRGBA &To, float Amount)
@@ -118,7 +118,7 @@ std::vector<STextColorSplit> CBcGradient::BuildAnimatedTextSplits(const char *pT
 
 void CBcGradient::ApplyEverythingGradient(CTextCursor *pCursor, const char *pText, int Length, CGameClient *pGameClient)
 {
-	if(!g_Config.m_TcNameplateGradientEverything || pCursor == nullptr || pText == nullptr || !pCursor->m_vColorSplits.empty())
+	if(!g_Config.m_FcNameplateGradientEverything || pCursor == nullptr || pText == nullptr || !pCursor->m_vColorSplits.empty())
 		return;
 
 	char aText[512];
@@ -130,11 +130,10 @@ void CBcGradient::ApplyEverythingGradient(CTextCursor *pCursor, const char *pTex
 	const int LocalId = pGameClient->m_Snap.m_LocalClientId;
 	const float Phase = AnimatePhase(pGameClient->Client()->GlobalTime());
 	const int CharOffset = pCursor->m_CharCount;
-	const std::vector<STextColorSplit> vSplits = BuildAnimatedTextSplits(aText, LocalId, pGameClient, Phase);
-	pCursor->m_vColorSplits.clear();
-	pCursor->m_vColorSplits.reserve(vSplits.size());
-	for(const STextColorSplit &Split : vSplits)
-		pCursor->m_vColorSplits.emplace_back(CharOffset + Split.m_CharIndex, Split.m_Length, Split.m_Color);
+	std::vector<STextColorSplit> vSplits = BuildAnimatedTextSplits(aText, LocalId, pGameClient, Phase);
+	for(STextColorSplit &Split : vSplits)
+		Split.m_CharIndex += CharOffset;
+	pCursor->m_vColorSplits = std::move(vSplits);
 }
 
 static void GradientEverythingHook(CTextCursor *pCursor, const char *pText, int Length)
@@ -173,12 +172,12 @@ void CBcGradient::RefreshCachedText()
 
 void CBcGradient::OnRender()
 {
-	const int Everything = g_Config.m_TcNameplateGradientEverything;
-	const int Nick = g_Config.m_TcNameplateGradient;
-	const int Clan = g_Config.m_TcNameplateGradientClan;
-	const int Chat = g_Config.m_TcGradientChat;
-	const int ChatNicknames = g_Config.m_TcGradientChatNicknames;
-	const int ChatMessages = g_Config.m_TcGradientChatMessages;
+	const int Everything = g_Config.m_FcNameplateGradientEverything;
+	const int Nick = g_Config.m_FcNameplateGradient;
+	const int Clan = g_Config.m_FcNameplateGradientClan;
+	const int Chat = g_Config.m_FcGradientChat;
+	const int ChatNicknames = g_Config.m_FcGradientChatNicknames;
+	const int ChatMessages = g_Config.m_FcGradientChatMessages;
 
 	bool NeedRefresh = false;
 	if(m_LastEverything < 0)

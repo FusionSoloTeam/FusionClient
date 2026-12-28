@@ -19,8 +19,8 @@ static constexpr float SCORCH_TIME = 2.5f;
 static constexpr int CELL_WIDTH = 64;
 static constexpr int CELL_HEIGHT = 128;
 
-static float FireIntensity() { return g_Config.m_TcHookFireIntensity / 100.0f; }
-static float FireEmbers() { return g_Config.m_TcHookFireEmbers / 100.0f; }
+static float FireIntensity() { return g_Config.m_FcHookFireIntensity / 100.0f; }
+static float FireEmbers() { return g_Config.m_FcHookFireEmbers / 100.0f; }
 
 static float Near(const CHookGripTracker::CGrip &Grip)
 {
@@ -117,7 +117,7 @@ void CHookFire::OnReset()
 
 CHookFire::CPalette CHookFire::Palette()
 {
-	const ColorHSLA Hsl(g_Config.m_TcHookFireColor);
+	const ColorHSLA Hsl(g_Config.m_FcHookFireColor);
 	ColorHSLA OuterHsl = Hsl;
 	OuterHsl.h = std::fmod(OuterHsl.h + 0.97f, 1.0f);
 	OuterHsl.l *= 0.82f;
@@ -172,7 +172,7 @@ void CHookFire::EmitEmber(vec2 Pos, vec2 Vel, float Alpha)
 
 void CHookFire::EmitSmoke(vec2 Pos, vec2 Vel, float Size, float Alpha)
 {
-	if(!g_Config.m_TcHookFireSmoke)
+	if(!g_Config.m_FcHookFireSmoke)
 		return;
 	CGlowParticles::CSpark *pSpark = m_Smoke.NewSpark();
 	if(!pSpark)
@@ -285,6 +285,7 @@ void CHookFire::Burn(int Owner, const CHookGripTracker::CGrip &Grip, float Passe
 
 void CHookFire::UpdateFlames(float Passed, float Time)
 {
+	const float Drag = std::pow(0.35f, Passed);
 	for(int i = 0; i < m_NumFlames;)
 	{
 		CFlameParticle &Flame = m_aFlames[i];
@@ -297,7 +298,7 @@ void CHookFire::UpdateFlames(float Passed, float Time)
 		Flame.m_Vel.y -= 170.0f * Passed;
 		Flame.m_Vel.x += (Flame.m_ColumnX - Flame.m_Pos.x) * Flame.m_Pull * Passed;
 		Flame.m_Vel.x += std::sin(Time * 6.3f + Flame.m_Phase + Flame.m_Pos.y * 0.045f) * 110.0f * Passed;
-		Flame.m_Vel *= std::pow(0.35f, Passed);
+		Flame.m_Vel *= Drag;
 		Flame.m_Pos += Flame.m_Vel * Passed;
 		i++;
 	}
@@ -442,16 +443,16 @@ void CHookFire::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_FIRE)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_FIRE)
 	{
 		OnReset();
 		return;
 	}
 
 	const CPalette CurrentPalette = Palette();
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

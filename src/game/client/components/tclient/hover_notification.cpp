@@ -24,7 +24,7 @@ CHoverNotification::~CHoverNotification()
 
 float CHoverNotification::GetX(float TextWidth) const
 {
-	int Placing = g_Config.m_TcHoverPlacing;
+	int Placing = g_Config.m_FcHoverPlacing;
 	if(Placing == 1 || Placing == 3)
 		return 20.0f;
 	return Graphics()->ScreenWidth() - TextWidth - 20.0f;
@@ -32,7 +32,7 @@ float CHoverNotification::GetX(float TextWidth) const
 
 float CHoverNotification::GetStackY(int StackIndex) const
 {
-	int Placing = g_Config.m_TcHoverPlacing;
+	int Placing = g_Config.m_FcHoverPlacing;
 	if(Placing >= 2)
 		return Graphics()->ScreenHeight() - 100.0f - StackIndex * 35.0f;
 	float StartY = g_Config.m_ClShowKillMessages || g_Config.m_ClShowFinishMessages ? 220.0f : 100.0f;
@@ -41,8 +41,8 @@ float CHoverNotification::GetStackY(int StackIndex) const
 
 void CHoverNotification::ResizeArrays()
 {
-	int NewMaxNotifications = g_Config.m_TcHoverMessagesMaxNotifications;
-	int NewMaxHistory = g_Config.m_TcHoverMessagesMaxHistory;
+	int NewMaxNotifications = g_Config.m_FcHoverMessagesMaxNotifications;
+	int NewMaxHistory = g_Config.m_FcHoverMessagesMaxHistory;
 
 	if(NewMaxNotifications != m_MaxNotifications)
 	{
@@ -190,15 +190,15 @@ void CHoverNotification::Stop()
 
 void CHoverNotification::CheckConfigChanges()
 {
-	static int LastMaxNotifications = g_Config.m_TcHoverMessagesMaxNotifications;
-	static int LastMaxHistory = g_Config.m_TcHoverMessagesMaxHistory;
+	static int LastMaxNotifications = g_Config.m_FcHoverMessagesMaxNotifications;
+	static int LastMaxHistory = g_Config.m_FcHoverMessagesMaxHistory;
 
-	if(LastMaxNotifications != g_Config.m_TcHoverMessagesMaxNotifications ||
-		LastMaxHistory != g_Config.m_TcHoverMessagesMaxHistory)
+	if(LastMaxNotifications != g_Config.m_FcHoverMessagesMaxNotifications ||
+		LastMaxHistory != g_Config.m_FcHoverMessagesMaxHistory)
 	{
 		ResizeArrays();
-		LastMaxNotifications = g_Config.m_TcHoverMessagesMaxNotifications;
-		LastMaxHistory = g_Config.m_TcHoverMessagesMaxHistory;
+		LastMaxNotifications = g_Config.m_FcHoverMessagesMaxNotifications;
+		LastMaxHistory = g_Config.m_FcHoverMessagesMaxHistory;
 	}
 }
 
@@ -211,7 +211,7 @@ void CHoverNotification::OnRender()
 
 	Graphics()->MapScreen(0, 0, Graphics()->ScreenWidth(), Graphics()->ScreenHeight());
 
-	if(GameClient()->m_Chat.IsActive() && g_Config.m_TcHoverMessagesHistory)
+	if(GameClient()->m_Chat.IsActive() && g_Config.m_FcHoverMessagesHistory)
 	{
 		int StackIndex = 0;
 		for(int i = 0; i < m_HistoryCount; i++)

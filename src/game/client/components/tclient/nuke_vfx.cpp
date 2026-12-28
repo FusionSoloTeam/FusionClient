@@ -17,14 +17,14 @@
 
 bool CWeaponVfx::TriggerExplosion(vec2 Pos, float Alpha)
 {
-	const bool Glow = g_Config.m_TcRocketGlow && g_Config.m_TcRocketGlowPower > 0;
+	const bool Glow = g_Config.m_FcRocketGlow && g_Config.m_FcRocketGlowPower > 0;
 	if(!Glow && !g_Config.m_TcMemeNukeExplosion)
 		return false;
 	if(Alpha <= 0.001f)
 		return true;
 	const ColorRGBA Color(1.0f, 0.65f, 0.20f, Alpha);
 	if(Glow)
-		RenderExplosion(Pos, Color, g_Config.m_TcRocketGlowMode, (float)g_Config.m_TcRocketGlowPower);
+		RenderExplosion(Pos, Color, g_Config.m_FcRocketGlowMode, (float)g_Config.m_FcRocketGlowPower);
 	if(g_Config.m_TcMemeNukeExplosion)
 	{
 		const int64_t Now = 1 + (int64_t)(m_EffectTime * 1000.0);
@@ -82,9 +82,9 @@ void CWeaponVfx::RenderExplosion(vec2 Pos, const ColorRGBA &Color, int Mode, flo
 	const float ScaledPower = std::clamp(Power / 50.0f, 0.4f, 2.0f);
 
 	ColorRGBA UserExplosionCol = Color;
-	if(g_Config.m_TcRocketGlowColor != 0)
+	if(g_Config.m_FcRocketGlowColor != 0)
 	{
-		ColorHSLA Hsl(g_Config.m_TcRocketGlowColor);
+		ColorHSLA Hsl(g_Config.m_FcRocketGlowColor);
 		if(Hsl.l < 0.08f)
 			Hsl.l = 0.55f;
 		if(Hsl.s < 0.08f)
@@ -626,7 +626,7 @@ void CWeaponVfx::TriggerNukeExplosion(vec2 Pos, const ColorRGBA &Color, float Ba
 
 void CWeaponVfx::CreateShockwave(vec2 Pos, float MaxRadius, float Duration, const ColorRGBA &Color)
 {
-	const int Mode = std::clamp(g_Config.m_TcRocketGlowMode, 0, 3);
+	const int Mode = std::clamp(g_Config.m_FcRocketGlowMode, 0, 3);
 
 	for(int i = 0; i < MAX_SHOCKWAVES; ++i)
 	{

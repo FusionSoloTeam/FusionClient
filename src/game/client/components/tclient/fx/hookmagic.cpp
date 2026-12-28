@@ -18,8 +18,8 @@ using FgfGlow::Whiten;
 static constexpr float FADE_TIME = 0.35f;
 static constexpr float APPEAR_TIME = 0.45f;
 
-static float MagicSpin() { return g_Config.m_TcHookMagicSpin / 100.0f; }
-static float MagicSparkles() { return g_Config.m_TcHookMagicSparkles / 100.0f; }
+static float MagicSpin() { return g_Config.m_FcHookMagicSpin / 100.0f; }
+static float MagicSparkles() { return g_Config.m_FcHookMagicSparkles / 100.0f; }
 
 static bool s_ShadowPass = false;
 static ColorRGBA s_ShadowColor;
@@ -131,7 +131,7 @@ void CHookMagic::OnReset()
 
 CHookMagic::CPalette CHookMagic::Palette()
 {
-	const ColorHSLA Hsl(g_Config.m_TcHookMagicColor);
+	const ColorHSLA Hsl(g_Config.m_FcHookMagicColor);
 	ColorHSLA AccentHsl = Hsl;
 	AccentHsl.h = std::fmod(AccentHsl.h + 0.1f, 1.0f);
 	AccentHsl.l = std::min(1.0f, AccentHsl.l * 1.1f);
@@ -209,7 +209,7 @@ void CHookMagic::Shatter(int Owner, const CHookGripTracker::CGrip &Grip, const C
 
 	m_Sparks.AddRing(Grip.m_Pos, 0.4f, Radius * 1.8f, Radius * 3.2f, 0.5f * Alpha, Palette.m_Main);
 
-	if(g_Config.m_TcHookMagicRunes)
+	if(g_Config.m_FcHookMagicRunes)
 	{
 		for(int i = 0; i < NUM_RUNES && m_NumFlyingRunes < MAX_FLYING_RUNES; i++)
 		{
@@ -299,7 +299,7 @@ void CHookMagic::DrawCircle(int Owner, const CHookGripTracker::CGrip &Grip, cons
 	DrawArc(Graphics(), Center, Radius, Angle * 0.35f * Spin, OuterRing * 2.0f * pi, Line * 1.2f, Core.WithAlpha(0.9f * Intensity * Pulse));
 	DrawArc(Graphics(), Center, Radius * 0.78f, -Angle * 0.35f * Spin, InnerRing * 2.0f * pi, Line, Main.WithAlpha(0.85f * Intensity));
 
-	if(g_Config.m_TcHookMagicRunes)
+	if(g_Config.m_FcHookMagicRunes)
 	{
 		for(int i = 0; i < NUM_RUNES; i++)
 		{
@@ -464,16 +464,16 @@ void CHookMagic::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_MAGIC)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_MAGIC)
 	{
 		OnReset();
 		return;
 	}
 
 	const CPalette CurrentPalette = Palette();
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{
@@ -505,6 +505,7 @@ void CHookMagic::OnRender()
 		State.m_Angle += Passed * mix(0.8f, 2.2f, Grip.m_Charge) * MagicSpin();
 	}
 
+	const float RuneDrag = std::pow(0.15f, Passed);
 	for(int i = 0; i < m_NumFlyingRunes;)
 	{
 		CFlyingRune &Rune = m_aFlyingRunes[i];
@@ -514,7 +515,7 @@ void CHookMagic::OnRender()
 			Rune = m_aFlyingRunes[--m_NumFlyingRunes];
 			continue;
 		}
-		Rune.m_Vel *= std::pow(0.15f, Passed);
+		Rune.m_Vel *= RuneDrag;
 		Rune.m_Pos += Rune.m_Vel * Passed;
 		Rune.m_Angle += Rune.m_AngularSpeed * Passed;
 		i++;

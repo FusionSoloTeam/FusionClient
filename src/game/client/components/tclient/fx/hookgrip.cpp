@@ -22,18 +22,18 @@ ColorRGBA FgfRainbow(float Hue, float Lightness)
 
 ColorRGBA FgfThemeColor()
 {
-	switch(g_Config.m_TcHookStyle)
+	switch(g_Config.m_FcHookStyle)
 	{
-	case FGF_HOOK_STYLE_WHIRLWIND: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookWindColor));
-	case FGF_HOOK_STYLE_BLACK_HOLE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookHoleColor));
-	case FGF_HOOK_STYLE_MAGIC: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookMagicColor));
-	case FGF_HOOK_STYLE_FIRE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookFireColor));
+	case FGF_HOOK_STYLE_WHIRLWIND: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookWindColor));
+	case FGF_HOOK_STYLE_BLACK_HOLE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookHoleColor));
+	case FGF_HOOK_STYLE_MAGIC: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookMagicColor));
+	case FGF_HOOK_STYLE_FIRE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookFireColor));
 	case FGF_HOOK_STYLE_TROLL: return ColorRGBA(0.95f, 0.95f, 0.95f, 1.0f);
 	case FGF_HOOK_STYLE_RAINBOW: return FgfRainbow((float)std::fmod(time_get() / (double)time_freq() * 0.25, 1.0));
-	case FGF_HOOK_STYLE_LIGHTNING: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookBoltColor));
-	case FGF_HOOK_STYLE_TENTACLE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookTentacleColor));
-	case FGF_HOOK_STYLE_FROST: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookFrostColor));
-	default: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcFreezeLightningColor));
+	case FGF_HOOK_STYLE_LIGHTNING: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookBoltColor));
+	case FGF_HOOK_STYLE_TENTACLE: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookTentacleColor));
+	case FGF_HOOK_STYLE_FROST: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookFrostColor));
+	default: return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcFreezeLightningColor));
 	}
 }
 

@@ -84,7 +84,7 @@ class CCommandProcessorFragment_Vulkan : public CCommandProcessorFragment_GLBase
 
 	[[nodiscard]] bool IsVignetteBlurEnabled()
 	{
-		return m_FrameBlendingAllowed && g_Config.m_TcVignette && g_Config.m_TcVignetteStrength > 0 && g_Config.m_TcVignetteBlur > 0 && !m_vVignetteBlurImages.empty();
+		return m_FrameBlendingAllowed && g_Config.m_FcVignette && g_Config.m_FcVignetteStrength > 0 && g_Config.m_FcVignetteBlur > 0 && !m_vVignetteBlurImages.empty();
 	}
 
 	uint64_t m_VRAMFallbackAllocations = 0;
@@ -1614,13 +1614,13 @@ protected:
 
 	[[nodiscard]] bool AllocateVulkanMemory(const VkMemoryAllocateInfo *pAllocateInfo, VkDeviceMemory *pMemory, uint32_t FallbackTypeBits = 0, EMemoryBlockUsage SpillUsage = EMemoryBlockUsage::NONE, bool *pIsSpilled = nullptr)
 	{
-		const uint64_t VramLimitBytes = g_Config.m_TcVramLimit > 0 ? (uint64_t)g_Config.m_TcVramLimit * 1024 * 1024 : 0;
-		const uint64_t RamLimitBytes = g_Config.m_TcRamLimit > 0 ? (uint64_t)g_Config.m_TcRamLimit * 1024 * 1024 : 0;
+		const uint64_t VramLimitBytes = g_Config.m_FcVramLimit > 0 ? (uint64_t)g_Config.m_FcVramLimit * 1024 * 1024 : 0;
+		const uint64_t RamLimitBytes = g_Config.m_FcRamLimit > 0 ? (uint64_t)g_Config.m_FcRamLimit * 1024 * 1024 : 0;
 		const uint64_t UsedVramBytes = (m_pTextureMemoryUsage ? m_pTextureMemoryUsage->load(std::memory_order_relaxed) : 0) + (m_pBufferMemoryUsage ? m_pBufferMemoryUsage->load(std::memory_order_relaxed) : 0);
 		const uint64_t UsedRamBytes = g_VramFallbackBytes.load(std::memory_order_relaxed) + (m_pStagingMemoryUsage ? m_pStagingMemoryUsage->load(std::memory_order_relaxed) : 0) + (m_pStreamMemoryUsage ? m_pStreamMemoryUsage->load(std::memory_order_relaxed) : 0);
 		const bool RamBudgetFull = RamLimitBytes != 0 && UsedRamBytes + pAllocateInfo->allocationSize > RamLimitBytes;
 		const bool OverVramBudget = VramLimitBytes != 0 && UsedVramBytes + pAllocateInfo->allocationSize > VramLimitBytes;
-		const bool UseSystemRam = FallbackTypeBits != 0 && g_Config.m_TcVramFallback != 0 && OverVramBudget && !RamBudgetFull;
+		const bool UseSystemRam = FallbackTypeBits != 0 && g_Config.m_FcVramFallback != 0 && OverVramBudget && !RamBudgetFull;
 
 		VkResult Res;
 		if(UseSystemRam)
@@ -1665,7 +1665,7 @@ protected:
 			}
 		}
 
-		if(Res != VK_SUCCESS && FallbackTypeBits != 0 && g_Config.m_TcVramFallback != 0 && !RamBudgetFull)
+		if(Res != VK_SUCCESS && FallbackTypeBits != 0 && g_Config.m_FcVramFallback != 0 && !RamBudgetFull)
 		{
 			Res = AllocateVulkanMemoryInSystemRam(pAllocateInfo, pMemory, FallbackTypeBits, SpillUsage);
 			if(Res == VK_SUCCESS && pIsSpilled != nullptr)
@@ -2766,7 +2766,7 @@ protected:
 
 		// resample if needed
 		uint32_t RescaleCount = 0;
-		const size_t MaxTextureSize = g_Config.m_TcTextureMaxSize > 0 ? std::min<size_t>((size_t)g_Config.m_TcTextureMaxSize, (size_t)m_MaxTextureSize) : (size_t)m_MaxTextureSize;
+		const size_t MaxTextureSize = g_Config.m_FcTextureMaxSize > 0 ? std::min<size_t>((size_t)g_Config.m_FcTextureMaxSize, (size_t)m_MaxTextureSize) : (size_t)m_MaxTextureSize;
 		if((size_t)Width > MaxTextureSize || (size_t)Height > MaxTextureSize)
 		{
 			const size_t OldWidth = Width;
@@ -7527,23 +7527,23 @@ public:
 		if(ScreenW <= 0.0f || ScreenH <= 0.0f)
 			return true;
 
-		const float Strength = g_Config.m_TcVignetteStrength / 100.0f;
-		const float Smooth = g_Config.m_TcVignetteSmoothness / 100.0f;
-		const float Radius = g_Config.m_TcVignetteRadius / 100.0f;
+		const float Strength = g_Config.m_FcVignetteStrength / 100.0f;
+		const float Smooth = g_Config.m_FcVignetteSmoothness / 100.0f;
+		const float Radius = g_Config.m_FcVignetteRadius / 100.0f;
 		const float MaxAlpha = Strength;
 		if(MaxAlpha <= 0.0f || Radius <= 0.0f)
 			return true;
 
-		const size_t BlurLevel = (size_t)std::clamp<int>((int)g_Config.m_TcVignetteBlur * (int)m_vVignetteBlurImages.size() / 100, 0, (int)m_vVignetteBlurImages.size() - 1);
+		const size_t BlurLevel = (size_t)std::clamp<int>((int)g_Config.m_FcVignetteBlur * (int)m_vVignetteBlurImages.size() / 100, 0, (int)m_vVignetteBlurImages.size() - 1);
 		auto &BlurImage = m_vVignetteBlurImages[BlurLevel];
 
 		bool aSides[4] = {false, false, false, false};
-		if(g_Config.m_TcVignetteMode == 1)
+		if(g_Config.m_FcVignetteMode == 1)
 		{
 			aSides[0] = true;
 			aSides[1] = true;
 		}
-		else if(g_Config.m_TcVignetteMode == 2)
+		else if(g_Config.m_FcVignetteMode == 2)
 		{
 			aSides[2] = true;
 			aSides[3] = true;

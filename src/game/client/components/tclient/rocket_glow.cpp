@@ -26,7 +26,7 @@ namespace
 
 bool CWeaponVfx::RenderRocketTrail(const CProjectileData &Data, float Time, float Curvature, float Speed, float Alpha)
 {
-	if(!g_Config.m_TcRocketGlow || g_Config.m_TcRocketGlowPower <= 0)
+	if(!g_Config.m_FcRocketGlow || g_Config.m_FcRocketGlowPower <= 0)
 		return false;
 	constexpr int NumSamples = 16;
 	vec2 aPoints[NumSamples];
@@ -38,7 +38,7 @@ bool CWeaponVfx::RenderRocketTrail(const CProjectileData &Data, float Time, floa
 		aPoints[i] = CalcPos(Data.m_StartPos, Data.m_StartVel, Curvature, Speed, Sample);
 		aAlphas[i] = Alpha;
 	}
-	RenderRocketTrajectory(aPoints, aAlphas, NumSamples, g_Config.m_TcRocketGlowMode, (float)g_Config.m_TcRocketGlowPower);
+	RenderRocketTrajectory(aPoints, aAlphas, NumSamples, g_Config.m_FcRocketGlowMode, (float)g_Config.m_FcRocketGlowPower);
 	return true;
 }
 
@@ -48,9 +48,9 @@ void CWeaponVfx::RenderRocketTrajectory(const vec2 *pPoints, const float *pAlpha
 		return;
 
 	ColorRGBA UserRocketCol(1.0f, 0.55f, 0.15f, 1.0f);
-	if(g_Config.m_TcRocketGlowColor != 0)
+	if(g_Config.m_FcRocketGlowColor != 0)
 	{
-		ColorHSLA Hsl(g_Config.m_TcRocketGlowColor);
+		ColorHSLA Hsl(g_Config.m_FcRocketGlowColor);
 		if(Hsl.l < 0.08f)
 			Hsl.l = 0.55f;
 		if(Hsl.s < 0.08f)

@@ -44,7 +44,7 @@ void CCursorTrail::OnReset()
 
 void CCursorTrail::SampleCurrentPos()
 {
-	if(!g_Config.m_TcCursorTrail)
+	if(!g_Config.m_FcCursorTrail)
 	{
 		s_vPoints.clear();
 		return;
@@ -97,7 +97,7 @@ void CCursorTrail::RenderTrail() const
 		return;
 
 	const double Now = time_get() / (double)time_freq();
-	const float Lifetime = std::clamp(g_Config.m_TcCursorTrailLength, 10, 10000) / 1000.0f;
+	const float Lifetime = std::clamp(g_Config.m_FcCursorTrailLength, 10, 10000) / 1000.0f;
 	while(!s_vPoints.empty() && (Now - s_vPoints.front().m_Time) > Lifetime)
 		s_vPoints.erase(s_vPoints.begin());
 	if(s_vPoints.size() < 3)
@@ -110,7 +110,7 @@ void CCursorTrail::RenderTrail() const
 	{
 		const float Progress = Num > 1 ? (float)(Num - 1 - i) / (float)(Num - 1) : 0.0f;
 		ColorRGBA Col;
-		switch(g_Config.m_TcCursorTrailColorMode)
+		switch(g_Config.m_FcCursorTrailColorMode)
 		{
 		case 1:
 		{
@@ -120,17 +120,17 @@ void CCursorTrail::RenderTrail() const
 		}
 		case 2:
 		{
-			const ColorRGBA Col1 = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcCursorTrailColor, true));
-			const ColorRGBA Col2 = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcCursorTrailColor2, true));
+			const ColorRGBA Col1 = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcCursorTrailColor, true));
+			const ColorRGBA Col2 = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcCursorTrailColor2, true));
 			Col = ColorRGBA(mix(Col1.r, Col2.r, Progress), mix(Col1.g, Col2.g, Progress), mix(Col1.b, Col2.b, Progress), mix(Col1.a, Col2.a, Progress));
 			break;
 		}
 		default:
-			Col = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcCursorTrailColor, true));
+			Col = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcCursorTrailColor, true));
 			break;
 		}
 		Col.a = 1.0f;
-		if(g_Config.m_TcCursorTrailFade)
+		if(g_Config.m_FcCursorTrailFade)
 			Col.a *= 1.0f - Progress;
 		vCols[i] = Col;
 	}
@@ -161,9 +161,9 @@ void CCursorTrail::OnRender()
 	if(!m_Above)
 		SampleCurrentPos();
 
-	if(!g_Config.m_TcCursorTrail)
+	if(!g_Config.m_FcCursorTrail)
 		return;
-	if((g_Config.m_TcCursorTrailMode == 1) != !m_Above)
+	if((g_Config.m_FcCursorTrailMode == 1) != !m_Above)
 		return;
 	RenderTrail();
 }

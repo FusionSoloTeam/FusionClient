@@ -332,20 +332,77 @@ void CConfigManager::Init()
 #undef MACRO_CONFIG_COL
 #undef MACRO_CONFIG_STR
 
+	// Register the legacy tc_* script names of variables that were migrated
+	// to fc_* (see config_fusion_migration.h), so existing settings files
+	// (e.g. settings_tclient.cfg from previous builds) keep loading. The
+	// canonical fc_* name always wins when both are present, because
+	// settings_fusion.cfg is executed after settings_tclient.cfg, and
+	// saving only ever writes the canonical name.
+#define FUSION_LEGACY_INT(Name, LegacyScriptName) \
+	for(SConfigVariable *pVariable : m_vpAllVariables) \
+	{ \
+		auto *pIntVariable = static_cast<SIntConfigVariable *>(pVariable); \
+		if(pVariable->m_Type == SConfigVariable::VAR_INT && pIntVariable->m_pVariable == &g_Config.m_##Name) \
+		{ \
+			m_vLegacyVariables.emplace_back(m_ConfigHeap.StoreString(#LegacyScriptName), pVariable); \
+			m_pConsole->Register(#LegacyScriptName, "?i", pVariable->m_Flags, SIntConfigVariable::CommandCallback, pVariable, pVariable->m_pHelp); \
+			break; \
+		} \
+	}
+#define FUSION_LEGACY_COL(Name, LegacyScriptName) \
+	for(SConfigVariable *pVariable : m_vpAllVariables) \
+	{ \
+		auto *pColorVariable = static_cast<SColorConfigVariable *>(pVariable); \
+		if(pVariable->m_Type == SConfigVariable::VAR_COLOR && pColorVariable->m_pVariable == &g_Config.m_##Name) \
+		{ \
+			m_vLegacyVariables.emplace_back(m_ConfigHeap.StoreString(#LegacyScriptName), pVariable); \
+			m_pConsole->Register(#LegacyScriptName, "?c", pVariable->m_Flags, SColorConfigVariable::CommandCallback, pVariable, pVariable->m_pHelp); \
+			break; \
+		} \
+	}
+#define FUSION_LEGACY_STR(Name, LegacyScriptName) \
+	for(SConfigVariable *pVariable : m_vpAllVariables) \
+	{ \
+		auto *pStringVariable = static_cast<SStringConfigVariable *>(pVariable); \
+		if(pVariable->m_Type == SConfigVariable::VAR_STRING && pStringVariable->m_pStr == g_Config.m_##Name) \
+		{ \
+			m_vLegacyVariables.emplace_back(m_ConfigHeap.StoreString(#LegacyScriptName), pVariable); \
+			m_pConsole->Register(#LegacyScriptName, "?r", pVariable->m_Flags, SStringConfigVariable::CommandCallback, pVariable, pVariable->m_pHelp); \
+			break; \
+		} \
+	}
+#include "config_fusion_migration.h"
+#undef FUSION_LEGACY_INT
+#undef FUSION_LEGACY_COL
+#undef FUSION_LEGACY_STR
+
 	m_pConsole->Register("reset", "s[config-name]", CFGFLAG_SERVER | CFGFLAG_CLIENT | CFGFLAG_STORE, Con_Reset, this, "Reset a config to its default value");
 	m_pConsole->Register("toggle", "s[config-option] s[value 1] s[value 2]", CFGFLAG_SERVER | CFGFLAG_CLIENT, Con_Toggle, this, "Toggle config value");
 	m_pConsole->Register("+toggle", "s[config-option] s[value 1] s[value 2]", CFGFLAG_CLIENT, Con_ToggleStroke, this, "Toggle config value via keypress");
 }
 
-void CConfigManager::Reset(const char *pScriptName)
+SConfigVariable *CConfigManager::FindVariable(const char *pScriptName)
 {
 	for(SConfigVariable *pVariable : m_vpAllVariables)
 	{
-		if((pVariable->m_Flags & m_pConsole->FlagMask()) != 0 && str_comp(pScriptName, pVariable->m_pScriptName) == 0)
-		{
-			pVariable->ResetToDefault();
-			return;
-		}
+		if(str_comp(pScriptName, pVariable->m_pScriptName) == 0)
+			return pVariable;
+	}
+	for(const auto &LegacyVariable : m_vLegacyVariables)
+	{
+		if(str_comp(pScriptName, LegacyVariable.first) == 0)
+			return LegacyVariable.second;
+	}
+	return nullptr;
+}
+
+void CConfigManager::Reset(const char *pScriptName)
+{
+	SConfigVariable *pVariable = FindVariable(pScriptName);
+	if(pVariable != nullptr && (pVariable->m_Flags & m_pConsole->FlagMask()) != 0)
+	{
+		pVariable->ResetToDefault();
+		return;
 	}
 
 	log_error("config", "Invalid command: '%s'.", pScriptName);
@@ -361,13 +418,11 @@ void CConfigManager::ResetGameSettings()
 
 void CConfigManager::SetReadOnly(const char *pScriptName, bool ReadOnly)
 {
-	for(SConfigVariable *pVariable : m_vpAllVariables)
+	SConfigVariable *pVariable = FindVariable(pScriptName);
+	if(pVariable != nullptr)
 	{
-		if(str_comp(pScriptName, pVariable->m_pScriptName) == 0)
-		{
-			pVariable->m_ReadOnly = ReadOnly;
-			return;
-		}
+		pVariable->m_ReadOnly = ReadOnly;
+		return;
 	}
 	dbg_assert_failed("Invalid command for SetReadOnly: '%s'", pScriptName);
 }
@@ -530,6 +585,8 @@ void CConfigManager::Con_Toggle(IConsole::IResult *pResult, void *pUserData)
 	IConsole *pConsole = pConfigManager->m_pConsole;
 
 	const char *pScriptName = pResult->GetString(0);
+	if(SConfigVariable *pLegacyVariable = pConfigManager->FindVariable(pScriptName))
+		pScriptName = pLegacyVariable->m_pScriptName;
 	for(SConfigVariable *pVariable : pConfigManager->m_vpAllVariables)
 	{
 		if((pVariable->m_Flags & pConsole->FlagMask()) == 0 ||
@@ -569,6 +626,8 @@ void CConfigManager::Con_ToggleStroke(IConsole::IResult *pResult, void *pUserDat
 	IConsole *pConsole = pConfigManager->m_pConsole;
 
 	const char *pScriptName = pResult->GetString(1);
+	if(SConfigVariable *pLegacyVariable = pConfigManager->FindVariable(pScriptName))
+		pScriptName = pLegacyVariable->m_pScriptName;
 	for(SConfigVariable *pVariable : pConfigManager->m_vpAllVariables)
 	{
 		if((pVariable->m_Flags & pConsole->FlagMask()) == 0 ||

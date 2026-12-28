@@ -394,7 +394,7 @@ bool CGifChat::DecodeGif(const uint8_t *pData, size_t Length, CEntry &Entry)
 	Entry.m_UploadedFrame = 0;
 	Entry.m_FrameStart = NowSeconds();
 	Entry.m_State = 2;
-	log_info("gifchat", "loaded gif %s (%dx%d, %d frames)", Entry.m_PageUrl.c_str(), Entry.m_Width, Entry.m_Height, (int)Entry.m_Gif.NumFrames());
+	log_info("gifchat", "loaded gif %s (%dx%d, %d frames)", Entry.m_PageUrl.c_str(), (int)Entry.m_Width, (int)Entry.m_Height, (int)Entry.m_Gif.NumFrames());
 	log_info("gifchat", "invalidating chat lines");
 
 	// chat line heights were measured without the gif; rebuild them

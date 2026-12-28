@@ -16,9 +16,9 @@ using FgfGlow::Whiten;
 
 static constexpr float FADE_TIME = 0.3f;
 
-static float BoltJitter() { return g_Config.m_TcHookBoltJitter / 100.0f; }
-static float BoltSparks() { return g_Config.m_TcHookBoltSparks / 100.0f; }
-static ColorRGBA BoltColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookBoltColor)); }
+static float BoltJitter() { return g_Config.m_FcHookBoltJitter / 100.0f; }
+static float BoltSparks() { return g_Config.m_FcHookBoltSparks / 100.0f; }
+static ColorRGBA BoltColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookBoltColor)); }
 
 static float Noise(float Seed)
 {
@@ -91,7 +91,7 @@ void CHookLightning::Strike(int Owner, const CHookGripTracker::CGrip &Grip, floa
 	CBoltState &State = m_aStates[Owner];
 	State.m_Flash = 1.0f;
 	const ColorRGBA Color = BoltColor();
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 		m_Sparks.AddRing(Grip.m_Pos, 0.28f, 6.0f * Scale, 90.0f * Scale, 0.85f * Grip.m_Alpha, Whiten(Color, 0.5f));
 
 	const int Count = std::max(0, round_to_int(22.0f * BoltSparks()));
@@ -108,7 +108,7 @@ void CHookLightning::Charged(int Owner, const CHookGripTracker::CGrip &Grip, flo
 {
 	CBoltState &State = m_aStates[Owner];
 	State.m_Flash = 1.0f;
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 		m_Sparks.AddRing(Grip.m_Pos, 0.45f, 16.0f * Scale, 150.0f * Scale, 0.9f * Grip.m_Alpha, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f));
 }
 
@@ -120,7 +120,7 @@ void CHookLightning::Snap(int Owner, const CHookGripTracker::CGrip &Grip, float 
 		AddSpark(Grip.m_Pos + random_direction() * random_float(0.0f, 14.0f) * Scale,
 			random_direction() * random_float(90.0f, mix(220.0f, 480.0f, Grip.m_Charge)) * Scale,
 			random_float(3.0f, 5.5f) * Scale, random_float(0.25f, 0.5f), 0.9f * Grip.m_Alpha, Color);
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 		m_Sparks.AddRing(Grip.m_Pos, 0.3f, 10.0f * Scale, mix(60.0f, 130.0f, Grip.m_Charge) * Scale, 0.6f * Grip.m_Alpha, Color);
 }
 
@@ -188,7 +188,7 @@ void CHookLightning::Draw(float Scale, float Time)
 	for(int i = 0; i < MAX_CLIENTS; i++)
 	{
 		const CHookGripTracker::CGrip &Grip = m_Tracker.Grip(i);
-		if(Grip.m_Fade <= 0.0f || !g_Config.m_TcHookBoltArc)
+		if(Grip.m_Fade <= 0.0f || !g_Config.m_FcHookBoltArc)
 			continue;
 		const CBoltState &State = m_aStates[i];
 		const float Alpha = Grip.m_Fade * Grip.m_Alpha;
@@ -223,14 +223,14 @@ void CHookLightning::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_LIGHTNING)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_LIGHTNING)
 	{
 		OnReset();
 		return;
 	}
 
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

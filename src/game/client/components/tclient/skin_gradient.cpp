@@ -29,20 +29,19 @@ namespace
 		float m_Bands;
 	};
 
-	vec2 VcRotateRadians(vec2 v, float Angle)
-	{
-		const float s = std::sin(Angle);
-		const float c = std::cos(Angle);
-		return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
-	}
-
 	struct SProjector
 	{
 		vec2 m_Center;
 		vec2 m_Scale;
 		vec2 m_Half;
-		float m_Angle;
+		float m_Sin;
+		float m_Cos;
 		bool m_VertexSpace;
+
+		vec2 Rotate(vec2 v) const
+		{
+			return vec2(m_Cos * v.x - m_Sin * v.y, m_Sin * v.x + m_Cos * v.y);
+		}
 
 		vec2 Project(vec2 Local, float Spread) const
 		{
@@ -50,9 +49,9 @@ namespace
 			{
 				vec2 Vertex = vec2(Local.x * 2.0f * m_Half.x, Local.y * 2.0f * m_Half.y) * Spread;
 				Vertex = vec2(Vertex.x * m_Scale.x, Vertex.y * m_Scale.y);
-				return m_Center + VcRotateRadians(Vertex, m_Angle);
+				return m_Center + Rotate(Vertex);
 			}
-			return m_Center + VcRotateRadians(vec2(Local.x * m_Scale.x, Local.y * m_Scale.y) * Spread, m_Angle);
+			return m_Center + Rotate(vec2(Local.x * m_Scale.x, Local.y * m_Scale.y) * Spread);
 		}
 	};
 
@@ -102,7 +101,9 @@ namespace
 		const float t = AxisValue(u, v, State.m_Mode) * State.m_Bands + State.m_Phase;
 		const float f = t - std::floor(t);
 		float band = 1.0f - std::fabs(f * 2.0f - 1.0f);
-		band = std::pow(VcClamp(band, 0.0f, 1.0f), 5.0f);
+		band = VcClamp(band, 0.0f, 1.0f);
+		const float Band2 = band * band;
+		band = Band2 * Band2 * band;
 		ColorRGBA result = MixColor(State.m_Color2, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), 0.45f);
 		result.a = band * 0.45f * State.m_Glow;
 		return result;
@@ -113,8 +114,7 @@ namespace
 		const auto world = [&](vec2 Local) {
 			return Projector.Project(Local, 1.0f);
 		};
-		const auto sample = [&](vec2 Local) {
-			const vec2 World = world(Local);
+		const auto sample = [&](vec2 World) {
 			const float u = (World.x - Anchor.x) / AnchorSize + 0.5f;
 			const float v = (World.y - Anchor.y) / AnchorSize + 0.5f;
 			return Glint ? GlintSample(State, u, v) : BaseSample(State, u, v);
@@ -135,7 +135,7 @@ namespace
 
 		IGraphics::CFreeformItem item(W0.x, W0.y, W1.x, W1.y, W3.x, W3.y, W2.x, W2.y);
 		pGraphics->QuadsSetSubsetFree(T0.x, T0.y, T1.x, T1.y, T3.x, T3.y, T2.x, T2.y);
-		pGraphics->SetColor4(sample(Q0), sample(Q1), sample(Q3), sample(Q2));
+		pGraphics->SetColor4(sample(W0), sample(W1), sample(W3), sample(W2));
 		pGraphics->QuadsDrawFreeform(&item, 1);
 	}
 
@@ -292,7 +292,8 @@ void VcSkinGradient::RenderTeeOverlay(IGraphics *pGraphics, IGraphics::CTextureH
 	projector.m_Center = Center;
 	projector.m_Scale = Size;
 	projector.m_Half = vec2(0.0f, 0.0f);
-	projector.m_Angle = Angle;
+	projector.m_Sin = std::sin(Angle);
+	projector.m_Cos = std::cos(Angle);
 	projector.m_VertexSpace = false;
 	RenderOverlay(pGraphics, projector, Anchor, AnchorSize, Texture, Alpha, U0, V0, U1, V1, Halo);
 }
@@ -303,7 +304,8 @@ void VcSkinGradient::RenderTeeOverlayQuad(IGraphics *pGraphics, IGraphics::CText
 	projector.m_Center = Center;
 	projector.m_Scale = Scale;
 	projector.m_Half = Half;
-	projector.m_Angle = Angle;
+	projector.m_Sin = std::sin(Angle);
+	projector.m_Cos = std::cos(Angle);
 	projector.m_VertexSpace = true;
 	RenderOverlay(pGraphics, projector, Anchor, AnchorSize, Texture, Alpha, U0, V0, U1, V1, Halo);
 }

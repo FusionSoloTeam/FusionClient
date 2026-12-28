@@ -41,7 +41,7 @@ static bool IsWallBetween(const CCollision *pCollision, vec2 From, vec2 To)
 
 void CAboveBelowPlayer::OnRender()
 {
-	if(!g_Config.m_TcNotifyWhenAbovePosPlayer && !g_Config.m_TcNotifyWhenBelowPosPlayer && !g_Config.m_TcNotifyWhenSamePosPlayer)
+	if(!g_Config.m_FcNotifyWhenAbovePosPlayer && !g_Config.m_FcNotifyWhenBelowPosPlayer && !g_Config.m_FcNotifyWhenSamePosPlayer)
 		return;
 	if(!HudLayout::IsEnabled(HudLayout::MODULE_ABOVE_BELOW))
 		return;
@@ -94,21 +94,21 @@ void CAboveBelowPlayer::OnRender()
 		const vec2 PlayerPos = vec2(pCurChar->m_X, pCurChar->m_Y) / 32.0f;
 		const float DiffTiles = absolute(PlayerPos.x - m_LocalPos.x);
 		const int Diff = (int)lroundf(DiffTiles * 100.0f);
-		const bool WithinSkew = g_Config.m_TcAboveBelowSkew > 0 ? Diff <= g_Config.m_TcAboveBelowSkew : DiffTiles == 0.0f;
+		const bool WithinSkew = g_Config.m_FcAboveBelowSkew > 0 ? Diff <= g_Config.m_FcAboveBelowSkew : DiffTiles == 0.0f;
 		if(!WithinSkew || (g_Config.m_FcAboveBelowWallCheck && IsWallBetween(pCollision, m_LocalPos, PlayerPos)))
 			continue;
 
-		if(PlayerPos.y == m_LocalPos.y && g_Config.m_TcNotifyWhenSamePosPlayer)
+		if(PlayerPos.y == m_LocalPos.y && g_Config.m_FcNotifyWhenSamePosPlayer)
 		{
 			m_PlayerSame = true;
 			UpdateOffset(OffSame, Diff);
 		}
-		if(PlayerPos.y < m_LocalPos.y && g_Config.m_TcNotifyWhenBelowPosPlayer)
+		if(PlayerPos.y < m_LocalPos.y && g_Config.m_FcNotifyWhenBelowPosPlayer)
 		{
 			m_PlayerBelow = true;
 			UpdateOffset(OffBelow, Diff);
 		}
-		if(PlayerPos.y > m_LocalPos.y && g_Config.m_TcNotifyWhenAbovePosPlayer)
+		if(PlayerPos.y > m_LocalPos.y && g_Config.m_FcNotifyWhenAbovePosPlayer)
 		{
 			m_PlayerAbove = true;
 			UpdateOffset(OffAbove, Diff);
@@ -155,7 +155,7 @@ void CAboveBelowPlayer::OnRender()
 			SLabelProperties Props;
 			Props.SetColor(ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f * EaseInOutQuad(m_AboveAnim)));
 			char aAbove[64];
-			if(g_Config.m_TcAboveBelowSkew > 0 && OffAbove >= 0)
+			if(g_Config.m_FcAboveBelowSkew > 0 && OffAbove >= 0)
 				str_format(aAbove, sizeof(aAbove), "/\\ You Above /\\ (%d)", OffAbove);
 			else
 				str_copy(aAbove, "/\\ You Above /\\");
@@ -178,7 +178,7 @@ void CAboveBelowPlayer::OnRender()
 			SLabelProperties Props;
 			Props.SetColor(ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f * EaseInOutQuad(m_SameAnim)));
 			char aSame[64];
-			if(g_Config.m_TcAboveBelowSkew > 0 && OffSame >= 0)
+			if(g_Config.m_FcAboveBelowSkew > 0 && OffSame >= 0)
 				str_format(aSame, sizeof(aSame), "= Same = (%d)", OffSame);
 			else
 				str_copy(aSame, "= Same =");
@@ -201,7 +201,7 @@ void CAboveBelowPlayer::OnRender()
 			SLabelProperties Props;
 			Props.SetColor(ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f * EaseInOutQuad(m_BelowAnim)));
 			char aBelow[64];
-			if(g_Config.m_TcAboveBelowSkew > 0 && OffBelow >= 0)
+			if(g_Config.m_FcAboveBelowSkew > 0 && OffBelow >= 0)
 				str_format(aBelow, sizeof(aBelow), "\\/ You Below \\/ (%d)", OffBelow);
 			else
 				str_copy(aBelow, "\\/ You Below \\/");

@@ -134,8 +134,8 @@ void CTClient::OnInit()
 	TextRender()->SetCustomFace(g_Config.m_TcCustomFont);
 	m_pGraphics = Kernel()->RequestInterface<IEngineGraphics>();
 	FetchTClientInfo();
-	SetDDNetProcessPriority(g_Config.m_TcHighProcessPriority);
-	if(g_Config.m_TcDiscordNormalProcessPriority)
+	SetDDNetProcessPriority(g_Config.m_FcHighProcessPriority);
+	if(g_Config.m_FcDiscordNormalProcessPriority)
 		SetDiscordProcessesNormalPriority();
 
 	char aError[512] = "";
@@ -191,7 +191,7 @@ void CTClient::SetDiscordProcessesNormalPriority()
 
 void CTClient::NotifyOnMove()
 {
-	if(!g_Config.m_TcNotifyOnMove)
+	if(!g_Config.m_FcNotifyOnMove)
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE)
 		return;
@@ -211,7 +211,7 @@ void CTClient::NotifyOnMove()
 
 void CTClient::NotifyOnSwitch()
 {
-	if(!g_Config.m_TcNotifyOnSwitch)
+	if(!g_Config.m_FcNotifyOnSwitch)
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE)
 		return;
@@ -242,7 +242,7 @@ void CTClient::NotifyOnSwitch()
 
 	char aBuf[320];
 	int Out = 0;
-	const char *pScan = g_Config.m_TcNotifyOnSwitchText;
+	const char *pScan = g_Config.m_FcNotifyOnSwitchText;
 	while(*pScan != '\0' && Out < (int)sizeof(aBuf) - 1)
 	{
 		const char *pAppend = nullptr;
@@ -493,7 +493,7 @@ bool CTClient::AntiUnSpec() const
 	const int LocalClientId = GameClient()->m_Snap.m_LocalClientId;
 	if(LocalClientId < 0)
 		return false;
-	if(!g_Config.m_TcAntiUnspectate)
+	if(!g_Config.m_FcAntiUnspectate)
 		return false;
 
 	const CGameClient::CClientData &Local = GameClient()->m_aClients[LocalClientId];
@@ -738,7 +738,7 @@ void CTClient::ReloadTextures()
 
 	char aBuf[192];
 	str_format(aBuf, sizeof(aBuf), "Textures reloaded: textures %llu MiB, system RAM spill %llu MiB, VRAM limit %d MiB",
-		(unsigned long long)(Graphics()->TextureMemoryUsage() / 1024 / 1024), (unsigned long long)(g_VramFallbackBytes.load() / 1024 / 1024), g_Config.m_TcVramLimit);
+		(unsigned long long)(Graphics()->TextureMemoryUsage() / 1024 / 1024), (unsigned long long)(g_VramFallbackBytes.load() / 1024 / 1024), g_Config.m_FcVramLimit);
 	Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "tclient", aBuf);
 }
 
@@ -775,8 +775,11 @@ void CTClient::OnConsoleInit()
 		this);
 
 	Console()->Chain("tc_custom_aspect_ratio_mode", ConchainAspectRatio, this);
+	Console()->Chain("fc_custom_aspect_ratio_mode", ConchainAspectRatio, this);
 	Console()->Chain("tc_custom_aspect_ratio_apply_mode", ConchainAspectRatio, this);
+	Console()->Chain("fc_custom_aspect_ratio_apply_mode", ConchainAspectRatio, this);
 	Console()->Chain("tc_custom_aspect_ratio", ConchainAspectRatio, this);
+	Console()->Chain("fc_custom_aspect_ratio", ConchainAspectRatio, this);
 	Console()->Chain("tc_custom_aspect_ratio_num", ConchainAspectRatio, this);
 	Console()->Chain("tc_custom_aspect_ratio_den", ConchainAspectRatio, this);
 
@@ -1129,7 +1132,7 @@ static constexpr float TCLIENT_INFO_PADDING = 0.6f;
 void CTClient::RenderInfoOverlay()
 {
 	m_InfoOverlayRect = CUIRect{0.0f, 0.0f, 0.0f, 0.0f};
-	if((!g_Config.m_TcInfoVram && !g_Config.m_TcInfoTextures) || !HudLayout::IsEnabled(HudLayout::MODULE_VRAM_INFO))
+	if((!g_Config.m_FcInfoVram && !g_Config.m_FcInfoTextures) || !HudLayout::IsEnabled(HudLayout::MODULE_VRAM_INFO))
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
 		return;
@@ -1156,7 +1159,7 @@ void CTClient::RenderInfoOverlay()
 		OffsetY += TCLIENT_INFO_LINE_HEIGHT;
 	};
 
-	if(g_Config.m_TcInfoVram)
+	if(g_Config.m_FcInfoVram)
 	{
 		const uint64_t aUsageBytes[4] = {Graphics()->TextureMemoryUsage(), Graphics()->BufferMemoryUsage(), Graphics()->StreamedMemoryUsage(), Graphics()->StagingMemoryUsage()};
 		const uint64_t aSpillBytes[4] = {g_VramFallbackBytesByUsage[0].load(), g_VramFallbackBytesByUsage[1].load(), g_VramFallbackBytesByUsage[2].load(), g_VramFallbackBytesByUsage[3].load()};
@@ -1167,7 +1170,7 @@ void CTClient::RenderInfoOverlay()
 			(unsigned long long)((aUsageBytes[3] > aSpillBytes[3] ? aUsageBytes[3] - aSpillBytes[3] : 0) / 1024 / 1024));
 		RenderInfoLine(aBuf);
 		str_format(aBuf, sizeof(aBuf), "Limits: VRAM %d MiB | RAM %d MiB | tex max %d px | RAM fallback %s | skins limit %d",
-			g_Config.m_TcVramLimit, g_Config.m_TcRamLimit, g_Config.m_TcTextureMaxSize, g_Config.m_TcVramFallback ? "on" : "off", g_Config.m_ClSkinsLoadedMax);
+			g_Config.m_FcVramLimit, g_Config.m_FcRamLimit, g_Config.m_FcTextureMaxSize, g_Config.m_FcVramFallback ? "on" : "off", g_Config.m_ClSkinsLoadedMax);
 		RenderInfoLine(aBuf);
 		str_format(aBuf, sizeof(aBuf), "RAM spill: %llu MiB in %llu allocations (tex %llu | buf %llu | stream %llu | staging %llu)",
 			(unsigned long long)(g_VramFallbackBytes.load() / 1024 / 1024), (unsigned long long)g_VramFallbackCount.load(),
@@ -1176,7 +1179,7 @@ void CTClient::RenderInfoOverlay()
 		RenderInfoLine(aBuf);
 	}
 
-	if(g_Config.m_TcInfoTextures)
+	if(g_Config.m_FcInfoTextures)
 	{
 		uint64_t TotalBytes = 0;
 		const int NumTextures = GameClient()->m_MapImages.NumLoadedTextures();
@@ -1326,13 +1329,13 @@ void CTClient::SetForcedAspect()
 	else if(State == CClient::EClientState::STATE_ONLINE && GameClient()->m_GameInfo.m_AllowZoom && !GameClient()->m_Menus.IsActive())
 		Force = false;
 
-	const int AspectRatioMode = g_Config.m_TcCustomAspectRatioMode;
+	const int AspectRatioMode = g_Config.m_FcCustomAspectRatioMode;
 	if(AspectRatioMode == 0)
 		Force = false;
 	else if(AspectRatioMode > 0)
 	{
 		Force = true;
-		if(g_Config.m_TcCustomAspectRatioApplyMode != 1 && State != CClient::EClientState::STATE_ONLINE && State != CClient::EClientState::STATE_DEMOPLAYBACK)
+		if(g_Config.m_FcCustomAspectRatioApplyMode != 1 && State != CClient::EClientState::STATE_ONLINE && State != CClient::EClientState::STATE_DEMOPLAYBACK)
 			Force = false;
 	}
 

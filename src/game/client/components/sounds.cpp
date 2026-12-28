@@ -294,7 +294,7 @@ ISound::CVoiceHandle CSounds::PlaySampleAt(int Channel, int SampleId, int Flags,
 		Flags |= ISound::FLAG_LOOP;
 
 	float PlayVolume = Volume;
-	if(g_Config.m_TcRaycastSounds && Channel == CHN_WORLD)
+	if(g_Config.m_FcRaycastSounds && Channel == CHN_WORLD)
 	{
 		PlayVolume = ApplyOcclusion(SampleId, Volume, Position);
 		if(PlayVolume <= 0.0f)
@@ -311,8 +311,8 @@ float CSounds::ApplyOcclusion(int SampleId, float Volume, vec2 Position)
 	if(Distance > MAX_SOUND_DISTANCE)
 		return 0.0f;
 
-	const bool OcclusionEnabled = g_Config.m_TcRaycastSoundsOcclusion < 100;
-	const bool TeammatesEnabled = g_Config.m_TcRaycastSoundsTeammates;
+	const bool OcclusionEnabled = g_Config.m_FcRaycastSoundsOcclusion < 100;
+	const bool TeammatesEnabled = g_Config.m_FcRaycastSoundsTeammates;
 	int Walls = 0;
 	if(Distance <= OCCLUSION_MAX_DISTANCE && m_OcclusionTraces < MAX_OCCLUSION_TRACES_PER_FRAME && (OcclusionEnabled || TeammatesEnabled))
 	{
@@ -325,7 +325,7 @@ float CSounds::ApplyOcclusion(int SampleId, float Volume, vec2 Position)
 		if(TeammatesEnabled && IsBlockedTeammateSound(Position))
 			return 0.0f;
 
-		Volume *= std::pow(g_Config.m_TcRaycastSoundsOcclusion / 100.0f, (float)Walls);
+		Volume *= std::pow(g_Config.m_FcRaycastSoundsOcclusion / 100.0f, (float)Walls);
 		if(Volume < 0.01f)
 			return 0.0f;
 	}
@@ -412,7 +412,7 @@ bool CSounds::IsBlockedTeammateSound(vec2 Pos) const
 
 void CSounds::ScheduleEchoes(int SampleId, float Volume, vec2 Position, float Distance)
 {
-	if(!g_Config.m_TcRaycastSoundsEcho || SampleId == -1 || Volume < 0.05f)
+	if(!g_Config.m_FcRaycastSoundsEcho || SampleId == -1 || Volume < 0.05f)
 		return;
 	if(Distance > ECHO_MAX_DISTANCE || m_NumEchoes + MAX_ECHOES_PER_SOUND > MAX_ECHOES)
 		return;
@@ -426,7 +426,7 @@ void CSounds::ScheduleEchoes(int SampleId, float Volume, vec2 Position, float Di
 		return;
 
 	const float Now = Client()->LocalTime();
-	const float BaseVolume = Volume * (g_Config.m_TcRaycastSoundsEchoVolume / 100.0f);
+	const float BaseVolume = Volume * (g_Config.m_FcRaycastSoundsEchoVolume / 100.0f);
 	for(int i = 0; i < Count; i++)
 	{
 		CEcho &Echo = m_aEchoes[m_NumEchoes++];

@@ -1049,7 +1049,7 @@ void CChat::AddLine(int ClientId, int Team, const char *pLine)
 	if(*pLine == 0)
 		return;
 
-	if(ClientId == SERVER_MSG && g_Config.m_TcAutoNotifyOnJoin && g_Config.m_TcAutoNotifyName[0] != '\0')
+	if(ClientId == SERVER_MSG && g_Config.m_FcAutoNotifyOnJoin && g_Config.m_FcAutoNotifyName[0] != '\0')
 	{
 		if(str_find_nocase(pLine, "entered and joined the game"))
 		{
@@ -1059,20 +1059,20 @@ void CChat::AddLine(int ClientId, int Team, const char *pLine)
 			{
 				char aName[128];
 				str_copy(aName, pStart + 1, minimum<int>((int)(pEnd - pStart), (int)sizeof(aName)));
-				if(NotifyNameInList(aName, g_Config.m_TcAutoNotifyName))
+				if(NotifyNameInList(aName, g_Config.m_FcAutoNotifyName))
 				{
 					char aMsg[256];
-					NotifyReplaceNick(g_Config.m_TcAutoNotifyMsg, aName, aMsg, sizeof(aMsg));
+					NotifyReplaceNick(g_Config.m_FcAutoNotifyMsg, aName, aMsg, sizeof(aMsg));
 					GameClient()->Echo(aMsg);
 				}
 			}
 		}
 	}
 
-	if(ClientId == SERVER_MSG && g_Config.m_TcHoverMessage)
+	if(ClientId == SERVER_MSG && g_Config.m_FcHoverMessage)
 	{
 		GameClient()->m_HoverNotification.Start(pLine);
-		if(g_Config.m_TcHoverOnly || !g_Config.m_ClShowChatSystem)
+		if(g_Config.m_FcHoverOnly || !g_Config.m_ClShowChatSystem)
 			return;
 	}
 
@@ -1474,16 +1474,16 @@ static void ChatCollectGradientRanges(CGameClient *pGameClient, const char *pTex
 
 	std::sort(vRanges.begin(), vRanges.end(), [](const SChatGradientRange &Left, const SChatGradientRange &Right) { return Left.m_Start < Right.m_Start; });
 
-	std::vector<SChatGradientRange> vFiltered;
+	size_t WriteIndex = 0;
 	int LastEnd = 0;
-	for(const SChatGradientRange &Range : vRanges)
+	for(size_t ReadIndex = 0; ReadIndex < vRanges.size(); ReadIndex++)
 	{
-		if(Range.m_Start < LastEnd)
+		if(vRanges[ReadIndex].m_Start < LastEnd)
 			continue;
-		vFiltered.push_back(Range);
-		LastEnd = Range.m_Start + Range.m_Length;
+		LastEnd = vRanges[ReadIndex].m_Start + vRanges[ReadIndex].m_Length;
+		vRanges[WriteIndex++] = vRanges[ReadIndex];
 	}
-	vRanges = std::move(vFiltered);
+	vRanges.resize(WriteIndex);
 }
 
 static void ChatGradientMessageColors(const ColorRGBA &Base, ColorRGBA &Color1, ColorRGBA &Color2)
@@ -1684,9 +1684,9 @@ void CChat::OnPrepareLines(float y)
 
 	const bool IsScoreBoardOpen = GameClient()->m_Scoreboard.IsActive() && (Graphics()->ScreenAspect() > 1.7f); // only assume scoreboard when screen ratio is widescreen(something around 16:9)
 	const bool ShowLargeArea = m_Show || (m_Mode != MODE_NONE && g_Config.m_ClShowChat == 1) || g_Config.m_ClShowChat == 2;
-	const bool GradientNicknames = g_Config.m_TcGradientChat && g_Config.m_TcGradientChatNicknames;
-	const bool GradientMessages = g_Config.m_TcGradientChat && g_Config.m_TcGradientChatMessages;
-	bool ForceRecreate = IsScoreBoardOpen != m_PrevScoreBoardShowed || ShowLargeArea != m_PrevShowChat || g_Config.m_TcNameplateGradientEverything;
+	const bool GradientNicknames = g_Config.m_FcGradientChat && g_Config.m_FcGradientChatNicknames;
+	const bool GradientMessages = g_Config.m_FcGradientChat && g_Config.m_FcGradientChatMessages;
+	bool ForceRecreate = IsScoreBoardOpen != m_PrevScoreBoardShowed || ShowLargeArea != m_PrevShowChat || g_Config.m_FcNameplateGradientEverything;
 	float GradientPhase = 0.0f;
 	if(GradientNicknames || GradientMessages)
 	{
@@ -1892,7 +1892,7 @@ void CChat::OnPrepareLines(float y)
 		float RevealProgress = 1.0f;
 		int RevealTotalChars = 1;
 		int RevealCharIndex = 0;
-		if(g_Config.m_TcSmoothChatSend && m_HistoryScrollOffset == 0 && i == 0)
+		if(g_Config.m_FcSmoothChatSend && m_HistoryScrollOffset == 0 && i == 0)
 		{
 			const int64_t RevealAgeMs = (time() - Line.m_Time) * 1000 / time_freq();
 			if(RevealAgeMs >= 0 && RevealAgeMs < CHAT_REVEAL_MS)
@@ -1931,13 +1931,13 @@ void CChat::OnPrepareLines(float y)
 			pCursor->m_vColorSplits.clear();
 		};
 
-		auto SetGradientSplits = [](CTextCursor *pCursor, std::vector<STextColorSplit> vSplits) {
+		auto SetGradientSplits = [](CTextCursor *pCursor, const std::vector<STextColorSplit> &vSplits) {
 			if(vSplits.empty())
 				return;
 			const int Offset = pCursor->m_CharCount;
-			for(STextColorSplit &Split : vSplits)
+			pCursor->m_vColorSplits = vSplits;
+			for(STextColorSplit &Split : pCursor->m_vColorSplits)
 				Split.m_CharIndex += Offset;
-			pCursor->m_vColorSplits = std::move(vSplits);
 		};
 
 		// Message is from valid player
@@ -2126,7 +2126,7 @@ static float SmoothChatEaseOutBack(float T)
 
 void CChat::StartSmoothSend(const char *pText)
 {
-	if(!g_Config.m_TcSmoothChatSend)
+	if(!g_Config.m_FcSmoothChatSend)
 		return;
 	str_copy(m_aSmoothSentText, pText, sizeof(m_aSmoothSentText));
 	m_SmoothSendTime = 0.0f;
@@ -2140,8 +2140,8 @@ void CChat::StartSmoothSend(const char *pText)
 	m_SmoothWasDeleting = false;
 	m_SmoothCaretX = -1.0f;
 
-	const bool GradientMessages = g_Config.m_TcGradientChat && g_Config.m_TcGradientChatMessages;
-	if(g_Config.m_TcGradientChat && (GradientMessages || g_Config.m_TcGradientChatNicknames))
+	const bool GradientMessages = g_Config.m_FcGradientChat && g_Config.m_FcGradientChatMessages;
+	if(g_Config.m_FcGradientChat && (GradientMessages || g_Config.m_FcGradientChatNicknames))
 	{
 		ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_ClMessageClientColor));
 		ColorRGBA GradientColor1, GradientColor2;
@@ -2183,7 +2183,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 
 	const int ActualChars = (int)str_utf8_offset_bytes_to_chars(pActual, str_length(pActual));
 
-	if(!g_Config.m_TcSmoothChatTyping)
+	if(!g_Config.m_FcSmoothChatTyping)
 		m_SmoothText = pActual;
 
 	const float BaseX = pRect->x;
@@ -2192,7 +2192,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 	m_SmoothLastInputY = BaseY;
 
 	int ShownChars = (int)str_utf8_offset_bytes_to_chars(m_SmoothText.c_str(), m_SmoothText.size());
-	if(g_Config.m_TcSmoothChatTyping)
+	if(g_Config.m_FcSmoothChatTyping)
 	{
 		if(ActualChars > ShownChars && strncmp(pActual, m_SmoothText.c_str(), m_SmoothText.size()) == 0)
 		{
@@ -2247,7 +2247,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 
 		float Alpha = 1.0f;
 		float YOffset = 0.0f;
-		if(g_Config.m_TcSmoothChatTyping)
+		if(g_Config.m_FcSmoothChatTyping)
 		{
 			float Spawn = Now;
 			if(CharIndex < (int)m_vSmoothCharSpawnTime.size())
@@ -2286,7 +2286,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 	}
 	TextRender()->TextColor(1.0f, 1.0f, 1.0f, 1.0f);
 
-	if(g_Config.m_TcSmoothChatCaret && m_Input.IsActive())
+	if(g_Config.m_FcSmoothChatCaret && m_Input.IsActive())
 	{
 		const float TargetX = BaseX + TextRender()->TextWidth(FontSize, pActual, (int)m_Input.GetCursorOffset(), LineWidth);
 		if(m_SmoothCaretX < 0.0f)
@@ -2392,7 +2392,7 @@ void CChat::OnRender()
 		const bool WasChanged = m_Input.WasChanged();
 		const bool WasCursorChanged = m_Input.WasCursorChanged();
 		const bool Changed = WasChanged || WasCursorChanged;
-		const bool SmoothChat = g_Config.m_TcSmoothChatTyping || g_Config.m_TcSmoothChatCaret || g_Config.m_TcSmoothChatSend;
+		const bool SmoothChat = g_Config.m_FcSmoothChatTyping || g_Config.m_FcSmoothChatCaret || g_Config.m_FcSmoothChatSend;
 		const STextBoundingBox BoundingBox = SmoothChat ? RenderSmoothInput(&InputCursorRect, InputCursor.m_FontSize, MessageMaxWidth, ScrollOffset) : m_Input.Render(&InputCursorRect, InputCursor.m_FontSize, TEXTALIGN_TL, Changed, MessageMaxWidth, 0.0f);
 
 		Graphics()->ClipDisable();
@@ -2437,7 +2437,7 @@ void CChat::OnRender()
 		}
 	}
 
-	if(g_Config.m_TcSmoothChatSend && m_SmoothSendTime >= 0.0f)
+	if(g_Config.m_FcSmoothChatSend && m_SmoothSendTime >= 0.0f)
 	{
 		m_SmoothSendTime += Client()->RenderFrameTime();
 		const float T = std::clamp(m_SmoothSendTime / 0.60f, 0.0f, 1.0f);
@@ -2467,7 +2467,7 @@ void CChat::OnRender()
 
 	y -= ScaledFontSize;
 
-	if(g_Config.m_TcBetterChatNoInputGap)
+	if(g_Config.m_FcBetterChatNoInputGap)
 	{
 		const float InputLineHeight = 20.0f * FontSize() / 6.0f;
 		const bool InputOpen = m_Mode != MODE_NONE;
@@ -2487,7 +2487,7 @@ void CChat::OnRender()
 	m_SmoothSlotScale = 1.0f;
 	CLine &NewestLine = m_aLines[m_CurrentLine];
 	bool Revealing = false;
-	if(g_Config.m_TcSmoothChatSend && NewestLine.m_Initialized)
+	if(g_Config.m_FcSmoothChatSend && NewestLine.m_Initialized)
 	{
 		const int64_t AgeMs = (time() - NewestLine.m_Time) * 1000 / time_freq();
 		if(AgeMs >= 0 && AgeMs < 1500)

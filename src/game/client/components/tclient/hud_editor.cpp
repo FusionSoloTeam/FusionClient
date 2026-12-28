@@ -447,8 +447,8 @@ CUIRect CHudEditor::GetFallbackModuleRect(HudLayout::EModule Module) const
 	case HudLayout::MODULE_FPS_PING:
 	{
 		const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-		const float Width = TextRender()->TextWidth(12.0f, "0000 (0000)");
-		Rect = {Layout.m_X - Width * Scale, Layout.m_Y, Width * Scale, 37.0f * Scale};
+		const float TextWidthVal = TextRender()->TextWidth(12.0f, "0000 (0000)");
+		Rect = {Layout.m_X - TextWidthVal * Scale, Layout.m_Y, TextWidthVal * Scale, 37.0f * Scale};
 		break;
 	}
 	case HudLayout::MODULE_KEYSTROKES:
@@ -460,15 +460,15 @@ CUIRect CHudEditor::GetFallbackModuleRect(HudLayout::EModule Module) const
 	case HudLayout::MODULE_FINISH_PREDICTION:
 	{
 		const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-		const float Width = TextRender()->TextWidth(10.0f, "0:00.000 (100%)");
-		Rect = {Layout.m_X, Layout.m_Y, Width * Scale, 14.0f * Scale};
+		const float TextWidthVal = TextRender()->TextWidth(10.0f, "0:00.000 (100%)");
+		Rect = {Layout.m_X, Layout.m_Y, TextWidthVal * Scale, 14.0f * Scale};
 		break;
 	}
 	case HudLayout::MODULE_FROZEN_TEXT:
 	{
 		const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-		const float Width = TextRender()->TextWidth(10.0f, "00 / 00");
-		Rect = {Layout.m_X - Width * Scale * 0.5f, Layout.m_Y, Width * Scale, 17.0f * Scale};
+		const float TextWidthVal = TextRender()->TextWidth(10.0f, "00 / 00");
+		Rect = {Layout.m_X - TextWidthVal * Scale * 0.5f, Layout.m_Y, TextWidthVal * Scale, 17.0f * Scale};
 		break;
 	}
 	case HudLayout::MODULE_SWAP_TIMER:

@@ -102,7 +102,7 @@ bool IsPracticeCommand(const char *pLine)
 
 void CPracticeTags::MakeSpaceFor(int Count)
 {
-	if(g_Config.m_TcPracticeTagMaxItems == 0)
+	if(g_Config.m_FcPracticeTagMaxItems == 0)
 	{
 		if(!m_Tags.empty())
 		{
@@ -111,7 +111,7 @@ void CPracticeTags::MakeSpaceFor(int Count)
 		}
 		return;
 	}
-	while((int)m_Tags.size() + Count > g_Config.m_TcPracticeTagMaxItems)
+	while((int)m_Tags.size() + Count > g_Config.m_FcPracticeTagMaxItems)
 	{
 		m_Tags.pop_front();
 		m_Dirty = true;
@@ -121,7 +121,7 @@ void CPracticeTags::MakeSpaceFor(int Count)
 void CPracticeTags::AddTag(vec2 Pos)
 {
 	MakeSpaceFor(1);
-	if(g_Config.m_TcPracticeTagMaxItems == 0)
+	if(g_Config.m_FcPracticeTagMaxItems == 0)
 		return;
 	m_Tags.push_back(Pos);
 	m_Dirty = true;
@@ -189,7 +189,7 @@ bool CPracticeTags::Load()
 
 void CPracticeTags::OnChatCommand(const char *pLine)
 {
-	if(!g_Config.m_TcPracticeTagEnabled || g_Config.m_TcPracticeTagMaxItems == 0 || Client()->State() != IClient::STATE_ONLINE || !IsPracticeCommand(pLine))
+	if(!g_Config.m_FcPracticeTagEnabled || g_Config.m_FcPracticeTagMaxItems == 0 || Client()->State() != IClient::STATE_ONLINE || !IsPracticeCommand(pLine))
 		return;
 
 	const int Dummy = g_Config.m_ClDummy;
@@ -207,7 +207,7 @@ void CPracticeTags::OnChatCommand(const char *pLine)
 
 void CPracticeTags::OnRender()
 {
-	if(!g_Config.m_TcPracticeTagEnabled)
+	if(!g_Config.m_FcPracticeTagEnabled)
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
 		return;
@@ -215,15 +215,15 @@ void CPracticeTags::OnRender()
 	if(m_Tags.empty())
 		return;
 
-	const float Size = g_Config.m_TcPracticeTagSize;
+	const float Size = g_Config.m_FcPracticeTagSize;
 	const float Radius = Size / 2.0f;
-	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcPracticeTagColor));
+	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcPracticeTagColor));
 	Graphics()->TextureClear();
 	Graphics()->QuadsBegin();
 	Graphics()->SetColor(Color);
 	for(const vec2 &Pos : m_Tags)
 	{
-		switch(g_Config.m_TcPracticeTagShape)
+		switch(g_Config.m_FcPracticeTagShape)
 		{
 		case SHAPE_CIRCLE:
 			Graphics()->DrawCircle(Pos.x, Pos.y, Radius, 32);

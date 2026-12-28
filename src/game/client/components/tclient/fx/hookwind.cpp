@@ -20,9 +20,9 @@ static constexpr float CAPTURED_LEAF_LIFE = 30.0f;
 static const ColorRGBA DUST_COLOR(0.72f, 0.66f, 0.56f, 1.0f);
 
 static float WindDensity() { return g_Config.m_TcHookWindDensity / 100.0f; }
-static float WindSpin() { return g_Config.m_TcHookWindSpin / 100.0f; }
-static float WindLeaves() { return g_Config.m_TcHookWindLeafAmount / 100.0f; }
-static float WindDust() { return g_Config.m_TcHookWindDust / 100.0f; }
+static float WindSpin() { return g_Config.m_FcHookWindSpin / 100.0f; }
+static float WindLeaves() { return g_Config.m_FcHookWindLeafAmount / 100.0f; }
+static float WindDust() { return g_Config.m_FcHookWindDust / 100.0f; }
 
 static int RandomRound(float Amount)
 {
@@ -273,6 +273,8 @@ void CHookWind::Update(float Passed)
 		i++;
 	}
 
+	const float LeafDrag = std::pow(0.3f, Passed);
+	const float RotationDrag = std::pow(0.5f, Passed);
 	for(int i = 0; i < m_NumLeaves;)
 	{
 		CLeaf &Leaf = m_aLeaves[i];
@@ -288,7 +290,7 @@ void CHookWind::Update(float Passed)
 		{
 			const CHookGripTracker::CGrip &Grip = m_Tracker.Grip(Leaf.m_Owner);
 			const float Spin = m_aStates[Leaf.m_Owner].m_Spin;
-			const float Scale = g_Config.m_TcHookSize / 100.0f;
+			const float Scale = g_Config.m_FcHookSize / 100.0f;
 			const float Orbit = mix(26.0f, 16.0f, Grip.m_Charge) * Scale;
 			Leaf.m_Radius = std::max(Orbit, Leaf.m_Radius + Leaf.m_RadialSpeed * Passed);
 			const float OrbitSpin = Spin * mix(3.0f, 9.0f, Grip.m_Charge) * WindSpin() * (1.0f + 15.0f / (Leaf.m_Radius + 10.0f));
@@ -299,11 +301,11 @@ void CHookWind::Update(float Passed)
 		else
 		{
 			Leaf.m_Vel.y += 260.0f * Passed;
-			Leaf.m_Vel *= std::pow(0.3f, Passed);
+			Leaf.m_Vel *= LeafDrag;
 			Leaf.m_Vel.x += std::sin(Leaf.m_FlutterPhase * 0.6f) * 90.0f * Passed;
 			Leaf.m_Pos += Leaf.m_Vel * Passed;
 			Leaf.m_Rotation += Leaf.m_RotationSpeed * Passed;
-			Leaf.m_RotationSpeed *= std::pow(0.5f, Passed);
+			Leaf.m_RotationSpeed *= RotationDrag;
 		}
 		i++;
 	}
@@ -336,8 +338,8 @@ void CHookWind::Draw(ColorRGBA Tint, float Scale)
 			return;
 	}
 
-	const float Opacity = g_Config.m_TcHookWindOpacity / 100.0f;
-	const float Thickness = g_Config.m_TcHookWindThickness / 100.0f;
+	const float Opacity = g_Config.m_FcHookWindOpacity / 100.0f;
+	const float Thickness = g_Config.m_FcHookWindThickness / 100.0f;
 
 	Graphics()->BlendNormal();
 
@@ -372,12 +374,12 @@ void CHookWind::Draw(ColorRGBA Tint, float Scale)
 	{
 		const CHookGripTracker::CGrip &Grip = m_Tracker.Grip(i);
 		const CWindState &State = m_aStates[i];
-		if(Grip.m_Fade <= 0.0f || !g_Config.m_TcHookWindEye)
+		if(Grip.m_Fade <= 0.0f || !g_Config.m_FcHookWindEye)
 			continue;
 		const float Radius = mix(6.0f, 16.0f, Grip.m_Charge) * Scale * (0.3f + 0.7f * Grip.m_Fade);
 		for(int Arc = 0; Arc < NUM_EYE_ARCS; Arc++)
 		{
-			DrawArc(Grip.m_Pos, Radius, State.m_EyeAngle + Arc * 2.0f * pi / NUM_EYE_ARCS, 1.5f, mix(1.6f, 2.8f, Grip.m_Charge) * Scale * Thickness, 0.5f, State.m_Spin,
+			DrawArc(Grip.m_Pos, Radius, State.m_EyeAngle + Arc * 2.0f * pi / (float)NUM_EYE_ARCS, 1.5f, mix(1.6f, 2.8f, Grip.m_Charge) * Scale * Thickness, 0.5f, State.m_Spin,
 				Tint.WithAlpha(mix(0.4f, 0.8f, Grip.m_Charge) * Grip.m_Fade * Grip.m_Alpha * Opacity));
 		}
 	}
@@ -414,16 +416,16 @@ void CHookWind::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_WHIRLWIND)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_WHIRLWIND)
 	{
 		OnReset();
 		return;
 	}
 
-	const ColorRGBA Tint = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookWindColor));
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const ColorRGBA Tint = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookWindColor));
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{
@@ -431,7 +433,7 @@ void CHookWind::OnRender()
 				m_aStates[ClientId] = CWindState();
 				m_aStates[ClientId].m_Spin = random_float() < 0.5f ? -1.0f : 1.0f;
 				m_aStates[ClientId].m_EyeAngle = random_angle();
-				if(g_Config.m_TcHookWindBurst)
+				if(g_Config.m_FcHookWindBurst)
 					Burst(ClientId, Grip, Scale);
 				break;
 			case CHookGripTracker::EEvent::CHARGED:

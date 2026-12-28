@@ -64,7 +64,7 @@ void CFgfWeather::Splash(vec2 Pos)
 
 void CFgfWeather::Spawn(const CFxScreenRect &View, float Passed, float Time)
 {
-	const float Amount = g_Config.m_TcWeatherAmount / 100.0f;
+	const float Amount = g_Config.m_FcWeatherAmount / 100.0f;
 	const float Width = View.m_BottomRight.x - View.m_TopLeft.x + VIEW_MARGIN * 2.0f;
 	const float Height = View.m_BottomRight.y - View.m_TopLeft.y + VIEW_MARGIN * 2.0f;
 	const float Area = Width / 1400.0f;
@@ -232,15 +232,15 @@ void CFgfWeather::Update(const CFxScreenRect &View, float Passed, float Time)
 
 static ColorRGBA WeatherColor(int Kind)
 {
-	unsigned Packed = g_Config.m_TcWeatherSnowColor;
+	unsigned Packed = g_Config.m_FcWeatherSnowColor;
 	if(Kind == FGF_WEATHER_RAIN)
-		Packed = g_Config.m_TcWeatherRainColor;
+		Packed = g_Config.m_FcWeatherRainColor;
 	else if(Kind == FGF_WEATHER_FIREFLIES)
-		Packed = g_Config.m_TcWeatherFireflyColor;
+		Packed = g_Config.m_FcWeatherFireflyColor;
 	else if(Kind == FGF_WEATHER_LEAVES)
-		Packed = g_Config.m_TcWeatherLeafColor;
+		Packed = g_Config.m_FcWeatherLeafColor;
 	else if(Kind == FGF_WEATHER_SAKURA)
-		Packed = g_Config.m_TcWeatherSakuraColor;
+		Packed = g_Config.m_FcWeatherSakuraColor;
 	return color_cast<ColorRGBA>(ColorHSLA(Packed));
 }
 
@@ -248,8 +248,8 @@ void CFgfWeather::Draw(float Time)
 {
 	Graphics()->TextureSet(m_GlowTexture);
 	const ColorRGBA Color = WeatherColor(m_Kind);
-	const float SizeMul = g_Config.m_TcWeatherSize / 100.0f;
-	const float OpacityMul = g_Config.m_TcWeatherOpacity / 100.0f;
+	const float SizeMul = g_Config.m_FcWeatherSize / 100.0f;
+	const float OpacityMul = g_Config.m_FcWeatherOpacity / 100.0f;
 
 	if(m_Kind == FGF_WEATHER_FIREFLIES)
 	{
@@ -303,7 +303,7 @@ void CFgfWeather::Draw(float Time)
 
 	if(m_Kind == FGF_WEATHER_SNOW)
 	{
-		const bool Sprite = g_Config.m_TcWeatherSnowflakes != 0 && m_SnowflakeTexture.IsValid();
+		const bool Sprite = g_Config.m_FcWeatherSnowflakes != 0 && m_SnowflakeTexture.IsValid();
 		Graphics()->TextureSet(Sprite ? m_SnowflakeTexture : m_GlowTexture);
 		Graphics()->BlendNormal();
 		Graphics()->QuadsBegin();
@@ -352,10 +352,10 @@ void CFgfWeather::AmbientDust()
 {
 	const vec2 Center = GameClient()->m_Camera.m_Center;
 	const CFxScreenRect View = FxMapScreenToWorld(Graphics(), Center.x, Center.y, 100.0f, 100.0f, 100.0f, 0.0f, 0.0f, GameClient()->m_Camera.m_Zoom);
-	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcAmbientDustColor));
-	const int Amount = std::clamp(round_to_int(6.0f * g_Config.m_TcAmbientDustAmount / 100.0f), 1, 24);
-	const float DustSizeMul = g_Config.m_TcAmbientDustSize / 100.0f;
-	const float DustOpacityMul = g_Config.m_TcAmbientDustOpacity / 100.0f;
+	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcAmbientDustColor));
+	const int Amount = std::clamp(round_to_int(6.0f * g_Config.m_FcAmbientDustAmount / 100.0f), 1, 24);
+	const float DustSizeMul = g_Config.m_FcAmbientDustSize / 100.0f;
+	const float DustOpacityMul = g_Config.m_FcAmbientDustOpacity / 100.0f;
 
 	const float Now = LocalTime();
 	const float Passed = m_LastDustTime > 0.0f ? std::clamp(Now - m_LastDustTime, 0.0f, 0.2f) : 0.0f;
@@ -450,17 +450,17 @@ void CFgfWeather::OnRender()
 	if(BcFxSuppressed(GameClient()))
 		return;
 
-	if(g_Config.m_TcAmbientDust)
+	if(g_Config.m_FcAmbientDust)
 		AmbientDust();
 
-	if(!g_Config.m_TcAtmosphere)
+	if(!g_Config.m_FcAtmosphere)
 	{
 		if(m_NumDrops != 0 || m_NumSplashes != 0)
 			OnReset();
 		return;
 	}
 
-	const int Kind = std::clamp(g_Config.m_TcWeather, 0, (int)FGF_WEATHER_SAKURA);
+	const int Kind = std::clamp(g_Config.m_FcWeather, 0, (int)FGF_WEATHER_SAKURA);
 	if(Kind != m_Kind)
 	{
 		m_Kind = Kind;

@@ -2298,13 +2298,13 @@ SAspectRatioSettings GetAspectRatioSettings()
 {
 	SAspectRatioSettings Settings;
 	Settings.m_Force = g_GraphicsForcedAspect;
-	Settings.m_Mode = g_Config.m_TcCustomAspectRatioMode;
-	Settings.m_Value = g_Config.m_TcCustomAspectRatio;
+	Settings.m_Mode = g_Config.m_FcCustomAspectRatioMode;
+	Settings.m_Value = g_Config.m_FcCustomAspectRatio;
 	Settings.m_Num = g_Config.m_TcCustomAspectRatioNum;
 	Settings.m_Den = g_Config.m_TcCustomAspectRatioDen;
-	Settings.m_ApplyMode = g_Config.m_TcCustomAspectRatioApplyMode;
-	Settings.m_aNumStr = g_Config.m_TcCustomAspectRatioNumStr;
-	Settings.m_aDenStr = g_Config.m_TcCustomAspectRatioDenStr;
+	Settings.m_ApplyMode = g_Config.m_FcCustomAspectRatioApplyMode;
+	Settings.m_aNumStr = g_Config.m_FcCustomAspectRatioNumStr;
+	Settings.m_aDenStr = g_Config.m_FcCustomAspectRatioDenStr;
 	return Settings;
 }
 

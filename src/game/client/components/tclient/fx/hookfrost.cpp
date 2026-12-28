@@ -23,9 +23,9 @@ static float FrostNoise(float Seed)
 	return x - std::floor(x);
 }
 
-static float FrostMist() { return g_Config.m_TcHookFrostMist / 100.0f; }
-static float FrostSnow() { return g_Config.m_TcHookFrostSnow / 100.0f; }
-static ColorRGBA FrostColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookFrostColor)); }
+static float FrostMist() { return g_Config.m_FcHookFrostMist / 100.0f; }
+static float FrostSnow() { return g_Config.m_FcHookFrostSnow / 100.0f; }
+static ColorRGBA FrostColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookFrostColor)); }
 
 void CHookFrost::OnInit()
 {
@@ -90,7 +90,7 @@ void CHookFrost::Grow(int Owner, const CHookGripTracker::CGrip &Grip, float Scal
 	State.m_Flash = 1.0f;
 
 	const ColorRGBA Color = FrostColor();
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 		m_Snow.AddRing(Grip.m_Pos, 0.35f, 8.0f * Scale, 90.0f * Scale, 0.8f * Grip.m_Alpha, Whiten(Color, 0.4f));
 	const int Count = std::max(0, round_to_int(18.0f * mix(0.5f, 1.0f, FrostSnow())));
 	for(int i = 0; i < Count; i++)
@@ -106,7 +106,7 @@ void CHookFrost::Flash(int Owner, const CHookGripTracker::CGrip &Grip, float Sca
 	CFrostState &State = m_aStates[Owner];
 	State.m_Flash = 1.0f;
 	const ColorRGBA Color = FrostColor();
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 	{
 		m_Snow.AddRing(Grip.m_Pos, 0.5f, 14.0f * Scale, 150.0f * Scale, 0.9f * Grip.m_Alpha, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f));
 		m_Snow.AddRing(Grip.m_Pos, 0.3f, 8.0f * Scale, 60.0f * Scale, 0.7f * Grip.m_Alpha, Whiten(Color, 0.6f));
@@ -121,7 +121,7 @@ void CHookFrost::Shatter(int Owner, const CHookGripTracker::CGrip &Grip, float S
 		AddShard(Grip.m_Pos + random_direction() * random_float(0.0f, 12.0f) * Scale,
 			random_direction() * random_float(110.0f, mix(240.0f, 520.0f, Grip.m_Charge)) * Scale,
 			random_float(2.5f, 5.0f) * Scale, random_float(0.3f, 0.6f), 0.9f * Grip.m_Alpha, Color);
-	if(g_Config.m_TcHookRings)
+	if(g_Config.m_FcHookRings)
 		m_Snow.AddRing(Grip.m_Pos, 0.3f, 10.0f * Scale, mix(70.0f, 160.0f, Grip.m_Charge) * Scale, 0.65f * Grip.m_Alpha, Whiten(Color, 0.5f));
 }
 
@@ -145,8 +145,8 @@ void CHookFrost::Crystals(IGraphics *pGraphics, float Scale, const CHookGripTrac
 	const CFrostState &State = m_aStates[Owner];
 	const ColorRGBA Color = FrostColor();
 	const float Alpha = Grip.m_Fade * Grip.m_Alpha;
-	const int Count = std::clamp(g_Config.m_TcHookFrostCrystals, 3, 24);
-	const float Growth = g_Config.m_TcHookFrostGrowth / 100.0f;
+	const int Count = std::clamp(g_Config.m_FcHookFrostCrystals, 3, 24);
+	const float Growth = g_Config.m_FcHookFrostGrowth / 100.0f;
 	const float Length = mix(7.0f, 24.0f, Grip.m_Charge) * Growth * Scale;
 
 	vec2 aPoints[NUM_TRAIL];
@@ -255,14 +255,14 @@ void CHookFrost::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_FROST)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_FROST)
 	{
 		OnReset();
 		return;
 	}
 
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

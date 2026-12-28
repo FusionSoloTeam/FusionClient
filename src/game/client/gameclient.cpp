@@ -531,6 +531,7 @@ void CGameClient::OnInit()
 
 void CGameClient::OnUpdate()
 {
+	UpdateKillHold();
 	HandleLanguageChanged();
 
 	if(m_LastCustomClientsShare != g_Config.m_FcCustomClientsShare || m_LastCustomClientsDetect != g_Config.m_FcCustomClientsDetect)
@@ -1284,7 +1285,7 @@ void CGameClient::OnMessage(int MsgId, CUnpacker *pUnpacker, int Conn, bool Dumm
 		return;
 	}
 
-	if(MsgId == NETMSGTYPE_SV_CHAT && g_Config.m_TcEnableSwapTimer)
+	if(MsgId == NETMSGTYPE_SV_CHAT && g_Config.m_FcEnableSwapTimer)
 	{
 		CNetMsg_Sv_Chat *pMsg = (CNetMsg_Sv_Chat *)pRawMsg;
 		if(pMsg->m_ClientId == -1)
@@ -2674,7 +2675,7 @@ void CGameClient::OnNewSnapshot(bool DummySwapped)
 				const float Volume = 1.0f; // TODO snd_game_volume_others
 
 				const bool Grounded = Collision()->IsOnGround(vec2(m_Snap.m_aCharacters[i].m_Prev.m_X, m_Snap.m_aCharacters[i].m_Prev.m_Y), CCharacterCore::PhysicalSize());
-				const bool HideAirJumpParticles = (IsLocalPlayer || IsDummy) && g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles;
+				const bool HideAirJumpParticles = (IsLocalPlayer || IsDummy) && g_Config.m_FcAirJump && g_Config.m_FcAirJumpHideParticles;
 				if(!Grounded)
 				{
 					m_Effects.AirJump(Pos, Alpha, Volume, HideAirJumpParticles);
@@ -3106,7 +3107,7 @@ void CGameClient::OnPredict()
 
 			if(g_Config.m_ClPredict && !m_SuppressEvents)
 				if(Events & COREEVENT_AIR_JUMP)
-					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles);
+					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_FcAirJump && g_Config.m_FcAirJumpHideParticles);
 			if(g_Config.m_SndGame && !m_SuppressEvents)
 			{
 				if(Events & COREEVENT_GROUND_JUMP)
@@ -3130,7 +3131,7 @@ void CGameClient::OnPredict()
 			int Events = pDummyChar->Core()->m_TriggeredEvents;
 			if(g_Config.m_ClPredict && !m_SuppressEvents)
 				if(Events & COREEVENT_AIR_JUMP)
-					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_TcAirJump && g_Config.m_TcAirJumpHideParticles);
+					m_Effects.AirJump(Pos, 1.0f, 1.0f, g_Config.m_FcAirJump && g_Config.m_FcAirJumpHideParticles);
 		}
 
 		if(Tick <= FinalTickRegular && !PracticeActive)
@@ -3976,6 +3977,33 @@ void CGameClient::SendDummyInfo(bool Start)
 		Msg.Pack(&Packer);
 		Client()->SendMsg(IClient::CONN_DUMMY, &Packer, MSGFLAG_VITAL);
 		m_aCheckInfo[1] = Client()->GameTickSpeed();
+	}
+}
+
+void CGameClient::StartKillHold(int Key)
+{
+	if(m_KillHoldKey == Key)
+		return;
+	m_KillHoldKey = Key;
+	m_KillHoldPending = true;
+	m_KillHoldStartTime = Client()->GlobalTime();
+}
+
+void CGameClient::UpdateKillHold()
+{
+	if(m_KillHoldKey < 0)
+		return;
+	if(!g_Config.m_FcKillHold || !Input()->KeyIsPressed(m_KillHoldKey))
+	{
+		// Released early (or the feature was turned off): cancel the hold.
+		m_KillHoldKey = -1;
+		m_KillHoldPending = false;
+		return;
+	}
+	if(m_KillHoldPending && Client()->GlobalTime() - m_KillHoldStartTime >= g_Config.m_FcKillHoldMs / 1000.0)
+	{
+		m_KillHoldPending = false;
+		SendKill();
 	}
 }
 

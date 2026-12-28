@@ -18,10 +18,10 @@ using FgfGlow::Whiten;
 static constexpr float FADE_TIME = 0.28f;
 static constexpr int COIL_POINTS = 26;
 
-static float TentacleWaves() { return g_Config.m_TcHookTentacleWaves / 100.0f; }
-static float TentacleSlime() { return g_Config.m_TcHookTentacleSlime / 100.0f; }
-static float TentacleThickness() { return g_Config.m_TcHookTentacleThickness / 100.0f; }
-static ColorRGBA TentacleColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookTentacleColor)); }
+static float TentacleWaves() { return g_Config.m_FcHookTentacleWaves / 100.0f; }
+static float TentacleSlime() { return g_Config.m_FcHookTentacleSlime / 100.0f; }
+static float TentacleThickness() { return g_Config.m_FcHookTentacleThickness / 100.0f; }
+static ColorRGBA TentacleColor() { return color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookTentacleColor)); }
 
 float CHookTentacle::Wobble(float Along01, float Phase, float Amount)
 {
@@ -153,7 +153,7 @@ void CHookTentacle::Draw(float Scale, float Time)
 		Graphics()->QuadsEnd();
 	}
 
-	if(g_Config.m_TcHookTentacleSuckers)
+	if(g_Config.m_FcHookTentacleSuckers)
 	{
 		Graphics()->TextureSet(m_DiscTexture);
 		Graphics()->QuadsBegin();
@@ -225,14 +225,14 @@ void CHookTentacle::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_TENTACLE)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_TENTACLE)
 	{
 		OnReset();
 		return;
 	}
 
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

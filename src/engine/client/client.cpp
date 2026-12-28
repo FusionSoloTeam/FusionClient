@@ -3219,7 +3219,7 @@ void CClient::Update()
 	// update the server browser
 	m_ServerBrowser.Update();
 
-	Discord()->Update(g_Config.m_TcDiscordRPC);
+	Discord()->Update(g_Config.m_FcDiscordRPC);
 	Steam()->Update();
 	if(Steam()->GetConnectAddress())
 	{

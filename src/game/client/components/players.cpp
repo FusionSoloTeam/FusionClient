@@ -1229,11 +1229,11 @@ void CPlayers::RenderPlayer(
 
 	RenderTools()->RenderTee(&State, &RenderInfo, Player.m_Emote, Direction, Position, Alpha, Deform.m_BodyScale, Deform.m_FeetScale, Deform.m_BodyAngle, Deform.m_FeetAngle, Local);
 
-	if(g_Config.m_TcShowHitBox && (Local || g_Config.m_TcShowHitBoxOthers) && ClientId >= 0)
+	if(g_Config.m_FcShowHitBox && (Local || g_Config.m_FcShowHitBoxOthers) && ClientId >= 0)
 	{
 		Graphics()->TextureClear();
 		Graphics()->QuadsBegin();
-		Graphics()->SetColor(color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcShowHitBoxColor, true)));
+		Graphics()->SetColor(color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcShowHitBoxColor, true)));
 		Graphics()->DrawCircle(Position.x, Position.y, 2.0f, 12);
 		Graphics()->QuadsEnd();
 	}

@@ -141,6 +141,13 @@ bool CBinds::OnInput(const IInput::CEvent &Event)
 						m_MouseOnAction = true;
 					}
 				}
+				if(g_Config.m_FcKillHold && pBind != nullptr && str_comp(pBind, "kill") == 0)
+				{
+					// Kill Hold: do not kill on press, wait for the hold in CGameClient::UpdateKillHold.
+					GameClient()->StartKillHold(Event.m_Key);
+					m_vActiveBinds.emplace_back(Event.m_Key, Mask);
+					return;
+				}
 				Console()->ExecuteLineStroked(1, pBind, IConsole::CLIENT_ID_UNSPECIFIED);
 				m_vActiveBinds.emplace_back(Event.m_Key, Mask);
 			};
@@ -162,7 +169,8 @@ bool CBinds::OnInput(const IInput::CEvent &Event)
 		{
 			// Repeat active bind while key is held down
 			// Have to check for nullptr again because the previous execute can unbind itself
-			if(m_aapKeyBindings[ActiveBind->m_ModifierMask][ActiveBind->m_Key])
+			if(m_aapKeyBindings[ActiveBind->m_ModifierMask][ActiveBind->m_Key] &&
+				!(g_Config.m_FcKillHold && GameClient()->IsKillHoldKey(Event.m_Key)))
 			{
 				Console()->ExecuteLineStroked(1, m_aapKeyBindings[ActiveBind->m_ModifierMask][ActiveBind->m_Key], IConsole::CLIENT_ID_UNSPECIFIED);
 			}

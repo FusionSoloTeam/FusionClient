@@ -266,7 +266,7 @@ static bool HookSpotIsTeeBlocker(int Tile)
 	return Tile == TILE_SOLID || Tile == TILE_NOHOOK;
 }
 
-static bool HookSpotIsHookBlocker(int Tile)
+[[maybe_unused]] static bool HookSpotIsHookBlocker(int Tile)
 {
 	switch(Tile)
 	{
@@ -516,36 +516,36 @@ public:
 	}
 };
 
-	static bool RayHooks(const CHookSpotGrid &Grid, float x0, float y0, float x1, float y1)
-	{
-		const float Dx = x1 - x0;
-		const float Dy = y1 - y0;
-		const float Len = sqrtf(Dx * Dx + Dy * Dy);
-		if(Len < 1.0f)
-			return false;
-
-		int OffX = 0, OffY = 0;
-		if(fabsf(Dx) > fabsf(Dy))
-			OffX = (Dx > 0.0f) ? -1 : 1;
-		else
-			OffY = (Dy > 0.0f) ? -1 : 1;
-
-		const int Steps = (int)Len + 1;
-		for(int i = 1; i <= Steps; i++)
-		{
-			const float t = (float)i / (float)Steps;
-			const int ix = (int)roundf(x0 + Dx * t) / 32;
-			const int iy = (int)roundf(y0 + Dy * t) / 32;
-			if(!Grid.Inside(ix, iy))
-				return false;
-			const size_t m = Grid.Idx(ix, iy);
-			if(Grid.m_aSolid[m])
-				return !Grid.ThroughPassable(ix, iy, OffX, OffY);
-			if(Grid.BlocksHook(ix, iy, OffX, OffY))
-				return false;
-		}
+[[maybe_unused]] static bool RayHooks(const CHookSpotGrid &Grid, float x0, float y0, float x1, float y1)
+{
+	const float Dx = x1 - x0;
+	const float Dy = y1 - y0;
+	const float Len = sqrtf(Dx * Dx + Dy * Dy);
+	if(Len < 1.0f)
 		return false;
+
+	int OffX = 0, OffY = 0;
+	if(fabsf(Dx) > fabsf(Dy))
+		OffX = (Dx > 0.0f) ? -1 : 1;
+	else
+		OffY = (Dy > 0.0f) ? -1 : 1;
+
+	const int Steps = (int)Len + 1;
+	for(int i = 1; i <= Steps; i++)
+	{
+		const float t = (float)i / (float)Steps;
+		const int ix = (int)roundf(x0 + Dx * t) / 32;
+		const int iy = (int)roundf(y0 + Dy * t) / 32;
+		if(!Grid.Inside(ix, iy))
+			return false;
+		const size_t m = Grid.Idx(ix, iy);
+		if(Grid.m_aSolid[m])
+			return !Grid.ThroughPassable(ix, iy, OffX, OffY);
+		if(Grid.BlocksHook(ix, iy, OffX, OffY))
+			return false;
 	}
+	return false;
+}
 
 static void AnalyzeHookSpots(CHookSpotGrid &Grid);
 
@@ -711,7 +711,7 @@ static void AnalyzeHookSpots(CHookSpotGrid &Grid)
 
 	std::vector<uint8_t> aWalk(Num, 0);
 	{
-		std::vector<ivec2> vQ;
+		std::vector<ivec2> vWalkQ;
 		std::vector<ivec2> vBest;
 		std::vector<uint8_t> aSeen(Num, 0);
 		for(int y = 0; y < Grid.m_H; y++)
@@ -721,12 +721,12 @@ static void AnalyzeHookSpots(CHookSpotGrid &Grid)
 				const size_t s0 = Grid.Idx(x, y);
 				if(!aStand[s0] || aSeen[s0])
 					continue;
-				vQ.clear();
-				vQ.emplace_back(x, y);
+				vWalkQ.clear();
+				vWalkQ.emplace_back(x, y);
 				aSeen[s0] = 1;
-				for(size_t Head = 0; Head < vQ.size(); Head++)
+				for(size_t Head = 0; Head < vWalkQ.size(); Head++)
 				{
-					const ivec2 Cur = vQ[Head];
+					const ivec2 Cur = vWalkQ[Head];
 					for(int dx = -3; dx <= 3; dx++)
 					{
 						for(int up = 0; up <= 3; up++)
@@ -741,12 +741,12 @@ static void AnalyzeHookSpots(CHookSpotGrid &Grid)
 							if(aSeen[n] || !CanWalkTo(Cur.x, Cur.y, nx, ny))
 								continue;
 							aSeen[n] = 1;
-							vQ.emplace_back(nx, ny);
+							vWalkQ.emplace_back(nx, ny);
 						}
 					}
 				}
-				if(vQ.size() > vBest.size())
-					vBest = vQ;
+				if(vWalkQ.size() > vBest.size())
+					vBest = vWalkQ;
 			}
 		}
 		for(const ivec2 &C : vBest)
@@ -755,18 +755,18 @@ static void AnalyzeHookSpots(CHookSpotGrid &Grid)
 
 	std::vector<uint8_t> aTeeReach(Num, 0);
 	{
-		std::vector<ivec2> vQ;
+		std::vector<ivec2> vReachQ;
 		for(int y = 0; y < Grid.m_H; y++)
 			for(int x = 0; x < Grid.m_W; x++)
 				if(aWalk[Grid.Idx(x, y)])
 				{
 					aTeeReach[Grid.Idx(x, y)] = 1;
-					vQ.emplace_back(x, y);
+					vReachQ.emplace_back(x, y);
 				}
 		static const ivec2 s_aMoves[] = {ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1), ivec2(0, -2)};
-		for(size_t Head = 0; Head < vQ.size(); Head++)
+		for(size_t Head = 0; Head < vReachQ.size(); Head++)
 		{
-			const ivec2 Cur = vQ[Head];
+			const ivec2 Cur = vReachQ[Head];
 			for(const ivec2 &M : s_aMoves)
 			{
 				const int nx = Cur.x + M.x;
@@ -779,7 +779,7 @@ static void AnalyzeHookSpots(CHookSpotGrid &Grid)
 				if(!Grid.CanMove(Cur.x, Cur.y, nx, ny))
 					continue;
 				aTeeReach[n] = 1;
-				vQ.emplace_back(nx, ny);
+				vReachQ.emplace_back(nx, ny);
 			}
 		}
 	}

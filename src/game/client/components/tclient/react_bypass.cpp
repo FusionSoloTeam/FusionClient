@@ -142,7 +142,7 @@ void CReactBypass::OnNewSnapshot()
 		{
 			if(m_aaPrevNames[i][0] != '\0')
 			{
-				if(g_Config.m_TcReactBypass)
+				if(g_Config.m_FcReactBypass)
 					RemoveTempFor(m_aaPrevNames[i]);
 				m_aaPrevNames[i][0] = '\0';
 			}
@@ -150,7 +150,7 @@ void CReactBypass::OnNewSnapshot()
 			continue;
 		}
 
-		if(!g_Config.m_TcReactBypass)
+		if(!g_Config.m_FcReactBypass)
 		{
 			str_copy(m_aaPrevNames[i], Client.m_aName);
 			m_aPrevIgnore[i] = Client.m_ChatIgnore ? 1 : 0;

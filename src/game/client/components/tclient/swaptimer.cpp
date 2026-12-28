@@ -88,7 +88,7 @@ void CSwapTimer::OnMessage(int MsgType, void *pRawMsg)
 	if(GameClient()->m_SuppressEvents)
 		return;
 
-	if(!g_Config.m_TcEnableSwapTimer)
+	if(!g_Config.m_FcEnableSwapTimer)
 		return;
 
 	if(MsgType == NETMSGTYPE_SV_KILLMSG)
@@ -117,7 +117,7 @@ void CSwapTimer::GameClientMessage(int MsgType, void *pRawMsg, bool Dummy)
 	if(GameClient()->m_SuppressEvents)
 		return;
 
-	if(!g_Config.m_TcEnableSwapTimer)
+	if(!g_Config.m_FcEnableSwapTimer)
 		return;
 
 	if(MsgType == NETMSGTYPE_SV_CHAT)
@@ -210,7 +210,7 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 {
 	const float HudWidth = HudLayout::CANVAS_HEIGHT * Graphics()->ScreenAspect();
 	const float HudHeight = HudLayout::CANVAS_HEIGHT;
-	if(!g_Config.m_TcEnableSwapTimer || m_vSwapList.empty())
+	if(!g_Config.m_FcEnableSwapTimer || m_vSwapList.empty())
 	{
 		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
 		return EmptyRect;
@@ -257,7 +257,7 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 	const int Count = (int)m_vSwapList.size();
 	const float BoxW = MaxTextW * Scale;
 	const float BoxH = (7.0f * Count - 1.0f) * Scale;
-	const float BoxX = g_Config.m_TcEnableSwapTimerOnLeftSide ? Layout.m_X : Layout.m_X + (HudWidth / 4.0f) * Scale - BoxW;
+	const float BoxX = g_Config.m_FcEnableSwapTimerOnLeftSide ? Layout.m_X : Layout.m_X + (HudWidth / 4.0f) * Scale - BoxW;
 	const float BoxY = Layout.m_Y - (Count - 1) * Scale;
 	CUIRect BoxRect = {BoxX, BoxY, BoxW, BoxH};
 	return BoxRect;
@@ -265,7 +265,7 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 
 void CSwapTimer::OnRender()
 {
-	if(!g_Config.m_TcEnableSwapTimer)
+	if(!g_Config.m_FcEnableSwapTimer)
 	{
 		if(!m_vSwapList.empty())
 			OnReset();
@@ -285,7 +285,7 @@ void CSwapTimer::OnRender()
 	CUIRect Base;
 	Base.w = HudWidth / 4.0f;
 	Base.h = 6.0f * SwapSize;
-	Base.x = g_Config.m_TcEnableSwapTimerOnLeftSide ? 0.0f : (HudWidth - Base.w);
+	Base.x = g_Config.m_FcEnableSwapTimerOnLeftSide ? 0.0f : (HudWidth - Base.w);
 	Base.y = (HudHeight - Base.h) * g_Config.m_TcEnableSwapTimerPosY / 100.0f;
 
 	const auto SwapTimerLayout = HudLayout::Get(HudLayout::MODULE_SWAP_TIMER, HudWidth, HudHeight);
@@ -325,7 +325,7 @@ void CSwapTimer::OnRender()
 		else
 			str_format(aBuf, sizeof(aBuf), "%s → %s. Exp %d", GameClient()->m_aClients[m_vSwapList[i].m_FromClientId].m_aName, GameClient()->m_aClients[m_vSwapList[i].m_ToClientId].m_aName, ExpTime);
 
-		Ui()->DoLabel(&Line, aBuf, FontSize, g_Config.m_TcEnableSwapTimerOnLeftSide ? TEXTALIGN_ML : TEXTALIGN_MR);
+		Ui()->DoLabel(&Line, aBuf, FontSize, g_Config.m_FcEnableSwapTimerOnLeftSide ? TEXTALIGN_ML : TEXTALIGN_MR);
 	}
 
 	Ui()->MapScreen();

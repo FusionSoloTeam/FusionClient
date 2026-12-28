@@ -23,7 +23,7 @@ void CAfkAura::OnRender()
 	float CurrentTime = Client()->LocalTime();
 
 	const float MovementThreshold = 1.0f;
-	const float IdleDelay = g_Config.m_TcPlayerIdleAuraTimer;
+	const float IdleDelay = g_Config.m_FcPlayerIdleAuraTimer;
 	const float FadeInTime = 2.0f;
 	const float PostFadeTime = 2.5f;
 
@@ -48,7 +48,7 @@ void CAfkAura::OnRender()
 	float Alpha = 0.0f;
 	bool RenderAura = false;
 
-	if(m_AuraActive && g_Config.m_TcPlayerIdleAura)
+	if(m_AuraActive && g_Config.m_FcPlayerIdleAura)
 	{
 		float TimeSinceIdle = CurrentTime - m_LastMovementTime - IdleDelay;
 		float FadeInProgress = TimeSinceIdle / FadeInTime;
@@ -62,7 +62,7 @@ void CAfkAura::OnRender()
 		RenderAura = true;
 	}
 
-	if(RenderAura && g_Config.m_TcPlayerIdleAura)
+	if(RenderAura && g_Config.m_FcPlayerIdleAura)
 	{
 		vec4 BodyColor = vec4(
 			GameClient()->m_aClients[ClientId].m_RenderInfo.m_ColorBody.r,

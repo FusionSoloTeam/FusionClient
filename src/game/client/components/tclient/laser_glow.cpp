@@ -29,12 +29,12 @@ bool CWeaponVfx::RenderWeaponLaser(vec2 From, vec2 Pos, ColorRGBA OuterColor, Co
 	if(Type != LASERTYPE_RIFLE && Type != LASERTYPE_SHOTGUN && Type >= 0)
 		return false;
 	const bool Shotgun = Type == LASERTYPE_SHOTGUN;
-	const int Enabled = Shotgun ? g_Config.m_TcShotgunGlow : g_Config.m_TcLaserGlow;
-	const int Power = Shotgun ? g_Config.m_TcShotgunGlowPower : g_Config.m_TcLaserGlowPower;
+	const int Enabled = Shotgun ? g_Config.m_FcShotgunGlow : g_Config.m_FcLaserGlow;
+	const int Power = Shotgun ? g_Config.m_FcShotgunGlowPower : g_Config.m_FcLaserGlowPower;
 	if(!Enabled || Power <= 0)
 		return false;
-	const int Mode = std::clamp(Shotgun ? g_Config.m_TcShotgunGlowMode : g_Config.m_TcLaserGlowMode, 0, NUM_MODES - 1);
-	const unsigned Color = Shotgun ? g_Config.m_TcShotgunGlowColor : g_Config.m_TcLaserGlowColor;
+	const int Mode = std::clamp(Shotgun ? g_Config.m_FcShotgunGlowMode : g_Config.m_FcLaserGlowMode, 0, NUM_MODES - 1);
+	const unsigned Color = Shotgun ? g_Config.m_FcShotgunGlowColor : g_Config.m_FcLaserGlowColor;
 	ColorRGBA DrawOuter = OuterColor;
 	ColorRGBA DrawInner = InnerColor;
 	if(Color != 0)

@@ -164,7 +164,7 @@ namespace HudLayout
 				Layout.m_Y = 12.0f;
 				break;
 			case MODULE_SWAP_TIMER:
-				Layout.m_X = g_Config.m_TcEnableSwapTimerOnLeftSide ? 0.0f : (float)round_to_int(HudWidth - HudWidth / 4.0f);
+				Layout.m_X = g_Config.m_FcEnableSwapTimerOnLeftSide ? 0.0f : (float)round_to_int(HudWidth - HudWidth / 4.0f);
 				Layout.m_Y = (float)round_to_int((HudHeight - 12.0f) * g_Config.m_TcEnableSwapTimerPosY / 100.0f);
 				break;
 			case MODULE_FROZEN_HUD:

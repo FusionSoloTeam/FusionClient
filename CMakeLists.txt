@@ -506,7 +506,7 @@ set(CHECKSUM_SRC)
 function(set_own_rpath TARGET)
   if(NOT TARGET_OS STREQUAL "windows" AND NOT TARGET_OS STREQUAL "mac")
     set_property(TARGET ${TARGET} PROPERTY BUILD_RPATH "$ORIGIN")
-    set_property(TARGET ${TARGET} PROPERTY INSTALL_RPATH "$ORIGIN/../lib/ddnet")
+    set_property(TARGET ${TARGET} PROPERTY INSTALL_RPATH "$ORIGIN;$ORIGIN/../lib/ddnet")
   endif()
 endfunction()
 
@@ -944,7 +944,7 @@ endif()
 ########################################################################
 
 if(NOT(GTEST_FOUND) AND DOWNLOAD_GTEST)
-  set(DDNET_GTEST_VERSION e5443e5c65f23bfd2a9d56a30bb5b1de91a48ff9)
+  set(DDNET_GTEST_VERSION 063de7e9578f82b369302001269680b4b1553359)
   configure_file(cmake/Download_GTest_CMakeLists.txt.in googletest-download/CMakeLists.txt)
   execute_process(COMMAND ${CMAKE_COMMAND} -G "${CMAKE_GENERATOR}" .
     RESULT_VARIABLE result
@@ -1233,6 +1233,7 @@ endif()
 
 set(EXPECTED_DATA
   # tidy-alphabetical-start
+  CMakeLists.txt
   announcement.txt
   arrow.png
   assets/entities/comfort/ddnet.png
@@ -1699,6 +1700,7 @@ set(EXPECTED_DATA
   editor/tele.png
   editor/tune.png
   emoticons.png
+  entity/icons/settings_icon.png
   extras.png
   fonts/DejaVuSans.ttf
   fonts/Font_Awesome_6_Free-Solid-900.otf
@@ -1706,6 +1708,17 @@ set(EXPECTED_DATA
   fonts/NotoEmoji-Regular.ttf
   fonts/SourceHanSans.ttc
   fonts/index.json
+  fusion/clients/ascendclient.png
+  fusion/clients/bestclient.png
+  fusion/clients/chillerbotux.png
+  fusion/clients/duckicon.png
+  fusion/clients/fclient.png
+  fusion/clients/fusion.png
+  fusion/clients/gamer.png
+  fusion/clients/kaizoicon.png
+  fusion/clients/license.txt
+  fusion/clients/rushieicon.png
+  fusion/clients/zillywoods.png
   game.png
   gui_buttons.png
   gui_cursor.png
@@ -2156,6 +2169,7 @@ set(EXPECTED_DATA
   tclient/languages/traditional_chinese.txt
   tclient/languages/turkish.txt
   tclient/languages/ukrainian.txt
+  tclient/trollface.png
   themes/auto.png
   themes/autumn.png
   themes/autumn_day.map
@@ -2454,8 +2468,10 @@ set_src(ENGINE_SHARED GLOB_RECURSE src/engine/shared
   config.cpp
   config.h
   config_domains.h
+  config_fusion_migration.h
   config_includes.h
   config_variables.h
+  config_variables_fusion.h
   config_variables_tclient.h
   console.cpp
   console.h
@@ -2535,6 +2551,7 @@ set_src(ENGINE_SHARED GLOB_RECURSE src/engine/shared
   uuid_manager.h
   video.cpp
   video.h
+  vram_stats.h
   websockets.cpp
   websockets.h
   # tidy-alphabetical-end
@@ -2773,6 +2790,7 @@ if(CLIENT)
     # tidy-alphabetical-start
     animstate.cpp
     animstate.h
+    bc_ui_animations.h
     component.cpp
     component.h
     components/background.cpp
@@ -2795,8 +2813,6 @@ if(CLIENT)
     components/controls.h
     components/countryflags.cpp
     components/countryflags.h
-    custom_clients.cpp
-    custom_clients.h
     components/damageind.cpp
     components/damageind.h
     components/debughud.cpp
@@ -2817,8 +2833,6 @@ if(CLIENT)
     components/hud.h
     components/hud_layout.cpp
     components/hud_layout.h
-    components/tclient/hud_editor.cpp
-    components/tclient/hud_editor.h
     components/important_alert.cpp
     components/important_alert.h
     components/infomessages.cpp
@@ -2882,8 +2896,12 @@ if(CLIENT)
     components/spectator.h
     components/statboard.cpp
     components/statboard.h
+    components/tclient/above_below_player.cpp
+    components/tclient/above_below_player.h
     components/tclient/afk_aura.cpp
     components/tclient/afk_aura.h
+    components/tclient/animated_assets.cpp
+    components/tclient/animated_assets.h
     components/tclient/bg_draw.cpp
     components/tclient/bg_draw.h
     components/tclient/bg_draw_file.cpp
@@ -2898,123 +2916,41 @@ if(CLIENT)
     components/tclient/casino.h
     components/tclient/celestial_aura.cpp
     components/tclient/celestial_aura.h
-    components/tclient/colored_parts.h
-    components/tclient/custom_communities.cpp
-    components/tclient/cursor_trail.cpp
-    components/tclient/cursor_trail.h
-    components/tclient/tile_under_cursor.cpp
-    components/tclient/tile_under_cursor.h
-    components/tclient/custom_communities.h
-    components/tclient/data_version.h
-    components/tclient/hover_notification.cpp
-    components/tclient/hover_notification.h
-    components/tclient/lyrics.cpp
-    components/tclient/lyrics.h
-    components/tclient/menus_assets_editor.cpp
-    components/tclient/menus_modern_ui.cpp
-    components/tclient/menus_modern_ui.h
-    components/tclient/menus_tclient.cpp
-    components/tclient/r_jelly.cpp
-    components/tclient/r_jelly.h
-    components/tclient/mod.cpp
-    components/tclient/mod.h
-    components/tclient/moving_tiles.cpp
-    components/tclient/moving_tiles.h
-    components/tclient/mumble.cpp
-    components/tclient/mumble.h
-    components/tclient/outlines.cpp
-    components/tclient/outlines.h
-    components/tclient/platform_render.cpp
-    components/tclient/platform_render.h
-    components/tclient/pet.cpp
-    components/tclient/pet.h
-    components/tclient/player_indicator.cpp
-    components/tclient/player_indicator.h
-    components/tclient/practice_tags.cpp
-    components/tclient/practice_tags.h
-    components/tclient/above_below_player.cpp
-    components/tclient/above_below_player.h
-    components/tclient/swaptimer.cpp
-    components/tclient/swaptimer.h
-    components/tclient/chatbinds.cpp
-    components/tclient/chatbinds.h
-    components/tclient/gif_chat.cpp
-    components/tclient/gif_chat.h
     components/tclient/chat_log_browser.cpp
     components/tclient/chat_log_file.cpp
     components/tclient/chat_log_file.h
+    components/tclient/chatbinds.cpp
+    components/tclient/chatbinds.h
+    components/tclient/colored_parts.h
+    components/tclient/cursor_trail.cpp
+    components/tclient/cursor_trail.h
+    components/tclient/custom_communities.cpp
+    components/tclient/custom_communities.h
+    components/tclient/data_version.h
     components/tclient/death_tracker.cpp
     components/tclient/death_tracker.h
     components/tclient/fast_practice.cpp
     components/tclient/fast_practice.h
-    components/tclient/gradient.cpp
-    components/tclient/gradient.h
-    components/tclient/animated_assets.cpp
-    components/tclient/animated_assets.h
-    components/tclient/video_loader.cpp
-    components/tclient/video_loader.h
-    components/tclient/skin_gradient.cpp
-    components/tclient/skin_gradient.h
-    components/tclient/rainbow.cpp
-    components/tclient/rainbow.h
-    components/tclient/scripting.cpp
-    components/tclient/scripting.h
-    components/tclient/scripting/impl.cpp
-    components/tclient/scripting/impl.h
-    components/tclient/skinprofiles.cpp
-    components/tclient/skinprofiles.h
-    components/tclient/smtc.cpp
-    components/tclient/smtc.h
-    components/tclient/statusbar.cpp
-    components/tclient/statusbar.h
-    components/tclient/tclient.cpp
-    components/tclient/tclient.h
-    components/tclient/trails.cpp
-    components/tclient/trails.h
-    components/tclient/translate.cpp
-    components/tclient/translate.h
-    components/tclient/uwu_chat.cpp
-    components/tclient/uwu_chat.h
-    components/tclient/vignette.cpp
-    components/tclient/vignette.h
-    components/tclient/react_bypass.cpp
-    components/tclient/warlist.cpp
-    components/tclient/warlist.h
-    components/tclient/heartlist.cpp
-    components/tclient/heartlist.h
-    components/tclient/notify_on_move.cpp
-    components/tclient/notify_on_move.h
-    components/tclient/system_audio.cpp
-    components/tclient/system_audio.h
-    components/tclient/inputs.cpp
-    components/tclient/inputs.h
-    components/tclient/weapon_vfx.cpp
-    components/tclient/weapon_vfx.h
-    components/tclient/weapon_idle.cpp
-    components/tclient/weapon_idle.h
-    components/tclient/laser_glow.cpp
-    components/tclient/nuke_vfx.cpp
-    components/tclient/rocket_glow.cpp
-    components/tclient/fx/fgf_glow.cpp
-    components/tclient/fx/own_tee.cpp
-    components/tclient/fx/fgf_ki.cpp
-    components/tclient/fx/fgf_ki.h
-    components/tclient/fx/fgf_glow.h
-    components/tclient/fx/fgf_weather.cpp
-    components/tclient/fx/fgf_weather.h
+    components/tclient/fx/components.h
     components/tclient/fx/fgf_actions.cpp
     components/tclient/fx/fgf_actions.h
+    components/tclient/fx/fgf_glow.cpp
+    components/tclient/fx/fgf_glow.h
+    components/tclient/fx/fgf_ki.cpp
+    components/tclient/fx/fgf_ki.h
     components/tclient/fx/fgf_motionblur.cpp
     components/tclient/fx/fgf_motionblur.h
+    components/tclient/fx/fgf_weather.cpp
+    components/tclient/fx/fgf_weather.h
     components/tclient/fx/fx_screen_rect.h
-    components/tclient/fx/hookgrip.cpp
-    components/tclient/fx/hookgrip.h
     components/tclient/fx/hookblackhole.cpp
     components/tclient/fx/hookblackhole.h
     components/tclient/fx/hookfire.cpp
     components/tclient/fx/hookfire.h
     components/tclient/fx/hookfrost.cpp
     components/tclient/fx/hookfrost.h
+    components/tclient/fx/hookgrip.cpp
+    components/tclient/fx/hookgrip.h
     components/tclient/fx/hooklightning.cpp
     components/tclient/fx/hooklightning.h
     components/tclient/fx/hookmagic.cpp
@@ -3029,18 +2965,104 @@ if(CLIENT)
     components/tclient/fx/hooktroll.h
     components/tclient/fx/hookwind.cpp
     components/tclient/fx/hookwind.h
-    components/tclient/fx/tee_tentacles.cpp
-    components/tclient/fx/tee_tentacles.h
     components/tclient/fx/interactive_pet.cpp
     components/tclient/fx/interactive_pet.h
     components/tclient/fx/lightning.cpp
     components/tclient/fx/lightning.h
+    components/tclient/fx/own_tee.cpp
+    components/tclient/fx/own_tee.h
+    components/tclient/fx/tee_tentacles.cpp
+    components/tclient/fx/tee_tentacles.h
+    components/tclient/gif_chat.cpp
+    components/tclient/gif_chat.h
+    components/tclient/gradient.cpp
+    components/tclient/gradient.h
+    components/tclient/heartlist.cpp
+    components/tclient/heartlist.h
+    components/tclient/hover_notification.cpp
+    components/tclient/hover_notification.h
+    components/tclient/hud_editor.cpp
+    components/tclient/hud_editor.h
+    components/tclient/inputs.cpp
+    components/tclient/inputs.h
+    components/tclient/laser_glow.cpp
+    components/tclient/lyrics.cpp
+    components/tclient/lyrics.h
+    components/tclient/menus_assets_editor.cpp
+    components/tclient/menus_modern_ui.cpp
+    components/tclient/menus_modern_ui.h
+    components/tclient/menus_tclient.cpp
+    components/tclient/mod.cpp
+    components/tclient/mod.h
+    components/tclient/moving_tiles.cpp
+    components/tclient/moving_tiles.h
+    components/tclient/mumble.cpp
+    components/tclient/mumble.h
+    components/tclient/notify_on_move.cpp
+    components/tclient/notify_on_move.h
+    components/tclient/nuke_vfx.cpp
+    components/tclient/outlines.cpp
+    components/tclient/outlines.h
+    components/tclient/pet.cpp
+    components/tclient/pet.h
+    components/tclient/platform_render.cpp
+    components/tclient/platform_render.h
+    components/tclient/player_indicator.cpp
+    components/tclient/player_indicator.h
+    components/tclient/practice_tags.cpp
+    components/tclient/practice_tags.h
+    components/tclient/r_jelly.cpp
+    components/tclient/r_jelly.h
+    components/tclient/rainbow.cpp
+    components/tclient/rainbow.h
+    components/tclient/react_bypass.cpp
+    components/tclient/react_bypass.h
+    components/tclient/rocket_glow.cpp
+    components/tclient/scripting.cpp
+    components/tclient/scripting.h
+    components/tclient/scripting/impl.cpp
+    components/tclient/scripting/impl.h
+    components/tclient/skin_gradient.cpp
+    components/tclient/skin_gradient.h
+    components/tclient/skinprofiles.cpp
+    components/tclient/skinprofiles.h
+    components/tclient/smtc.cpp
+    components/tclient/smtc.h
+    components/tclient/statusbar.cpp
+    components/tclient/statusbar.h
+    components/tclient/swaptimer.cpp
+    components/tclient/swaptimer.h
+    components/tclient/system_audio.cpp
+    components/tclient/system_audio.h
+    components/tclient/tclient.cpp
+    components/tclient/tclient.h
+    components/tclient/tile_under_cursor.cpp
+    components/tclient/tile_under_cursor.h
+    components/tclient/trails.cpp
+    components/tclient/trails.h
+    components/tclient/translate.cpp
+    components/tclient/translate.h
+    components/tclient/uwu_chat.cpp
+    components/tclient/uwu_chat.h
+    components/tclient/video_loader.cpp
+    components/tclient/video_loader.h
+    components/tclient/vignette.cpp
+    components/tclient/vignette.h
+    components/tclient/warlist.cpp
+    components/tclient/warlist.h
+    components/tclient/weapon_idle.cpp
+    components/tclient/weapon_idle.h
+    components/tclient/weapon_vfx.cpp
+    components/tclient/weapon_vfx.h
     components/tooltips.cpp
     components/tooltips.h
     components/touch_controls.cpp
     components/touch_controls.h
     components/voting.cpp
     components/voting.h
+    custom_clients.cpp
+    custom_clients.h
+    custom_clients_ids.h
     gameclient.cpp
     gameclient.h
     laser_data.cpp

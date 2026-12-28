@@ -1782,7 +1782,7 @@ static void GetKeystrokesContentSize(float &Width, float &Height)
 	const float CpsGap = 1.0f;
 	Width = Key * 2.0f + Gap;
 	Height = Key * 2.0f + Gap;
-	if(g_Config.m_TcKeystrokesCps)
+	if(g_Config.m_FcKeystrokesCps)
 		Height += CpsFontSize + CpsGap;
 }
 
@@ -1801,7 +1801,7 @@ int CHud::CountCps(int Button) const
 
 void CHud::RenderKeystrokes()
 {
-	if(!g_Config.m_TcKeystrokes)
+	if(!g_Config.m_FcKeystrokes)
 		return;
 
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_KEYSTROKES, m_Width, m_Height);
@@ -1820,7 +1820,7 @@ void CHud::RenderKeystrokes()
 				m_aaClickTimes[Button][Write++] = m_aaClickTimes[Button][i];
 		m_aClickCount[Button] = Write;
 	}
-	if(g_Config.m_TcKeystrokesCps)
+	if(g_Config.m_FcKeystrokesCps)
 	{
 		if(Input()->KeyPress(KEY_MOUSE_1) && m_aClickCount[0] < MAX_CPS_SAMPLES)
 			m_aaClickTimes[0][m_aClickCount[0]++] = Time;
@@ -1848,7 +1848,7 @@ void CHud::RenderKeystrokes()
 	const float SmallFontSize = 5.5f;
 	const float CpsFontSize = 5.5f;
 	const float CpsGap = 1.0f;
-	const float PressedOpacity = g_Config.m_TcKeystrokesOpacity / 100.0f;
+	const float PressedOpacity = g_Config.m_FcKeystrokesOpacity / 100.0f;
 
 	Graphics()->TextureClear();
 
@@ -1869,7 +1869,7 @@ void CHud::RenderKeystrokes()
 	DrawKey(0.0f, Row2, "LMB", SmallFontSize, PressedLmb);
 	DrawKey(Key + Gap, Row2, "RMB", SmallFontSize, PressedRmb);
 
-	if(g_Config.m_TcKeystrokesCps)
+	if(g_Config.m_FcKeystrokesCps)
 	{
 		char aCpsLmb[8], aCpsRmb[8];
 		str_format(aCpsLmb, sizeof(aCpsLmb), "%d", CountCps(0));
@@ -1886,7 +1886,7 @@ void CHud::RenderKeystrokes()
 
 CUIRect CHud::GetKeystrokesHudEditorRect() const
 {
-	if(!g_Config.m_TcKeystrokes)
+	if(!g_Config.m_FcKeystrokes)
 	{
 		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
 		return EmptyRect;
@@ -2019,7 +2019,7 @@ void CHud::EnsureFinishPredictionData()
 void CHud::RenderFinishPrediction()
 {
 	m_HasFinishPredictionText = false;
-	if(!g_Config.m_TcFinishPrediction || !GameClient()->m_GameInfo.m_Race)
+	if(!g_Config.m_FcFinishPrediction || !GameClient()->m_GameInfo.m_Race)
 		return;
 
 	EnsureFinishPredictionData();
@@ -2093,7 +2093,7 @@ void CHud::RenderFinishPrediction()
 		m_FinishPredictionRaceStartTime = Now;
 	}
 	const bool Started = m_FinishPredictionRaceStartTime >= 0.0f;
-	if(!Started && !g_Config.m_TcFinishPredictionShowAlways)
+	if(!Started && !g_Config.m_FcFinishPredictionShowAlways)
 		return;
 
 	if(JumpedBackwards || m_FinishPredictionWindowTime < 0.0f)
@@ -2119,14 +2119,14 @@ void CHud::RenderFinishPrediction()
 	const CNetObj_Character &CurChar = GameClient()->m_Snap.m_aCharacters[ClientId].m_Cur;
 	const float CurrentSpeed = length(vec2(CurChar.m_VelX / 256.0f, CurChar.m_VelY / 256.0f)) * Client()->GameTickSpeed();
 	float Speed;
-	if(g_Config.m_TcFinishPredictionSpeedMode == 0)
+	if(g_Config.m_FcFinishPredictionSpeedMode == 0)
 		Speed = maximum(CurrentSpeed, 60.0f);
 	else
 		Speed = m_FinishPredictionMeasuredSpeed > 40.0f ? m_FinishPredictionMeasuredSpeed : maximum(CurrentSpeed, 700.0f);
 
 	const float RemainingTime = Remaining / maximum(Speed, 40.0f);
 	float Display;
-	if(g_Config.m_TcFinishPredictionTimeMode == 0)
+	if(g_Config.m_FcFinishPredictionTimeMode == 0)
 	{
 		Display = RemainingTime;
 	}
@@ -2135,7 +2135,7 @@ void CHud::RenderFinishPrediction()
 		const float Base = CurrentRaceTime >= 0.0f ? CurrentRaceTime : (Started ? Now - m_FinishPredictionRaceStartTime : 0.0f);
 		Display = Base + RemainingTime;
 	}
-	const float Smooth = g_Config.m_TcFinishPredictionSmooth / 100.0f;
+	const float Smooth = g_Config.m_FcFinishPredictionSmooth / 100.0f;
 	if(m_FinishPredictionSmoothedTime < 0.0f)
 		m_FinishPredictionSmoothedTime = Display;
 	else
@@ -2143,7 +2143,7 @@ void CHud::RenderFinishPrediction()
 	Display = m_FinishPredictionSmoothedTime;
 
 	char aTime[32];
-	if(g_Config.m_TcFinishPredictionShowMillis)
+	if(g_Config.m_FcFinishPredictionShowMillis)
 	{
 		const int Ms = maximum((int)(Display * 1000.0f), 0);
 		str_format(aTime, sizeof(aTime), "%d:%02d.%03d", Ms / 60000, (Ms / 1000) % 60, Ms % 1000);
@@ -2155,9 +2155,9 @@ void CHud::RenderFinishPrediction()
 	}
 
 	char aBuf[96];
-	if(g_Config.m_TcFinishPredictionShowTime && g_Config.m_TcFinishPredictionShowPercent)
+	if(g_Config.m_FcFinishPredictionShowTime && g_Config.m_FcFinishPredictionShowPercent)
 		str_format(aBuf, sizeof(aBuf), "%s (%.0f%%)", aTime, Progress * 100.0f);
-	else if(g_Config.m_TcFinishPredictionShowTime)
+	else if(g_Config.m_FcFinishPredictionShowTime)
 		str_format(aBuf, sizeof(aBuf), "%s", aTime);
 	else
 		str_format(aBuf, sizeof(aBuf), "%.0f%%", Progress * 100.0f);
@@ -2184,7 +2184,7 @@ void CHud::RenderFinishPrediction()
 
 CUIRect CHud::GetFinishPredictionHudEditorRect() const
 {
-	if(!g_Config.m_TcFinishPrediction)
+	if(!g_Config.m_FcFinishPrediction)
 	{
 		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
 		return EmptyRect;
@@ -2412,7 +2412,7 @@ float CHud::GetMovementInformationBoxWidth() const
 void CHud::UpdateMovementInformationTextContainer(STextContainerIndex &TextContainer, float FontSize, float Value, float &PrevValue)
 {
 	Value = std::round(Value * 100.0f) / 100.0f; // Round to 2dp
-	if(TextContainer.Valid() && PrevValue == Value && !g_Config.m_TcNameplateGradientEverything)
+	if(TextContainer.Valid() && PrevValue == Value && !g_Config.m_FcNameplateGradientEverything)
 		return;
 	PrevValue = Value;
 

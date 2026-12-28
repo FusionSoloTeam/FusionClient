@@ -839,6 +839,16 @@ public:
 	int m_ShareAnnounceTries = 0;
 	int m_ShareAnnounceTick = 0;
 	void SendKill();
+	// Kill Hold (fc_kill_hold): a press of the kill bind starts a hold on
+	// the given key instead of killing immediately; UpdateKillHold fires
+	// the kill once the key has been held long enough, and releasing the
+	// key early cancels it.
+	void StartKillHold(int Key);
+	bool IsKillHoldKey(int Key) const { return m_KillHoldKey == Key; }
+	int m_KillHoldKey = -1;
+	bool m_KillHoldPending = false;
+	double m_KillHoldStartTime = 0.0;
+	void UpdateKillHold();
 	void SendReadyChange7(); // NOLINT(readability-make-member-function-const)
 
 	void ApplyPreInputs(int Tick, bool Direct, CGameWorld &GameWorld);

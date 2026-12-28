@@ -343,15 +343,15 @@ void CEffects::Confetti(vec2 Pos, float Alpha)
 
 void CEffects::AfkAura(vec2 Pos, float Alpha, vec4 BodyColor)
 {
-	const int NUM_SPARKLES = g_Config.m_TcToggleAuraParticlesNum;
+	const int NUM_SPARKLES = g_Config.m_FcToggleAuraParticlesNum;
 	const float SPARKLE_SIZE = 6.0f;
-	const float AURA_RADIUS = g_Config.m_TcToggleAuraRadius;
+	const float AURA_RADIUS = g_Config.m_FcToggleAuraRadius;
 	const float VERTICAL_OFFSET = 0.0f;
 
 	float Time = Client()->LocalTime();
 	vec2 BasePosition = Pos + vec2(0, VERTICAL_OFFSET);
 
-	if(g_Config.m_TcIdleAuraType == 1)
+	if(g_Config.m_FcIdleAuraType == 1)
 	{
 		for(int i = 0; i < NUM_SPARKLES; i++)
 		{
@@ -401,7 +401,7 @@ void CEffects::AfkAura(vec2 Pos, float Alpha, vec4 BodyColor)
 			GameClient()->m_Particles.Add(CParticles::GROUP_EXTRA, &p);
 		}
 	}
-	if(g_Config.m_TcIdleAuraType == 3)
+	if(g_Config.m_FcIdleAuraType == 3)
 	{
 		for(int i = 0; i < NUM_SPARKLES; i++)
 		{

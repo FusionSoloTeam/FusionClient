@@ -11,6 +11,7 @@
 #include <game/client/gameclient.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace
@@ -527,13 +528,15 @@ void CCelestialAura::DrawWing(int Side, const vec2 &Shoulder, const SParams &Par
 	const float LiftAngle = -Stroke * (0.040f + 0.170f * Move) * Anim * S;
 	const float FoldSkew = (0.5f - 0.5f * Stroke) * (0.050f + 0.150f * Move) * Anim;
 
+	const float LiftCos = std::cos(LiftAngle);
+	const float LiftSin = std::sin(LiftAngle);
 	const auto SpinePoint = [&](float T) {
 		const float U = 1.0f - T;
 		vec2 P = Spine0 * (U * U * U) + Spine1 * (3.0f * U * U * T) + Spine2 * (3.0f * U * T * T) + Spine3 * (T * T * T);
 		P.y += std::sin(Flap - T * 2.15f) * (0.9f + 6.2f * T) * Move * Anim * WingScale;
 		const vec2 Rel = P - Spine0;
-		const float C = std::cos(LiftAngle);
-		const float Sn = std::sin(LiftAngle);
+		const float C = LiftCos;
+		const float Sn = LiftSin;
 		const vec2 Rot(Rel.x * C - Rel.y * Sn, Rel.x * Sn + Rel.y * C);
 		return Spine0 + vec2(Rot.x * (1.0f - FoldSkew), Rot.y);
 	};
@@ -698,11 +701,19 @@ void CCelestialAura::DrawHalo(const vec2 &Center, const SParams &Params, float H
 		const float CP = std::cos(Pitch), SP = std::sin(Pitch);
 		const float CY = std::cos(Yaw), SY = std::sin(Yaw);
 
+		static const std::array<vec2, SEGMENTS> s_aHaloDirs = [] {
+			std::array<vec2, SEGMENTS> aDirs{};
+			for(int i = 0; i < SEGMENTS; i++)
+			{
+				const float Theta = ((float)i + 0.5f) / (float)SEGMENTS * 2.0f * pi;
+				aDirs[i] = vec2(std::cos(Theta), std::sin(Theta));
+			}
+			return aDirs;
+		}();
 		for(int i = 0; i < SEGMENTS; i++)
 		{
-			const float Theta = ((float)i + 0.5f) / (float)SEGMENTS * 2.0f * pi;
-			const float Lx = std::cos(Theta);
-			const float Ly = std::sin(Theta);
+			const float Lx = s_aHaloDirs[i].x;
+			const float Ly = s_aHaloDirs[i].y;
 
 			const float Y1 = Ly * CP;
 			const float Z1 = Ly * SP;

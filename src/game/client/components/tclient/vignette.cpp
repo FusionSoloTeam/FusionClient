@@ -13,9 +13,9 @@
 
 void CVignette::EnsureVignetteTexture()
 {
-	const int Mode = g_Config.m_TcVignetteMode;
-	const int Radius = g_Config.m_TcVignetteRadius;
-	const int Smoothness = g_Config.m_TcVignetteSmoothness;
+	const int Mode = g_Config.m_FcVignetteMode;
+	const int Radius = g_Config.m_FcVignetteRadius;
+	const int Smoothness = g_Config.m_FcVignetteSmoothness;
 	const int Aspect = (int)(Graphics()->ScreenAspect() * 100.0f + 0.5f);
 	if(m_VignetteTexture.IsValid() && m_VignetteTextureMode == Mode && m_VignetteTextureRadius == Radius && m_VignetteTextureSmoothness == Smoothness && m_VignetteTextureAspect == Aspect)
 		return;
@@ -78,14 +78,14 @@ void CVignette::EnsureVignetteTexture()
 
 void CVignette::OnRender()
 {
-	if(!g_Config.m_TcVignette)
+	if(!g_Config.m_FcVignette)
 		return;
 	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
 		return;
 
-	const float Strength = g_Config.m_TcVignetteStrength / 100.0f;
-	const float Darken = g_Config.m_TcVignetteDarken / 100.0f;
-	if(Strength > 0.0f && g_Config.m_TcVignetteBlur > 0)
+	const float Strength = g_Config.m_FcVignetteStrength / 100.0f;
+	const float Darken = g_Config.m_FcVignetteDarken / 100.0f;
+	if(Strength > 0.0f && g_Config.m_FcVignetteBlur > 0)
 		Graphics()->VignetteBlur();
 	if(Strength <= 0.0f || Darken <= 0.0f)
 		return;
@@ -97,7 +97,7 @@ void CVignette::OnRender()
 
 	const CUIRect *pScreen = Ui()->Screen();
 
-	ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcVignetteColor, true));
+	ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcVignetteColor, true));
 
 	Graphics()->TextureSet(m_VignetteTexture);
 	Graphics()->QuadsBegin();

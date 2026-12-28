@@ -434,7 +434,7 @@ protected:
 		str_copy(m_aText, Data.m_aName);
 		CTextCursor Cursor;
 		Cursor.m_FontSize = m_FontSize;
-		if(g_Config.m_TcNameplateGradient && Data.m_ClientId >= 0 && !This.m_HeartList.IsFriend(Data.m_ClientId))
+		if(g_Config.m_FcNameplateGradient && Data.m_ClientId >= 0 && !This.m_HeartList.IsFriend(Data.m_ClientId))
 		{
 			const float Phase = CBcGradient::AnimatePhase(This.Client()->GlobalTime());
 			Cursor.m_vColorSplits = CBcGradient::BuildAnimatedTextSplits(m_aText, Data.m_ClientId, &This, Phase);
@@ -471,7 +471,7 @@ protected:
 		str_copy(m_aText, Data.m_aClan);
 		CTextCursor Cursor;
 		Cursor.m_FontSize = m_FontSize;
-		if(g_Config.m_TcNameplateGradientClan && Data.m_ClientId >= 0)
+		if(g_Config.m_FcNameplateGradientClan && Data.m_ClientId >= 0)
 		{
 			const float Phase = CBcGradient::AnimatePhase(This.Client()->GlobalTime());
 			Cursor.m_vColorSplits = CBcGradient::BuildAnimatedTextSplits(m_aText, Data.m_ClientId, &This, Phase);
@@ -1096,17 +1096,11 @@ static vec2 FlyingNamePlateAnchorPos(vec2 TeePos)
 	return TeePos;
 }
 
-ColorRGBA CNamePlates::FlyingNamePlateColorForPlayer(vec2 Position, const CNetObj_PlayerInfo *pPlayerInfo, float Alpha) const
+ColorRGBA CNamePlates::FlyingNamePlateColorForPlayer(vec2, const CNetObj_PlayerInfo *pPlayerInfo, float Alpha) const
 {
+	// Alpha already has the distance/other-team attenuation applied by
+	// RenderNamePlateGame, the only caller; do not apply it a second time.
 	const auto &ClientData = GameClient()->m_aClients[pPlayerInfo->m_ClientId];
-	const bool OtherTeam = GameClient()->IsOtherTeam(pPlayerInfo->m_ClientId);
-
-	if(g_Config.m_ClNamePlatesAlways == 0)
-		Alpha *= std::clamp(1.0f - std::pow(distance(GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy], Position) / 200.0f, 16.0f), 0.0f, 1.0f);
-	if(OtherTeam)
-		Alpha *= (float)g_Config.m_ClShowOthersAlpha / 100.0f;
-	if(GameClient()->m_FastPractice.Enabled() && !GameClient()->m_Snap.m_SpecInfo.m_Active && !GameClient()->m_FastPractice.IsPracticeParticipant(pPlayerInfo->m_ClientId))
-		Alpha = std::min(Alpha, 0.5f);
 
 	ColorRGBA Color = ColorRGBA(1.0f, 1.0f, 1.0f);
 	if(pPlayerInfo->m_ClientId >= 0 && GameClient()->m_HeartList.IsFriend(pPlayerInfo->m_ClientId))
@@ -1139,7 +1133,7 @@ void CNamePlates::UpdateFlyingNamePlateState(int ClientId, vec2 Position)
 		return;
 
 	const vec2 DefaultRenderPos = Position - vec2(0.0f, (float)g_Config.m_ClNamePlatesOffset);
-	if(!g_Config.m_TcFlyingNamePlates)
+	if(!g_Config.m_FcFlyingNamePlates)
 	{
 		FlyingState.m_CurrentPos = DefaultRenderPos;
 		FlyingState.m_PrevPlayerPos = Position;
@@ -1160,24 +1154,24 @@ void CNamePlates::UpdateFlyingNamePlateState(int ClientId, vec2 Position)
 		if(Speed > 0.001f)
 		{
 			const float DragScale = std::clamp(Speed / 1200.0f, 0.0f, 1.0f);
-			DragOffset = normalize(PlayerVelocity) * ((float)g_Config.m_TcFlyingNamePlatesDrag * DragScale);
+			DragOffset = normalize(PlayerVelocity) * ((float)g_Config.m_FcFlyingNamePlatesDrag * DragScale);
 		}
 	}
 
-	const vec2 TargetPos = DefaultRenderPos - vec2(0.0f, (float)g_Config.m_TcFlyingNamePlatesLift) - DragOffset;
+	const vec2 TargetPos = DefaultRenderPos - vec2(0.0f, (float)g_Config.m_FcFlyingNamePlatesLift) - DragOffset;
 	if(ResetState)
 	{
 		FlyingState.m_CurrentPos = TargetPos;
 	}
 	else
 	{
-		const float FollowSpeed = 2.5f + (float)g_Config.m_TcFlyingNamePlatesFollow * 0.25f;
+		const float FollowSpeed = 2.5f + (float)g_Config.m_FcFlyingNamePlatesFollow * 0.25f;
 		FlyingState.m_CurrentPos += (TargetPos - FlyingState.m_CurrentPos) * minimum(Delta * FollowSpeed, 1.0f);
 
 		const vec2 AnchorPos = FlyingNamePlateAnchorPos(Position);
 		const vec2 RopeDelta = FlyingState.m_CurrentPos - AnchorPos;
 		const float RopeLen = length(RopeDelta);
-		const float MaxRopeLen = maximum(24.0f, (float)g_Config.m_ClNamePlatesOffset + (float)g_Config.m_TcFlyingNamePlatesLift + (float)g_Config.m_TcFlyingNamePlatesDrag * 1.2f);
+		const float MaxRopeLen = maximum(24.0f, (float)g_Config.m_ClNamePlatesOffset + (float)g_Config.m_FcFlyingNamePlatesLift + (float)g_Config.m_FcFlyingNamePlatesDrag * 1.2f);
 		if(RopeLen > MaxRopeLen && RopeLen > 0.001f)
 			FlyingState.m_CurrentPos = AnchorPos + RopeDelta * (MaxRopeLen / RopeLen);
 	}
@@ -1223,7 +1217,14 @@ void CNamePlates::RenderNamePlateGame(vec2 Position, const CNetObj_PlayerInfo *p
 	Data.m_FontSizeDirection = 18.0f + 20.0f * g_Config.m_ClDirectionSize / 100.0f;
 
 	if(g_Config.m_ClNamePlatesAlways == 0)
-		Alpha *= std::clamp(1.0f - std::pow(distance(GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy], Position) / 200.0f, 16.0f), 0.0f, 1.0f);
+	{
+		// (distance/200)^16 via squared distance: same result, no sqrt/libm pow.
+		const vec2 DeltaPos = GameClient()->m_Controls.m_aTargetPos[g_Config.m_ClDummy] - Position;
+		const float R2 = dot(DeltaPos, DeltaPos) / 40000.0f;
+		const float R4 = R2 * R2;
+		const float R8 = R4 * R4;
+		Alpha *= std::clamp(1.0f - R8 * R8, 0.0f, 1.0f);
+	}
 	if(OtherTeam)
 		Alpha *= (float)g_Config.m_ClShowOthersAlpha / 100.0f;
 	if(GameClient()->m_FastPractice.Enabled() && !GameClient()->m_Snap.m_SpecInfo.m_Active && !GameClient()->m_FastPractice.IsPracticeParticipant(pPlayerInfo->m_ClientId))
@@ -1337,7 +1338,7 @@ void CNamePlates::RenderNamePlateGame(vec2 Position, const CNetObj_PlayerInfo *p
 
 	UpdateFlyingNamePlateState(pPlayerInfo->m_ClientId, Position);
 	const vec2 FlyingPos = m_pData->m_aFlyingNamePlateStates[pPlayerInfo->m_ClientId].m_CurrentPos;
-	const vec2 RenderPos = g_Config.m_TcFlyingNamePlates ? FlyingPos : Position - vec2(0.0f, (float)g_Config.m_ClNamePlatesOffset);
+	const vec2 RenderPos = g_Config.m_FcFlyingNamePlates ? FlyingPos : Position - vec2(0.0f, (float)g_Config.m_ClNamePlatesOffset);
 
 	bool OwnNamePlate = pPlayerInfo->m_Local;
 	if(Client()->State() != IClient::STATE_DEMOPLAYBACK)
@@ -1346,7 +1347,7 @@ void CNamePlates::RenderNamePlateGame(vec2 Position, const CNetObj_PlayerInfo *p
 			if(Id == pPlayerInfo->m_ClientId)
 				OwnNamePlate = true;
 	}
-	if(g_Config.m_TcFlyingNamePlates && !g_Config.m_TcFlyingNamePlatesHideLine && !OwnNamePlate)
+	if(g_Config.m_FcFlyingNamePlates && !g_Config.m_FcFlyingNamePlatesHideLine && !OwnNamePlate)
 		RenderFlyingNamePlateLine(*GameClient(), FlyingNamePlateAnchorPos(Position), FlyingPos, FlyingNamePlateColorForPlayer(Position, pPlayerInfo, Alpha));
 	NamePlate.Render(*GameClient(), RenderPos);
 }

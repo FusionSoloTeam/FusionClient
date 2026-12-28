@@ -308,9 +308,9 @@ void CCamera::UpdateTClientCameras()
 	m_RenderZoom = m_Zoom;
 
 	const bool CameraAllowed = GameClient()->IsCameraAllowedServer();
-	const bool Dynamic = g_Config.m_TcDynamicCamera != 0 && CameraAllowed;
-	const bool Drift = g_Config.m_TcDriftCamera != 0 && CameraAllowed;
-	const bool Tilt = g_Config.m_TcCameraTilt != 0 && CameraAllowed;
+	const bool Dynamic = g_Config.m_FcDynamicCamera != 0 && CameraAllowed;
+	const bool Drift = g_Config.m_FcDriftCamera != 0 && CameraAllowed;
+	const bool Tilt = g_Config.m_FcCameraTilt != 0 && CameraAllowed;
 	const bool AnyEnabled = Dynamic || Drift || Tilt;
 	const bool InGame = Client()->State() == IClient::STATE_ONLINE || Client()->State() == IClient::STATE_DEMOPLAYBACK;
 
@@ -326,11 +326,11 @@ void CCamera::UpdateTClientCameras()
 	const int ClientId = Spectating ? GameClient()->m_Snap.m_SpecInfo.m_SpectatorId : GameClient()->m_aLocalIds[g_Config.m_ClDummy];
 	if(ClientId < 0 || ClientId >= MAX_CLIENTS || !GameClient()->m_Snap.m_aCharacters[ClientId].m_Active)
 	{
-		const int Smooth = Drift ? g_Config.m_TcDriftCameraSmooth : g_Config.m_TcDynamicCameraSmooth;
+		const int Smooth = Drift ? g_Config.m_FcDriftCameraSmooth : g_Config.m_FcDynamicCameraSmooth;
 		const float FrameTime = std::clamp(Client()->RenderFrameTime(), 0.0f, 0.1f);
 		m_DriftOffsetCurrent += -m_DriftOffsetCurrent * minimum(FrameTime * TClientCameraSmoothSpeed(Smooth), 1.0f);
 		m_DriftOffset = m_DriftOffsetCurrent;
-		const int TiltSmooth = g_Config.m_TcCameraTiltSmooth;
+		const int TiltSmooth = g_Config.m_FcCameraTiltSmooth;
 		if(TiltSmooth <= 0)
 			m_TiltAngleCurrent = 0.0f;
 		else
@@ -354,43 +354,43 @@ void CCamera::UpdateTClientCameras()
 	const bool Hooked = pCur->m_HookState != 0;
 	const float DeltaTime = Client()->RenderFrameTime();
 
-	if(Dynamic && (!Frozen || g_Config.m_TcDynamicCameraFreeze) && (!Other || g_Config.m_TcDynamicCameraOthers))
+	if(Dynamic && (!Frozen || g_Config.m_FcDynamicCameraFreeze) && (!Hooked || g_Config.m_FcDynamicCameraHook) && (!Other || g_Config.m_FcDynamicCameraOthers))
 	{
-		const float MinSpeed = (float)g_Config.m_TcDynamicCameraSpeedMin;
-		const float MaxSpeed = maximum((float)g_Config.m_TcDynamicCameraSpeedMax, MinSpeed + 1.0f);
+		const float MinSpeed = (float)g_Config.m_FcDynamicCameraSpeedMin;
+		const float MaxSpeed = maximum((float)g_Config.m_FcDynamicCameraSpeedMax, MinSpeed + 1.0f);
 		float T = std::clamp((Speed - MinSpeed) / (MaxSpeed - MinSpeed), 0.0f, 1.0f);
-		if(g_Config.m_TcDynamicCameraCurve == 1)
+		if(g_Config.m_FcDynamicCameraCurve == 1)
 			T = T * T * (3.0f - 2.0f * T);
-		else if(g_Config.m_TcDynamicCameraCurve == 2)
+		else if(g_Config.m_FcDynamicCameraCurve == 2)
 			T = T * T * T;
-		const float Amount = T * g_Config.m_TcDynamicCameraStrength / 100.0f;
-		const float Target = g_Config.m_TcDynamicCameraMode == 0 ? 1.0f + Amount : std::clamp(1.0f - Amount, 0.4f, 1.0f);
-		const int Smooth = g_Config.m_TcDynamicCameraSmooth;
+		const float Amount = T * g_Config.m_FcDynamicCameraStrength / 100.0f;
+		const float Target = g_Config.m_FcDynamicCameraMode == 0 ? 1.0f + Amount : std::clamp(1.0f - Amount, 0.4f, 1.0f);
+		const int Smooth = g_Config.m_FcDynamicCameraSmooth;
 		if(Smooth <= 0)
 			m_DynamicZoomCurrent = Target;
 		else
 			m_DynamicZoomCurrent += (Target - m_DynamicZoomCurrent) * minimum(DeltaTime * TClientCameraSmoothSpeed(Smooth), 1.0f);
 		m_DynamicZoomCurrent = std::clamp(m_DynamicZoomCurrent, 0.1f, 4.0f);
 		m_RenderZoom = std::clamp(m_Zoom * m_DynamicZoomCurrent, MinZoomLevel(), MaxZoomLevel());
-		if(g_Config.m_TcDynamicCameraLimit > 0 && g_Config.m_TcDynamicCameraMode == 0)
-			m_RenderZoom = minimum(m_RenderZoom, m_Zoom * (1.0f + g_Config.m_TcDynamicCameraLimit / 100.0f));
+		if(g_Config.m_FcDynamicCameraLimit > 0 && g_Config.m_FcDynamicCameraMode == 0)
+			m_RenderZoom = minimum(m_RenderZoom, m_Zoom * (1.0f + g_Config.m_FcDynamicCameraLimit / 100.0f));
 	}
 
 	vec2 DriftTarget(0.0f, 0.0f);
-	if(Drift && Speed > 1.0f && (!Frozen || g_Config.m_TcDriftCameraFreeze) && (!Hooked || g_Config.m_TcDriftCameraHook) && (!Other || g_Config.m_TcDriftCameraOthers))
+	if(Drift && Speed > 1.0f && (!Frozen || g_Config.m_FcDriftCameraFreeze) && (!Hooked || g_Config.m_FcDriftCameraHook) && (!Other || g_Config.m_FcDriftCameraOthers))
 	{
 		vec2 Dir = Vel / Speed;
-		if(g_Config.m_TcDriftCameraAxis == 1)
+		if(g_Config.m_FcDriftCameraAxis == 1)
 			Dir = vec2(Dir.x < 0.0f ? -1.0f : 1.0f, 0.0f);
-		else if(g_Config.m_TcDriftCameraAxis == 2)
+		else if(g_Config.m_FcDriftCameraAxis == 2)
 			Dir = vec2(0.0f, Dir.y < 0.0f ? -1.0f : 1.0f);
-		if(g_Config.m_TcDriftCameraMode == 1)
+		if(g_Config.m_FcDriftCameraMode == 1)
 			Dir = -Dir;
-		const float RefSpeed = maximum((float)g_Config.m_TcDriftCameraSpeedRef, 1.0f);
+		const float RefSpeed = maximum((float)g_Config.m_FcDriftCameraSpeedRef, 1.0f);
 		const float T = std::clamp(Speed / RefSpeed, 0.0f, 1.0f);
-		DriftTarget = Dir * (T * (float)g_Config.m_TcDriftCameraMaxOffset * g_Config.m_TcDriftCameraStrength / 100.0f);
+		DriftTarget = Dir * (T * (float)g_Config.m_FcDriftCameraMaxOffset * g_Config.m_FcDriftCameraStrength / 100.0f);
 	}
-	const int DriftSmooth = g_Config.m_TcDriftCameraSmooth;
+	const int DriftSmooth = g_Config.m_FcDriftCameraSmooth;
 	if(DriftSmooth <= 0)
 		m_DriftOffsetCurrent = DriftTarget;
 	else
@@ -398,32 +398,32 @@ void CCamera::UpdateTClientCameras()
 	m_DriftOffset = m_DriftOffsetCurrent;
 
 	float TiltTarget = 0.0f;
-	if(Tilt && Speed > 1.0f && (!Frozen || g_Config.m_TcCameraTiltFreeze) && (!Hooked || g_Config.m_TcCameraTiltHook) && (!Other || g_Config.m_TcCameraTiltOthers))
+	if(Tilt && Speed > 1.0f && (!Frozen || g_Config.m_FcCameraTiltFreeze) && (!Hooked || g_Config.m_FcCameraTiltHook) && (!Other || g_Config.m_FcCameraTiltOthers))
 	{
-		const float MaxAngle = g_Config.m_TcCameraTiltMaxAngle / 10.0f;
-		const float RefSpeed = maximum((float)g_Config.m_TcCameraTiltSpeedRef, 1.0f);
+		const float MaxAngle = g_Config.m_FcCameraTiltMaxAngle / 10.0f;
+		const float RefSpeed = maximum((float)g_Config.m_FcCameraTiltSpeedRef, 1.0f);
 		float T = std::clamp(Speed / RefSpeed, 0.0f, 1.0f);
-		if(g_Config.m_TcCameraTiltCurve == 1)
+		if(g_Config.m_FcCameraTiltCurve == 1)
 			T = T * T * (3.0f - 2.0f * T);
-		else if(g_Config.m_TcCameraTiltCurve == 2)
+		else if(g_Config.m_FcCameraTiltCurve == 2)
 			T = T * T * T;
 		float Axis;
-		if(g_Config.m_TcCameraTiltMode == 1)
+		if(g_Config.m_FcCameraTiltMode == 1)
 			Axis = Vel.x >= 0.0f ? 1.0f : -1.0f;
-		else if(g_Config.m_TcCameraTiltMode == 2)
+		else if(g_Config.m_FcCameraTiltMode == 2)
 			Axis = Vel.x >= 0.0f ? -1.0f : 1.0f;
 		else
 			Axis = std::clamp(Vel.x / RefSpeed, -1.0f, 1.0f);
-		TiltTarget = Axis * T * MaxAngle * g_Config.m_TcCameraTiltStrength / 100.0f;
+		TiltTarget = Axis * T * MaxAngle * g_Config.m_FcCameraTiltStrength / 100.0f;
 	}
-	const int TiltSmooth = g_Config.m_TcCameraTiltSmooth;
+	const int TiltSmooth = g_Config.m_FcCameraTiltSmooth;
 	if(TiltSmooth <= 0)
 		m_TiltAngleCurrent = TiltTarget;
 	else
 		m_TiltAngleCurrent += (TiltTarget - m_TiltAngleCurrent) * minimum(DeltaTime * TClientCameraSmoothSpeed(TiltSmooth), 1.0f);
 	m_TiltAngle = m_TiltAngleCurrent * (pi / 180.0f);
 
-	if(g_Config.m_TcCameraTiltFit && Tilt)
+	if(g_Config.m_FcCameraTiltFit && Tilt)
 	{
 		const float AbsAngle = absolute(m_TiltAngle);
 		if(AbsAngle > 0.0001f)
@@ -454,13 +454,13 @@ void CCamera::UpdateSmoothCamera()
 	if(!m_SmoothCamActive)
 	{
 		float Speed = 0.0f;
-		if(LeftSpec && g_Config.m_TcSmoothCameraSpec)
+		if(LeftSpec && g_Config.m_FcSmoothCameraSpec)
 			Speed = 5.0f;
 		else if(!SpecActive && m_CamType == CAMTYPE_PLAYER && Client()->State() == IClient::STATE_ONLINE && Dist > 240.0f)
 		{
-			if(RecentlyDied && g_Config.m_TcSmoothRespawnCamera)
+			if(RecentlyDied && g_Config.m_FcSmoothRespawnCamera)
 				Speed = 4.5f;
-			else if(!RecentlyDied && g_Config.m_TcSmoothCameraTeleport)
+			else if(!RecentlyDied && g_Config.m_FcSmoothCameraTeleport)
 				Speed = 8.0f;
 		}
 

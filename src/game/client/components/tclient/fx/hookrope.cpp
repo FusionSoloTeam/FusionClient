@@ -83,9 +83,9 @@ bool CHookRope::RenderRope(int ClientId, vec2 TeePos, vec2 HookPos, int HookStat
 {
 	if(BcFxSuppressed(GameClient()))
 		return false;
-	if(!g_Config.m_TcHookRope || !in_range(ClientId, MAX_CLIENTS - 1))
+	if(!g_Config.m_FcHookRope || !in_range(ClientId, MAX_CLIENTS - 1))
 		return false;
-	const int Style = g_Config.m_TcHookStyle;
+	const int Style = g_Config.m_FcHookStyle;
 	if(Style != FGF_HOOK_STYLE_WHIRLWIND && Style != FGF_HOOK_STYLE_BLACK_HOLE && Style != FGF_HOOK_STYLE_MAGIC && Style != FGF_HOOK_STYLE_TROLL &&
 		Style != FGF_HOOK_STYLE_RAINBOW && Style != FGF_HOOK_STYLE_LIGHTNING && Style != FGF_HOOK_STYLE_TENTACLE && Style != FGF_HOOK_STYLE_FROST)
 		return false;
@@ -120,9 +120,9 @@ void CHookRope::RenderOverlay(int ClientId, vec2 TeePos, vec2 HookPos, int HookS
 {
 	if(BcFxSuppressed(GameClient()))
 		return;
-	if(!g_Config.m_TcHookRope || !in_range(ClientId, MAX_CLIENTS - 1) || !BcIsOwnTee(GameClient(), ClientId))
+	if(!g_Config.m_FcHookRope || !in_range(ClientId, MAX_CLIENTS - 1) || !BcIsOwnTee(GameClient(), ClientId))
 		return;
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_FIRE)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_FIRE)
 		return;
 
 	RenderFire(ClientId, TeePos, HookPos, HookState == HOOK_GRABBED, Alpha, Passed(ClientId));
@@ -144,13 +144,13 @@ void CHookRope::RenderAir(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling,
 		return;
 
 	CRopeState &State = m_aStates[ClientId];
-	const ColorRGBA Wind = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookWindColor));
+	const ColorRGBA Wind = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookWindColor));
 	const ColorRGBA Bright = Whiten(Wind, 0.75f);
-	const float Opacity = g_Config.m_TcHookWindOpacity / 100.0f * Alpha;
-	const float Thickness = g_Config.m_TcHookWindThickness / 100.0f;
-	const float Spin = g_Config.m_TcHookWindSpin / 100.0f;
+	const float Opacity = g_Config.m_FcHookWindOpacity / 100.0f * Alpha;
+	const float Thickness = g_Config.m_FcHookWindThickness / 100.0f;
+	const float Spin = g_Config.m_FcHookWindSpin / 100.0f;
 	const float Density = g_Config.m_TcHookWindDensity / 100.0f;
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 
 	const vec2 Along = (TeePos - HookPos) / Distance;
@@ -299,7 +299,7 @@ void CHookRope::RenderAir(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling,
 	if(Passed <= 0.0f)
 		return;
 
-	const float Amount = g_Config.m_TcHookWindDust / 100.0f;
+	const float Amount = g_Config.m_FcHookWindDust / 100.0f;
 	State.m_EmitAccumulator += Passed * Distance * 0.025f * Amount;
 	while(State.m_EmitAccumulator >= 1.0f)
 	{
@@ -329,7 +329,7 @@ void CHookRope::RenderVoid(int ClientId, vec2 TeePos, vec2 HookPos, bool Flying,
 
 	CRopeState &State = m_aStates[ClientId];
 
-	const ColorHSLA Hsl(g_Config.m_TcHookHoleColor);
+	const ColorHSLA Hsl(g_Config.m_FcHookHoleColor);
 	ColorHSLA DeepHsl = Hsl;
 	DeepHsl.h = std::fmod(DeepHsl.h + 0.95f, 1.0f);
 	DeepHsl.l *= 0.6f;
@@ -337,8 +337,8 @@ void CHookRope::RenderVoid(int ClientId, vec2 TeePos, vec2 HookPos, bool Flying,
 	const ColorRGBA Deep = color_cast<ColorRGBA>(DeepHsl);
 	const ColorRGBA Core = Whiten(Hot, 0.75f);
 
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Spin = g_Config.m_TcHookHoleSpin / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Spin = g_Config.m_FcHookHoleSpin / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 
 	const vec2 Along = (TeePos - HookPos) / Distance;
@@ -438,7 +438,7 @@ void CHookRope::RenderVoid(int ClientId, vec2 TeePos, vec2 HookPos, bool Flying,
 	if(Passed <= 0.0f)
 		return;
 
-	const float Amount = g_Config.m_TcHookHoleStreaks / 100.0f;
+	const float Amount = g_Config.m_FcHookHoleStreaks / 100.0f;
 
 	State.m_EmitAccumulator += Passed * Distance * 0.13f * Amount;
 	while(State.m_EmitAccumulator >= 1.0f)
@@ -491,7 +491,7 @@ void CHookRope::RenderVoid(int ClientId, vec2 TeePos, vec2 HookPos, bool Flying,
 		while(State.m_RingAccumulator >= 1.0f)
 		{
 			State.m_RingAccumulator -= 1.0f;
-			if(g_Config.m_TcHookRings)
+			if(g_Config.m_FcHookRings)
 				m_Particles.AddRing(HookPos, 0.28f, 44.0f * Scale, 6.0f * Scale, 0.35f * Alpha, Hot);
 		}
 	}
@@ -505,8 +505,8 @@ void CHookRope::RenderMagic(int ClientId, vec2 TeePos, vec2 HookPos, bool Pullin
 
 	CRopeState &State = m_aStates[ClientId];
 	const CHookMagic::CPalette Palette = CHookMagic::Palette();
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Spin = g_Config.m_TcHookMagicSpin / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Spin = g_Config.m_FcHookMagicSpin / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);
@@ -543,7 +543,7 @@ void CHookRope::RenderMagic(int ClientId, vec2 TeePos, vec2 HookPos, bool Pullin
 		FgfGlow::DrawStrip(Graphics(), aPoints, aWidths, NumPoints, Palette.m_Accent.WithAlpha(0.75f * Alpha));
 	}
 
-	if(g_Config.m_TcHookMagicRunes)
+	if(g_Config.m_FcHookMagicRunes)
 	{
 		const float Spacing = 24.0f * Scale;
 		const float Travel = Time * 70.0f * Spin * Flow / Spacing;
@@ -601,7 +601,7 @@ void CHookRope::RenderMagic(int ClientId, vec2 TeePos, vec2 HookPos, bool Pullin
 	if(Passed <= 0.0f)
 		return;
 
-	const float Amount = g_Config.m_TcHookMagicSparkles / 100.0f;
+	const float Amount = g_Config.m_FcHookMagicSparkles / 100.0f;
 	State.m_EmitAccumulator += Passed * Distance * 0.08f * Amount;
 	while(State.m_EmitAccumulator >= 1.0f)
 	{
@@ -652,8 +652,8 @@ void CHookRope::RenderFire(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling
 	CHookFire &Fire = GameClient()->m_HookFire;
 	CRopeState &State = m_aStates[ClientId];
 	const CHookFire::CPalette Palette = CHookFire::Palette();
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Intensity = g_Config.m_TcHookFireIntensity / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Intensity = g_Config.m_FcHookFireIntensity / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 
@@ -685,7 +685,7 @@ void CHookRope::RenderFire(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling
 		const float Heat = 0.6f + 0.4f * std::exp(-s / 120.0f);
 		Fire.EmitFlame(Pos, vec2(random_float(-15.0f, 15.0f), random_float(-80.0f, -40.0f)) * Scale,
 			random_float(7.0f, 11.0f) * Scale * Heat, random_float(0.25f, 0.4f), Alpha, Pos.x, 0.0f);
-		if(random_float() < 0.08f * g_Config.m_TcHookFireEmbers / 100.0f)
+		if(random_float() < 0.08f * g_Config.m_FcHookFireEmbers / 100.0f)
 			Fire.EmitEmber(Pos, vec2(random_float(-30.0f, 30.0f), random_float(-120.0f, -50.0f)), Alpha);
 	}
 
@@ -707,7 +707,7 @@ void CHookRope::RenderTroll(int ClientId, vec2 TeePos, vec2 HookPos, bool Pullin
 
 	CHookTroll &Troll = GameClient()->m_HookTroll;
 	CRopeState &State = m_aStates[ClientId];
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);
@@ -750,9 +750,9 @@ void CHookRope::RenderRainbow(int ClientId, vec2 TeePos, vec2 HookPos, bool Pull
 		return;
 
 	CRopeState &State = m_aStates[ClientId];
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Speed = g_Config.m_TcHookRainbowSpeed / 100.0f;
-	const float Width = g_Config.m_TcHookRainbowWidth / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Speed = g_Config.m_FcHookRainbowSpeed / 100.0f;
+	const float Width = g_Config.m_FcHookRainbowWidth / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);
@@ -830,7 +830,7 @@ void CHookRope::RenderRainbow(int ClientId, vec2 TeePos, vec2 HookPos, bool Pull
 	if(Passed <= 0.0f)
 		return;
 
-	const float Amount = g_Config.m_TcHookRainbowGlitter / 100.0f;
+	const float Amount = g_Config.m_FcHookRainbowGlitter / 100.0f;
 	State.m_EmitAccumulator += Passed * Distance * 0.07f * Amount;
 	while(State.m_EmitAccumulator >= 1.0f)
 	{
@@ -886,10 +886,10 @@ void CHookRope::RenderBolt(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling
 		return;
 
 	CRopeState &State = m_aStates[ClientId];
-	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookBoltColor));
+	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookBoltColor));
 	const ColorRGBA Hot = Whiten(Color, 0.8f);
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Jitter = g_Config.m_TcHookBoltJitter / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Jitter = g_Config.m_FcHookBoltJitter / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);
@@ -906,7 +906,7 @@ void CHookRope::RenderBolt(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling
 	CHookLightning::Bolt(Graphics(), HookPos, TeePos, Seed, Spread, 2.6f * Scale, Color.WithAlpha(0.85f * Alpha), Segments);
 	CHookLightning::Bolt(Graphics(), HookPos, TeePos, Seed, Spread, 1.0f * Scale, Hot.WithAlpha(0.95f * Alpha), Segments);
 
-	const int Branches = g_Config.m_TcHookBoltBranches;
+	const int Branches = g_Config.m_FcHookBoltBranches;
 	for(int i = 0; i < Branches; i++)
 	{
 		const float BranchSeed = Seed + 311.0f + i * 57.3f;
@@ -935,7 +935,7 @@ void CHookRope::RenderBolt(int ClientId, vec2 TeePos, vec2 HookPos, bool Pulling
 	if(Passed <= 0.0f)
 		return;
 
-	const float Amount = g_Config.m_TcHookBoltSparks / 100.0f;
+	const float Amount = g_Config.m_FcHookBoltSparks / 100.0f;
 	State.m_EmitAccumulator += Passed * Distance * 0.05f * Amount;
 	while(State.m_EmitAccumulator >= 1.0f)
 	{
@@ -968,12 +968,12 @@ void CHookRope::RenderTentacle(int ClientId, vec2 TeePos, vec2 HookPos, bool Pul
 		return;
 
 	CRopeState &State = m_aStates[ClientId];
-	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookTentacleColor));
+	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookTentacleColor));
 	const ColorRGBA Dark = Blend(Color, ColorRGBA(0.0f, 0.0f, 0.0f, 1.0f), 0.5f);
 	const ColorRGBA Bright = Whiten(Color, 0.5f);
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
-	const float Waves = g_Config.m_TcHookTentacleWaves / 100.0f;
-	const float Thickness = g_Config.m_TcHookTentacleThickness / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
+	const float Waves = g_Config.m_FcHookTentacleWaves / 100.0f;
+	const float Thickness = g_Config.m_FcHookTentacleThickness / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.37f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);
@@ -1016,7 +1016,7 @@ void CHookRope::RenderTentacle(int ClientId, vec2 TeePos, vec2 HookPos, bool Pul
 	}
 	Graphics()->QuadsEnd();
 
-	if(g_Config.m_TcHookTentacleSuckers)
+	if(g_Config.m_FcHookTentacleSuckers)
 	{
 		Graphics()->TextureSet(m_DiscTexture);
 		Graphics()->QuadsBegin();
@@ -1056,7 +1056,7 @@ void CHookRope::RenderTentacle(int ClientId, vec2 TeePos, vec2 HookPos, bool Pul
 	if(Passed <= 0.0f)
 		return;
 
-	const float Slime = g_Config.m_TcHookTentacleSlime / 100.0f;
+	const float Slime = g_Config.m_FcHookTentacleSlime / 100.0f;
 	State.m_EmitAccumulator += Passed * Distance * 0.015f * Slime;
 	while(State.m_EmitAccumulator >= 1.0f)
 	{
@@ -1086,10 +1086,10 @@ void CHookRope::RenderFrost(int ClientId, vec2 TeePos, vec2 HookPos, bool Pullin
 	if(Distance < 1.0f)
 		return;
 
-	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcHookFrostColor));
+	const ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcHookFrostColor));
 	const ColorRGBA Bright = Whiten(Color, 0.6f);
 	const ColorRGBA Deep = Blend(Color, ColorRGBA(0.15f, 0.3f, 0.55f, 1.0f), 0.5f);
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 	const float Time = LocalTime() + ClientId * 1.91f;
 	const vec2 Along = (TeePos - HookPos) / Distance;
 	const vec2 Normal(-Along.y, Along.x);

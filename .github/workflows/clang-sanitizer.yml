@@ -53,7 +53,7 @@ jobs:
         SAN_FLAGS="-fsanitize=address,undefined,leak -fsanitize-recover=all -fno-omit-frame-pointer -fno-common"
         export CXXFLAGS="$SAN_FLAGS"
         export CFLAGS="$SAN_FLAGS"
-        cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHEADLESS_CLIENT=ON -Werror=dev -DDOWNLOAD_GTEST=ON -DDEV=ON ..
+        cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHEADLESS_CLIENT=ON -Werror=dev -Wno-error=non-target-directive -DDOWNLOAD_GTEST=ON -DDEV=ON ..
         cmake --build . --config Debug --target everything
 
     - name: Run server and headless client with ASan and UBSan

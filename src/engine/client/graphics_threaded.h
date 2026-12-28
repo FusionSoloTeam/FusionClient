@@ -862,7 +862,7 @@ class CGraphics_Threaded : public IEngineGraphics
 
 	float m_WorldAspectRatio = 0.0f;
 
-	float WorldAspect() const { return m_WorldAspectRatio > 0.0f ? m_WorldAspectRatio : ScreenAspect(); }
+	float WorldAspect() const override { return m_WorldAspectRatio > 0.0f ? m_WorldAspectRatio : ScreenAspect(); }
 
 	struct SVertexArrayInfo
 	{

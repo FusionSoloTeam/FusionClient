@@ -9,6 +9,7 @@
 #include <engine/console.h>
 #include <engine/shared/memheap.h>
 
+#include <utility>
 #include <vector>
 
 // include protocol for MAX_CLIENT used in config_variables
@@ -267,8 +268,12 @@ class CConfigManager : public IConfigManager
 
 	std::vector<SConfigVariable *> m_vpAllVariables;
 	std::vector<SConfigVariable *> m_vpGameVariables;
+	// (legacy tc_* script name, variable) for variables migrated to fc_*
+	std::vector<std::pair<const char *, SConfigVariable *>> m_vLegacyVariables;
 	std::vector<const char *> m_vpUnknownCommands; // TODO: per config domain
 	CHeap m_ConfigHeap;
+
+	SConfigVariable *FindVariable(const char *pScriptName);
 
 	static void Con_Reset(IConsole::IResult *pResult, void *pUserData);
 	static void Con_Toggle(IConsole::IResult *pResult, void *pUserData);

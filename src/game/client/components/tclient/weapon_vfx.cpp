@@ -63,7 +63,7 @@ void CWeaponVfx::OnRender()
 {
 	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
 		return;
-	const bool RocketVfx = g_Config.m_TcRocketGlow || g_Config.m_TcMemeNukeExplosion;
+	const bool RocketVfx = g_Config.m_FcRocketGlow || g_Config.m_TcMemeNukeExplosion;
 	if(!RocketVfx)
 	{
 		if(m_HadRocketVfx)

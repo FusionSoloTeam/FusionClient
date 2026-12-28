@@ -73,7 +73,7 @@ jobs:
             rust-target: i686-pc-windows-msvc
             optional: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -135,7 +135,7 @@ jobs:
           Get-ChildItem dist | Select-Object Name, Length
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ needs.meta.outputs.folder }}-${{ matrix.artifact }}
           path: dist/*.zip
@@ -149,7 +149,7 @@ jobs:
     runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -188,6 +188,7 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=.
+          -DIPO=ON
           -DVULKAN=ON
           -DDISCORD=OFF
           -DTOOLS=OFF
@@ -220,12 +221,21 @@ jobs:
             exit 1
           fi
           mv "${dirs[0]}" "stage/${folder}"
+          # Smoke check: every library of the client must resolve inside the
+          # staged tree or from the system, and the server must start.
+          # (Catches e.g. libsteam_api.so not being found via RUNPATH.)
+          if ldd "stage/${folder}/DDNet" | grep -q "not found"; then
+            ldd "stage/${folder}/DDNet" | grep "not found"
+            echo "unresolved libraries in staged client"
+            exit 1
+          fi
+          (cd "stage/${folder}" && timeout 30 ./DDNet-Server shutdown)
           mkdir -p dist
           tar -czf "dist/${folder}-linux-x86_64.tar.gz" -C stage "${folder}"
           ls -l dist
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ needs.meta.outputs.folder }}-linux
           path: dist/*.tar.gz
@@ -243,16 +253,18 @@ jobs:
       - name: Install git
         run: |
           set -euo pipefail
-          pacman -Sy --noconfirm --needed git --refresh
+          # Full upgrade first: installing into a stale system (-Sy only)
+          # can break the freshly pulled Arch image.
+          pacman -Syu --noconfirm --needed --refresh git
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
       - name: Install dependencies
         run: |
           set -euo pipefail
-          pacman -Syu --noconfirm --needed --refresh \
+          pacman -S --noconfirm --needed \
             base-devel cmake ninja pkgconf rust python3 \
             curl openssl zlib tar gzip \
             ffmpeg freetype2 glew miniupnpc libnotify libogg opus opusfile libpng \
@@ -264,6 +276,7 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=.
+          -DIPO=ON
           -DVULKAN=ON
           -DDISCORD=OFF
           -DTOOLS=OFF
@@ -296,12 +309,21 @@ jobs:
             exit 1
           fi
           mv "${dirs[0]}" "stage/${folder}"
+          # Smoke check: every library of the client must resolve inside the
+          # staged tree or from the system, and the server must start.
+          # (Catches e.g. libsteam_api.so not being found via RUNPATH.)
+          if ldd "stage/${folder}/DDNet" | grep -q "not found"; then
+            ldd "stage/${folder}/DDNet" | grep "not found"
+            echo "unresolved libraries in staged client"
+            exit 1
+          fi
+          (cd "stage/${folder}" && timeout 30 ./DDNet-Server shutdown)
           mkdir -p dist
           tar -czf "dist/${folder}-linux-arch.tar.gz" -C stage "${folder}"
           ls -l dist
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ needs.meta.outputs.folder }}-linux-arch
           path: dist/*.tar.gz
@@ -315,7 +337,7 @@ jobs:
     env:
       CARGO_HTTP_MULTIPLEXING: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -370,7 +392,7 @@ jobs:
           exit 0
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ needs.meta.outputs.folder }}-android
           path: dist/*.apk
@@ -383,7 +405,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
         with:
           pattern: ${{ needs.meta.outputs.folder }}-*
           path: dist

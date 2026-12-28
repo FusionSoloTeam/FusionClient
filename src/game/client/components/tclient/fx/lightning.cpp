@@ -61,7 +61,7 @@ void CLightning::ApplyCameraShake(vec2 &Center)
 
 void CLightning::OnNewSnapshot()
 {
-	if(!g_Config.m_TcFreezeLightning || GameClient()->m_SuppressEvents || BcFxSuppressed(GameClient()))
+	if(!g_Config.m_FcFreezeLightning || GameClient()->m_SuppressEvents || BcFxSuppressed(GameClient()))
 		return;
 
 	for(int i = 0; i < MAX_CLIENTS; i++)
@@ -78,14 +78,14 @@ void CLightning::OnNewSnapshot()
 			vec2(Character.m_Cur.m_X, Character.m_Cur.m_Y),
 			Client()->IntraGameTick(g_Config.m_ClDummy));
 		Strike(Pos, GameClient()->IsOtherTeam(i) ? g_Config.m_ClShowOthersAlpha / 100.0f : 1.0f, i == GameClient()->m_Snap.m_LocalClientId);
-		if(i == GameClient()->m_Snap.m_LocalClientId && g_Config.m_TcFreezeLightningShake > 0)
-			AddShake(g_Config.m_TcFreezeLightningShake / 100.0f * 14.0f);
+		if(i == GameClient()->m_Snap.m_LocalClientId && g_Config.m_FcFreezeLightningShake > 0)
+			AddShake(g_Config.m_FcFreezeLightningShake / 100.0f * 14.0f);
 	}
 }
 
 CLightning::CPalette CLightning::Palette()
 {
-	const ColorHSLA Hsl(g_Config.m_TcFreezeLightningColor);
+	const ColorHSLA Hsl(g_Config.m_FcFreezeLightningColor);
 	ColorHSLA DeepHsl = Hsl;
 	DeepHsl.h = std::fmod(DeepHsl.h + 0.07f, 1.0f);
 	DeepHsl.l *= 0.8f;
@@ -132,7 +132,7 @@ float CLightning::Intensity(const CBolt &Bolt)
 
 void CLightning::Strike(vec2 Target, float Alpha, bool Local)
 {
-	const int Style = std::clamp(g_Config.m_TcFreezeLightningStyle, 0, 2);
+	const int Style = std::clamp(g_Config.m_FcFreezeLightningStyle, 0, 2);
 	if(Style == 1)
 	{
 		StrikeNova(Target, Alpha, Local);
@@ -147,7 +147,7 @@ void CLightning::Strike(vec2 Target, float Alpha, bool Local)
 	if(m_NumBolts >= MAX_BOLTS)
 		return;
 
-	const float Height = g_Config.m_TcFreezeLightningHeight;
+	const float Height = g_Config.m_FcFreezeLightningHeight;
 	CBolt &Bolt = m_aBolts[m_NumBolts++];
 	Bolt = CBolt{};
 	Bolt.m_Origin = Target + vec2(random_float(-0.3f, 0.3f) * Height, -Height);
@@ -161,17 +161,17 @@ void CLightning::Strike(vec2 Target, float Alpha, bool Local)
 
 void CLightning::StrikeNova(vec2 Target, float Alpha, bool Local)
 {
-	const float Size = g_Config.m_TcFreezeLightningSize / 100.0f;
+	const float Size = g_Config.m_FcFreezeLightningSize / 100.0f;
 	const CPalette Colors = Palette();
 	m_StyleFlash = maximum(m_StyleFlash, 0.85f * Alpha * (Local ? 1.0f : 0.6f));
 
 	m_Glow.AddRing(Target, 0.55f, 26.0f * Size, 320.0f * Size, 0.90f * Alpha, Colors.m_Primary);
 	m_Glow.AddRing(Target, 0.85f, 12.0f * Size, 200.0f * Size, 0.70f * Alpha, Colors.m_Core);
 
-	if(!g_Config.m_TcFreezeLightningImpact)
+	if(!g_Config.m_FcFreezeLightningImpact)
 		return;
 
-	const int Shards = 10 + g_Config.m_TcFreezeLightningBranches * 8;
+	const int Shards = 10 + g_Config.m_FcFreezeLightningBranches * 8;
 	for(int i = 0; i < Shards; i++)
 	{
 		CGlowParticles::CSpark *pSpark = m_Glow.NewSpark();
@@ -193,11 +193,11 @@ void CLightning::StrikeNova(vec2 Target, float Alpha, bool Local)
 
 void CLightning::StrikeShards(vec2 Target, float Alpha, bool Local)
 {
-	const float Size = g_Config.m_TcFreezeLightningSize / 100.0f;
+	const float Size = g_Config.m_FcFreezeLightningSize / 100.0f;
 	const CPalette Colors = Palette();
 	m_StyleFlash = maximum(m_StyleFlash, 0.55f * Alpha * (Local ? 1.0f : 0.5f));
 
-	const int Shards = 8 + g_Config.m_TcFreezeLightningBranches * 10;
+	const int Shards = 8 + g_Config.m_FcFreezeLightningBranches * 10;
 	for(int i = 0; i < Shards; i++)
 	{
 		CGlowParticles::CSpark *pSpark = m_Glow.NewSpark();
@@ -219,14 +219,14 @@ void CLightning::StrikeShards(vec2 Target, float Alpha, bool Local)
 		pSpark->m_EndColor = Colors.m_Primary;
 	}
 
-	if(g_Config.m_TcFreezeLightningImpact)
+	if(g_Config.m_FcFreezeLightningImpact)
 		m_Glow.AddRing(Target, 0.40f, 14.0f * Size, 130.0f * Size, 0.80f * Alpha, Colors.m_Secondary);
 }
 
 void CLightning::Stroke(CBolt &Bolt, const CPalette &Palette)
 {
 	const int Index = Bolt.m_Strokes++;
-	const float Height = g_Config.m_TcFreezeLightningHeight;
+	const float Height = g_Config.m_FcFreezeLightningHeight;
 	CPath &Channel = Bolt.m_Channel;
 
 	if(Index > 0 && Channel.m_NumPoints > 2)
@@ -237,7 +237,7 @@ void CLightning::Stroke(CBolt &Bolt, const CPalette &Palette)
 	}
 
 	Bolt.m_NumBranches = 0;
-	const int Branches = std::min<int>(MAX_BRANCHES, g_Config.m_TcFreezeLightningBranches);
+	const int Branches = std::min<int>(MAX_BRANCHES, g_Config.m_FcFreezeLightningBranches);
 	const float DownAngle = angle(Bolt.m_Target - Bolt.m_Origin);
 	for(int i = 0; i < Branches && Channel.m_NumPoints > 12; i++)
 	{
@@ -253,13 +253,13 @@ void CLightning::Stroke(CBolt &Bolt, const CPalette &Palette)
 		Bolt.m_NumBranches++;
 	}
 
-	if(g_Config.m_TcFreezeLightningImpact)
+	if(g_Config.m_FcFreezeLightningImpact)
 		Impact(Bolt, Palette, STROKE_POWERS[Index]);
 }
 
 void CLightning::Impact(const CBolt &Bolt, const CPalette &Palette, float Power)
 {
-	const float Thickness = g_Config.m_TcFreezeLightningThickness / 100.0f;
+	const float Thickness = g_Config.m_FcFreezeLightningThickness / 100.0f;
 	const float Alpha = Bolt.m_Alpha;
 
 	m_Glow.AddRing(Bolt.m_Target, 0.5f, 20.0f * Thickness, 220.0f * Thickness * Power, 0.8f * Alpha * Power, Palette.m_Primary);
@@ -336,7 +336,7 @@ void CLightning::DrawBolts(const CPalette &Palette)
 	if(m_NumBolts == 0 && !m_Glow.HasAny() && m_StyleFlash < 0.01f)
 		return;
 
-	const float Thickness = g_Config.m_TcFreezeLightningThickness / 100.0f;
+	const float Thickness = g_Config.m_FcFreezeLightningThickness / 100.0f;
 
 	auto DrawBlob = [this](vec2 Pos, float Size, ColorRGBA Color) {
 		Graphics()->SetColor(Color);

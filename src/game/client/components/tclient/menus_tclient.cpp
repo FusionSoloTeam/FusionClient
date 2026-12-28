@@ -733,12 +733,11 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcWeaponTeamColor, TCLocalize("Color weapons with team colors"), &g_Config.m_TcWeaponTeamColor, &Column, LineSize);
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeaponIdleAnim, TCLocalize("Weapon idle animations"), &g_Config.m_FcWeaponIdleAnim, &Column, LineSize);
-	TcCollapseGroup(Column, &g_Config.m_FcWeaponIdleAnim, g_Config.m_FcWeaponIdleAnim, [&](CUIRect &Column)
-	{
-		Column.HSplitTop(LineSize, &Button, &Column);
+	TcCollapseGroup(Column, &g_Config.m_FcWeaponIdleAnim, g_Config.m_FcWeaponIdleAnim, [&](CUIRect &InnerColumn) {
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcWeaponIdleDelay, &g_Config.m_FcWeaponIdleDelay, &Button, TCLocalize("Idle time before animation"), 1, 20, &CUi::ms_LinearScrollbarScale, 0, "s");
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeaponIdleOthers, TCLocalize("Idle animations on other players"), &g_Config.m_FcWeaponIdleOthers, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeaponIdleTrail, TCLocalize("Weapon animation trail"), &g_Config.m_FcWeaponIdleTrail, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeaponIdleOthers, TCLocalize("Idle animations on other players"), &g_Config.m_FcWeaponIdleOthers, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeaponIdleTrail, TCLocalize("Weapon animation trail"), &g_Config.m_FcWeaponIdleTrail, &InnerColumn, LineSize);
 	});
 
 	Column.HSplitTop(LineSize, &Button, &Column);
@@ -761,10 +760,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcModernUiAnim, TCLocalize("Modern UI animations"), &g_Config.m_FcModernUiAnim, &Column, LineSize);
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcWhiteFeet, TCLocalize("Render all custom colored feet as white feet skin"), &g_Config.m_TcWhiteFeet, &Column, LineSize);
-	TcCollapseGroup(Column, &g_Config.m_TcWhiteFeet, g_Config.m_TcWhiteFeet, [&](CUIRect &Column)
-	{
+	TcCollapseGroup(Column, &g_Config.m_TcWhiteFeet, g_Config.m_TcWhiteFeet, [&](CUIRect &InnerColumn) {
 		CUIRect FeetBox;
-		Column.HSplitTop(LineSize + MarginExtraSmall, &FeetBox, &Column);
+		InnerColumn.HSplitTop(LineSize + MarginExtraSmall, &FeetBox, &InnerColumn);
 		FeetBox.HSplitTop(MarginExtraSmall, nullptr, &FeetBox);
 		FeetBox.VSplitMid(&FeetBox, nullptr);
 		static CLineInput s_WhiteFeet(g_Config.m_TcWhiteFeetSkin, sizeof(g_Config.m_TcWhiteFeetSkin));
@@ -784,9 +782,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			g_Config.m_TcTinyTees = Value > 0 ? 1 : 0;
 			g_Config.m_TcTinyTeesOthers = Value > 1 ? 1 : 0;
 		}
-		TcCollapseGroup(Column, &g_Config.m_TcTinyTees, g_Config.m_TcTinyTees > 0, [&](CUIRect &Column)
-		{
-			Column.HSplitTop(LineSize, &TinyTeeConfig, &Column);
+		TcCollapseGroup(Column, &g_Config.m_TcTinyTees, g_Config.m_TcTinyTees > 0, [&](CUIRect &InnerColumn) {
+			InnerColumn.HSplitTop(LineSize, &TinyTeeConfig, &InnerColumn);
 			Ui()->DoScrollbarOption(&g_Config.m_TcTinyTeeSize, &g_Config.m_TcTinyTeeSize, &TinyTeeConfig, TCLocalize("Tiny Tee Size"), 85, 115);
 		});
 	}
@@ -831,21 +828,20 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(LineSize, &Button, &Column);
 		Ui()->DoLabel(&Button, TCLocalize("Show which client other players use"), FontSize, TEXTALIGN_ML);
 
-	TcCollapseGroup(Column, &g_Config.m_FcCustomClients, g_Config.m_FcCustomClients, [&](CUIRect &Column)
-	{
-		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsShare, TCLocalize("Share my client id (undetectable when off)"), &g_Config.m_FcCustomClientsShare, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsDetect, TCLocalize("Detect other clients"), &g_Config.m_FcCustomClientsDetect, &Column, LineSize);
+		TcCollapseGroup(Column, &g_Config.m_FcCustomClients, g_Config.m_FcCustomClients, [&](CUIRect &InnerColumn) {
+			InnerColumn.HSplitTop(MarginSmall, nullptr, &InnerColumn);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsShare, TCLocalize("Share my client id (undetectable when off)"), &g_Config.m_FcCustomClientsShare, &InnerColumn, LineSize);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsDetect, TCLocalize("Detect other clients"), &g_Config.m_FcCustomClientsDetect, &InnerColumn, LineSize);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsScoreboard, TCLocalize("Icons on the scoreboard"), &g_Config.m_FcCustomClientsScoreboard, &Column, LineSize);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsScoreboard, TCLocalize("Icons on the scoreboard"), &g_Config.m_FcCustomClientsScoreboard, &InnerColumn, LineSize);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsNamePlates, TCLocalize("Icons next to name plates"), &g_Config.m_FcCustomClientsNamePlates, &Column, LineSize);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsNamePlates, TCLocalize("Icons next to name plates"), &g_Config.m_FcCustomClientsNamePlates, &InnerColumn, LineSize);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsOwn, TCLocalize("Show the icon for your own tee"), &g_Config.m_FcCustomClientsOwn, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsBestClient, TCLocalize("Detect BestClient users (external server)"), &g_Config.m_FcCustomClientsBestClient, &Column, LineSize);
-	});
-	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
-	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsOwn, TCLocalize("Show the icon for your own tee"), &g_Config.m_FcCustomClientsOwn, &InnerColumn, LineSize);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCustomClientsBestClient, TCLocalize("Detect BestClient users (external server)"), &g_Config.m_FcCustomClientsBestClient, &InnerColumn, LineSize);
+		});
+		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
+		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 	}
 
 	if(SectionEnabled(true, pSettingsSearch, {"coord", "coords", "position", "nameplate", "wall", "arrow", "placement", "fraction"}))
@@ -885,16 +881,14 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 
 		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCinematicCamEnable, TCLocalize("Enable cinematic spectate camera"), &g_Config.m_FcCinematicCamEnable, &Column, LineSize);
-		TcCollapseGroup(Column, &g_Config.m_FcCinematicCamEnable, g_Config.m_FcCinematicCamEnable != 0, [&](CUIRect &Column)
-		{
-			Column.HSplitTop(LineSize, &Button, &Column);
+		TcCollapseGroup(Column, &g_Config.m_FcCinematicCamEnable, g_Config.m_FcCinematicCamEnable != 0, [&](CUIRect &InnerColumn) {
+			InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 			Ui()->DoScrollbarOption(&g_Config.m_FcCinematicCam, &g_Config.m_FcCinematicCam, &Button, TCLocalize("Cinematic strength"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		});
 
 		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcPlatformRender, TCLocalize("Show platforms while spectating"), &g_Config.m_FcPlatformRender, &Column, LineSize);
-		TcCollapseGroup(Column, &g_Config.m_FcPlatformRender, g_Config.m_FcPlatformRender != 0, [&](CUIRect &Column)
-		{
-			Column.HSplitTop(LineSize, &Button, &Column);
+		TcCollapseGroup(Column, &g_Config.m_FcPlatformRender, g_Config.m_FcPlatformRender != 0, [&](CUIRect &InnerColumn) {
+			InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 			static CButtonContainer s_PlatformRenderColor;
 			DoLine_ColorPicker(&s_PlatformRenderColor, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Button, TCLocalize("Platform color"), &g_Config.m_FcPlatformRenderColor, ColorRGBA(0.17f, 0.80f, 0.44f), false);
 		});
@@ -932,13 +926,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSkinGradient, TCLocalize("Animated glowing gradient on skins"), &g_Config.m_FcSkinGradient, &Column, LineSize);
 
-	TcCollapseGroup(Column, &g_Config.m_FcSkinGradient, g_Config.m_FcSkinGradient, [&](CUIRect &Column)
-	{
-		Column.HSplitTop(MarginSmall, nullptr, &Column);
+	TcCollapseGroup(Column, &g_Config.m_FcSkinGradient, g_Config.m_FcSkinGradient, [&](CUIRect &InnerColumn) {
+		InnerColumn.HSplitTop(MarginSmall, nullptr, &InnerColumn);
 		static CButtonContainer s_SkinGradientColor1Button;
 		static CButtonContainer s_SkinGradientColor2Button;
-		DoLine_ColorPicker(&s_SkinGradientColor1Button, LineSize, FontSize, 5.0f, &Column, TCLocalize("Gradient colour 1"), &g_Config.m_FcSkinGradientColor1, ColorRGBA(0.54f, 0.17f, 0.89f), false);
-		DoLine_ColorPicker(&s_SkinGradientColor2Button, LineSize, FontSize, 5.0f, &Column, TCLocalize("Gradient colour 2"), &g_Config.m_FcSkinGradientColor2, ColorRGBA(1.0f, 0.31f, 0.85f), false);
+		DoLine_ColorPicker(&s_SkinGradientColor1Button, LineSize, FontSize, 5.0f, &InnerColumn, TCLocalize("Gradient colour 1"), &g_Config.m_FcSkinGradientColor1, ColorRGBA(0.54f, 0.17f, 0.89f), false);
+		DoLine_ColorPicker(&s_SkinGradientColor2Button, LineSize, FontSize, 5.0f, &InnerColumn, TCLocalize("Gradient colour 2"), &g_Config.m_FcSkinGradientColor2, ColorRGBA(1.0f, 0.31f, 0.85f), false);
 
 		{
 			static std::vector<const char *> s_SkinGradientModeNames;
@@ -947,23 +940,23 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			static CScrollRegion s_SkinGradientModeScroll;
 			s_SkinGradientModeState.m_SelectionPopupContext.m_pScrollRegion = &s_SkinGradientModeScroll;
 			CUIRect DropDownRect;
-			Column.HSplitTop(LineSize, &DropDownRect, &Column);
+			InnerColumn.HSplitTop(LineSize, &DropDownRect, &InnerColumn);
 			DropDownRect.VSplitLeft(100.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Direction"), FontSize, TEXTALIGN_ML);
 			g_Config.m_FcSkinGradientMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcSkinGradientMode, s_SkinGradientModeNames.data(), s_SkinGradientModeNames.size(), s_SkinGradientModeState);
 		}
 
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcSkinGradientSpeed, &g_Config.m_FcSkinGradientSpeed, &Button, TCLocalize("Animation speed"), 10, 400, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcSkinGradientBands, &g_Config.m_FcSkinGradientBands, &Button, TCLocalize("Gradient bands"), 1, 6, &CUi::ms_LinearScrollbarScale, 0, "");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcSkinGradientIntensity, &g_Config.m_FcSkinGradientIntensity, &Button, TCLocalize("Gradient strength"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcSkinGradientGlow, &g_Config.m_FcSkinGradientGlow, &Button, TCLocalize("Glow"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSkinGradientOthers, TCLocalize("Apply to other players"), &g_Config.m_FcSkinGradientOthers, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSkinGradientFeet, TCLocalize("Apply to feet"), &g_Config.m_FcSkinGradientFeet, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSkinGradientOthers, TCLocalize("Apply to other players"), &g_Config.m_FcSkinGradientOthers, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSkinGradientFeet, TCLocalize("Apply to feet"), &g_Config.m_FcSkinGradientFeet, &InnerColumn, LineSize);
 	});
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
@@ -979,18 +972,17 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestial, TCLocalize("Wings"), &g_Config.m_FcCelestial, &Column, LineSize);
 
-	TcCollapseGroup(Column, &g_Config.m_FcCelestial, g_Config.m_FcCelestial, [&](CUIRect &Column)
-	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialHalo, TCLocalize("Halo"), &g_Config.m_FcCelestialHalo, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialWings, TCLocalize("Wings"), &g_Config.m_FcCelestialWings, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialParticles, TCLocalize("Particles"), &g_Config.m_FcCelestialParticles, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialDummy, TCLocalize("Show on dummy"), &g_Config.m_FcCelestialDummy, &Column, LineSize);
+	TcCollapseGroup(Column, &g_Config.m_FcCelestial, g_Config.m_FcCelestial, [&](CUIRect &InnerColumn) {
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialHalo, TCLocalize("Halo"), &g_Config.m_FcCelestialHalo, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialWings, TCLocalize("Wings"), &g_Config.m_FcCelestialWings, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialParticles, TCLocalize("Particles"), &g_Config.m_FcCelestialParticles, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCelestialDummy, TCLocalize("Show on dummy"), &g_Config.m_FcCelestialDummy, &InnerColumn, LineSize);
 
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialHaloSize, &g_Config.m_FcCelestialHaloSize, &Button, TCLocalize("Halo size"), 50, 250, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialWingScale, &g_Config.m_FcCelestialWingScale, &Button, TCLocalize("Wing scale"), 50, 250, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcWingsHeight, &g_Config.m_FcWingsHeight, &Button, TCLocalize("Wings height"), 0, 60, &CUi::ms_LinearScrollbarScale, 0, "px");
 
 		static std::vector<const char *> s_WingStyleNames;
@@ -998,23 +990,23 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		static CUi::SDropDownState s_WingStyleState;
 		static CScrollRegion s_WingStyleScrollRegion;
 		s_WingStyleState.m_SelectionPopupContext.m_pScrollRegion = &s_WingStyleScrollRegion;
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		CUIRect DropDownRect = Button;
 		DropDownRect.VSplitLeft(120.0f, &Label, &DropDownRect);
 		Ui()->DoLabel(&Label, TCLocalize("Wing style: "), FontSize, TEXTALIGN_ML);
 		g_Config.m_FcWingsType = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcWingsType, s_WingStyleNames.data(), s_WingStyleNames.size(), s_WingStyleState);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWingsRotate, TCLocalize("Rotate based on velocity"), &g_Config.m_FcWingsRotate, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWingsRotate, TCLocalize("Rotate based on velocity"), &g_Config.m_FcWingsRotate, &InnerColumn, LineSize);
 
 		static CButtonContainer s_HaloColorButton;
-		DoLine_ColorPicker(&s_HaloColorButton, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Column, TCLocalize("Halo color"), &g_Config.m_FcHaloColor, ColorRGBA(1.0f, 0.84f, 0.42f), false, nullptr, true);
-		Column.HSplitTop(LineSize, &Button, &Column);
+		DoLine_ColorPicker(&s_HaloColorButton, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &InnerColumn, TCLocalize("Halo color"), &g_Config.m_FcHaloColor, ColorRGBA(1.0f, 0.84f, 0.42f), false, nullptr, true);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialGlow, &g_Config.m_FcCelestialGlow, &Button, TCLocalize("Glow strength"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialAnim, &g_Config.m_FcCelestialAnim, &Button, TCLocalize("Animation intensity"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialDensity, &g_Config.m_FcCelestialDensity, &Button, TCLocalize("Particle density"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcCelestialHaloFollow, &g_Config.m_FcCelestialHaloFollow, &Button, TCLocalize("Halo follow speed"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 	});
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1031,23 +1023,22 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrost, TCLocalize("Ice shards flying around your tee"), &g_Config.m_FcBlackFrost, &Column, LineSize);
 
-	TcCollapseGroup(Column, &g_Config.m_FcBlackFrost, g_Config.m_FcBlackFrost, [&](CUIRect &Column)
-	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostShards, TCLocalize("Flying ice shards"), &g_Config.m_FcBlackFrostShards, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostParticles, TCLocalize("Drifting frost motes"), &g_Config.m_FcBlackFrostParticles, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostDummy, TCLocalize("Show on dummy"), &g_Config.m_FcBlackFrostDummy, &Column, LineSize);
+	TcCollapseGroup(Column, &g_Config.m_FcBlackFrost, g_Config.m_FcBlackFrost, [&](CUIRect &InnerColumn) {
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostShards, TCLocalize("Flying ice shards"), &g_Config.m_FcBlackFrostShards, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostParticles, TCLocalize("Drifting frost motes"), &g_Config.m_FcBlackFrostParticles, &InnerColumn, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBlackFrostDummy, TCLocalize("Show on dummy"), &g_Config.m_FcBlackFrostDummy, &InnerColumn, LineSize);
 
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostScale, &g_Config.m_FcBlackFrostScale, &Button, TCLocalize("Effect scale"), 50, 250, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostGlow, &g_Config.m_FcBlackFrostGlow, &Button, TCLocalize("Glow intensity"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostAnim, &g_Config.m_FcBlackFrostAnim, &Button, TCLocalize("Animation intensity"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostRadiusMin, &g_Config.m_FcBlackFrostRadiusMin, &Button, TCLocalize("Min radius from tee"), 0, 400, &CUi::ms_LinearScrollbarScale, 0, "px");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostRadiusMax, &g_Config.m_FcBlackFrostRadiusMax, &Button, TCLocalize("Max radius from tee"), 0, 400, &CUi::ms_LinearScrollbarScale, 0, "px");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcBlackFrostDensity, &g_Config.m_FcBlackFrostDensity, &Button, TCLocalize("Particle density"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 	});
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1066,17 +1057,16 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(LineSize, &Button, &Column);
 	Ui()->DoLabel(&Button, TCLocalize("Drop a .gif, .mp4, .webm, .mkv, .mov or .avi into assets/skins, then pick it in Settings -> Assets"), FontSize, TEXTALIGN_ML);
 
-	TcCollapseGroup(Column, &g_Config.m_FcAnimatedAssets, g_Config.m_FcAnimatedAssets, [&](CUIRect &Column)
-	{
-		Column.HSplitTop(LineSize, &Button, &Column);
+	TcCollapseGroup(Column, &g_Config.m_FcAnimatedAssets, g_Config.m_FcAnimatedAssets, [&](CUIRect &InnerColumn) {
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoLabel(&Button, TCLocalize("game / hud / particles / emoticons / extras / entities"), FontSize, TEXTALIGN_ML);
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoLabel(&Button, TCLocalize("Animated entries are marked [ANIM] in the Assets list"), FontSize, TEXTALIGN_ML);
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcAnimatedAssetsFps, &g_Config.m_FcAnimatedAssetsFps, &Button, TCLocalize("Max upload rate"), 1, 60, &CUi::ms_LinearScrollbarScale, 0, " fps");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcAnimatedAssetsSpeed, &g_Config.m_FcAnimatedAssetsSpeed, &Button, TCLocalize("Playback speed"), 10, 400, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		{
 			char aLabel[192];
 			static const char *s_apVideoAlphaModes[] = {"opaque", "black", "white"};
@@ -1089,9 +1079,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 				GameClient()->m_AnimatedAssets.Refresh();
 			}
 		}
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcAnimatedAssetsVideoFrames, &g_Config.m_FcAnimatedAssetsVideoFrames, &Button, TCLocalize("Max video frames"), 1, 240, &CUi::ms_LinearScrollbarScale, 0, "");
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAnimatedAssetsGame, TCLocalize("Animate game assets"), &g_Config.m_FcAnimatedAssetsGame, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAnimatedAssetsGame, TCLocalize("Animate game assets"), &g_Config.m_FcAnimatedAssetsGame, &InnerColumn, LineSize);
 	});
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
@@ -1129,12 +1119,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Column.HSplitTop(LineSize, &DropDownRect, &Column);
 		DropDownRect.VSplitLeft(100.0f, &Label, &DropDownRect);
 		Ui()->DoLabel(&Label, "Mode", FontSize, TEXTALIGN_ML);
-		const int NewMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCustomAspectRatioMode + 1, s_AspectRatioModeNames.data(), s_AspectRatioModeNames.size(), s_AspectRatioModeState) - 1;
-			if(NewMode != g_Config.m_TcCustomAspectRatioMode)
-				ApplyAspectRatioSetting("tc_custom_aspect_ratio_mode", NewMode);
+		const int NewMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCustomAspectRatioMode + 1, s_AspectRatioModeNames.data(), s_AspectRatioModeNames.size(), s_AspectRatioModeState) - 1;
+		if(NewMode != g_Config.m_FcCustomAspectRatioMode)
+			ApplyAspectRatioSetting("fc_custom_aspect_ratio_mode", NewMode);
 	}
 
-	if(g_Config.m_TcCustomAspectRatioMode == 1)
+	if(g_Config.m_FcCustomAspectRatioMode == 1)
 	{
 		{
 			Column.HSplitTop(MarginSmall, nullptr, &Column);
@@ -1148,28 +1138,34 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			DropDownRect.VSplitLeft(100.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, "Preset", FontSize, TEXTALIGN_ML);
 			int PresetIndex = -1;
-			if(g_Config.m_TcCustomAspectRatio == 125) PresetIndex = 0;
-			else if(g_Config.m_TcCustomAspectRatio == 133) PresetIndex = 1;
-			else if(g_Config.m_TcCustomAspectRatio == 150) PresetIndex = 2;
-			else if(g_Config.m_TcCustomAspectRatio == 178) PresetIndex = 3;
-			else if(g_Config.m_TcCustomAspectRatio == 160) PresetIndex = 4;
-			else if(g_Config.m_TcCustomAspectRatio == 235) PresetIndex = 5;
+			if(g_Config.m_FcCustomAspectRatio == 125)
+				PresetIndex = 0;
+			else if(g_Config.m_FcCustomAspectRatio == 133)
+				PresetIndex = 1;
+			else if(g_Config.m_FcCustomAspectRatio == 150)
+				PresetIndex = 2;
+			else if(g_Config.m_FcCustomAspectRatio == 178)
+				PresetIndex = 3;
+			else if(g_Config.m_FcCustomAspectRatio == 160)
+				PresetIndex = 4;
+			else if(g_Config.m_FcCustomAspectRatio == 235)
+				PresetIndex = 5;
 			const int NewPresetIndex = Ui()->DoDropDown(&DropDownRect, PresetIndex, s_AspectRatioPresetNames.data(), s_AspectRatioPresetNames.size(), s_AspectRatioPresetState);
 			if(NewPresetIndex >= 0 && NewPresetIndex != PresetIndex)
 			{
 				switch(NewPresetIndex)
 				{
-				case 0: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 125); break;
-				case 1: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 133); break;
-				case 2: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 150); break;
-				case 3: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 178); break;
-				case 4: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 160); break;
-				case 5: ApplyAspectRatioSetting("tc_custom_aspect_ratio", 235); break;
+				case 0: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 125); break;
+				case 1: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 133); break;
+				case 2: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 150); break;
+				case 3: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 178); break;
+				case 4: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 160); break;
+				case 5: ApplyAspectRatioSetting("fc_custom_aspect_ratio", 235); break;
 				}
 			}
 		}
 	}
-	else if(g_Config.m_TcCustomAspectRatioMode == 2)
+	else if(g_Config.m_FcCustomAspectRatioMode == 2)
 	{
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		CUIRect NumRect, DenRect;
@@ -1178,11 +1174,11 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		NumRect.VSplitLeft(100.0f, &Label, &NumRect);
 		Ui()->DoLabel(&Label, "Width (num)", FontSize, TEXTALIGN_ML);
 		static CLineInput s_AspectRatioNumInput;
-		s_AspectRatioNumInput.SetBuffer(g_Config.m_TcCustomAspectRatioNumStr, sizeof(g_Config.m_TcCustomAspectRatioNumStr));
+		s_AspectRatioNumInput.SetBuffer(g_Config.m_FcCustomAspectRatioNumStr, sizeof(g_Config.m_FcCustomAspectRatioNumStr));
 		s_AspectRatioNumInput.SetEmptyText("16");
 		if(Ui()->DoEditBox(&s_AspectRatioNumInput, &NumRect, EditBoxFontSize))
 		{
-			const int Num = str_toint(g_Config.m_TcCustomAspectRatioNumStr);
+			const int Num = str_toint(g_Config.m_FcCustomAspectRatioNumStr);
 			if(Num > 0)
 				ApplyAspectRatioSetting("tc_custom_aspect_ratio_num", Num);
 		}
@@ -1192,11 +1188,11 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		DenRect.VSplitLeft(100.0f, &Label, &DenRect);
 		Ui()->DoLabel(&Label, "Height (den)", FontSize, TEXTALIGN_ML);
 		static CLineInput s_AspectRatioDenInput;
-		s_AspectRatioDenInput.SetBuffer(g_Config.m_TcCustomAspectRatioDenStr, sizeof(g_Config.m_TcCustomAspectRatioDenStr));
+		s_AspectRatioDenInput.SetBuffer(g_Config.m_FcCustomAspectRatioDenStr, sizeof(g_Config.m_FcCustomAspectRatioDenStr));
 		s_AspectRatioDenInput.SetEmptyText("9");
 		if(Ui()->DoEditBox(&s_AspectRatioDenInput, &DenRect, EditBoxFontSize))
 		{
-			const int Den = str_toint(g_Config.m_TcCustomAspectRatioDenStr);
+			const int Den = str_toint(g_Config.m_FcCustomAspectRatioDenStr);
 			if(Den > 0)
 				ApplyAspectRatioSetting("tc_custom_aspect_ratio_den", Den);
 		}
@@ -1213,9 +1209,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Column.HSplitTop(LineSize, &DropDownRect, &Column);
 		DropDownRect.VSplitLeft(100.0f, &Label, &DropDownRect);
 		Ui()->DoLabel(&Label, "Apply to", FontSize, TEXTALIGN_ML);
-		const int NewApplyMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCustomAspectRatioApplyMode, s_AspectRatioApplyModeNames.data(), s_AspectRatioApplyModeNames.size(), s_AspectRatioApplyModeState);
-		if(NewApplyMode != g_Config.m_TcCustomAspectRatioApplyMode)
-			ApplyAspectRatioSetting("tc_custom_aspect_ratio_apply_mode", NewApplyMode);
+		const int NewApplyMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCustomAspectRatioApplyMode, s_AspectRatioApplyModeNames.data(), s_AspectRatioApplyModeNames.size(), s_AspectRatioApplyModeState);
+		if(NewApplyMode != g_Config.m_FcCustomAspectRatioApplyMode)
+			ApplyAspectRatioSetting("fc_custom_aspect_ratio_apply_mode", NewApplyMode);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1230,16 +1226,16 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Flying Name Plates"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFlyingNamePlates, TCLocalize("Flying name plates (kites)"), &g_Config.m_TcFlyingNamePlates, &Column, LineSize);
-	if(g_Config.m_TcFlyingNamePlates)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFlyingNamePlates, TCLocalize("Flying name plates (kites)"), &g_Config.m_FcFlyingNamePlates, &Column, LineSize);
+	if(g_Config.m_FcFlyingNamePlates)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFlyingNamePlatesHideLine, TCLocalize("Hide the kite line"), &g_Config.m_TcFlyingNamePlatesHideLine, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFlyingNamePlatesHideLine, TCLocalize("Hide the kite line"), &g_Config.m_FcFlyingNamePlatesHideLine, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcFlyingNamePlatesLift, &g_Config.m_TcFlyingNamePlatesLift, &Button, TCLocalize("Lift above player"), 0, 120);
+		Ui()->DoScrollbarOption(&g_Config.m_FcFlyingNamePlatesLift, &g_Config.m_FcFlyingNamePlatesLift, &Button, TCLocalize("Lift above player"), 0, 120);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcFlyingNamePlatesDrag, &g_Config.m_TcFlyingNamePlatesDrag, &Button, TCLocalize("Movement drag"), 0, 200);
+		Ui()->DoScrollbarOption(&g_Config.m_FcFlyingNamePlatesDrag, &g_Config.m_FcFlyingNamePlatesDrag, &Button, TCLocalize("Movement drag"), 0, 200);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcFlyingNamePlatesFollow, &g_Config.m_TcFlyingNamePlatesFollow, &Button, TCLocalize("Follow speed"), 1, 100);
+		Ui()->DoScrollbarOption(&g_Config.m_FcFlyingNamePlatesFollow, &g_Config.m_FcFlyingNamePlatesFollow, &Button, TCLocalize("Follow speed"), 1, 100);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1399,16 +1395,16 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Performance"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHighProcessPriority, TCLocalize("High DDNet Process Priority"), &g_Config.m_TcHighProcessPriority, &Column, LineSize);
-	GameClient()->m_TClient.SetDDNetProcessPriority(g_Config.m_TcHighProcessPriority);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDiscordNormalProcessPriority, TCLocalize("Lower Discords Process Priority"), &g_Config.m_TcDiscordNormalProcessPriority, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcVramFallback, TCLocalize("Load textures into system RAM when VRAM is full"), &g_Config.m_TcVramFallback, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHighProcessPriority, TCLocalize("High DDNet Process Priority"), &g_Config.m_FcHighProcessPriority, &Column, LineSize);
+	GameClient()->m_TClient.SetDDNetProcessPriority(g_Config.m_FcHighProcessPriority);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDiscordNormalProcessPriority, TCLocalize("Lower Discords Process Priority"), &g_Config.m_FcDiscordNormalProcessPriority, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcVramFallback, TCLocalize("Load textures into system RAM when VRAM is full"), &g_Config.m_FcVramFallback, &Column, LineSize);
 	Column.HSplitTop(LineSize, &Button, &Column);
-	DoSliderWithScaledValue(&g_Config.m_TcTextureMaxSize, &g_Config.m_TcTextureMaxSize, &Button, TCLocalize("Max texture size (0 = off)"), 0, 8192, 256, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "px");
+	DoSliderWithScaledValue(&g_Config.m_FcTextureMaxSize, &g_Config.m_FcTextureMaxSize, &Button, TCLocalize("Max texture size (0 = off)"), 0, 8192, 256, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "px");
 	Column.HSplitTop(LineSize, &Button, &Column);
-	DoSliderWithScaledValue(&g_Config.m_TcVramLimit, &g_Config.m_TcVramLimit, &Button, TCLocalize("VRAM limit (0 = off)"), 0, 32768, 512, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "MiB");
+	DoSliderWithScaledValue(&g_Config.m_FcVramLimit, &g_Config.m_FcVramLimit, &Button, TCLocalize("VRAM limit (0 = off)"), 0, 32768, 512, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "MiB");
 	Column.HSplitTop(LineSize, &Button, &Column);
-	DoSliderWithScaledValue(&g_Config.m_TcRamLimit, &g_Config.m_TcRamLimit, &Button, TCLocalize("RAM limit (0 = off)"), 0, 65536, 512, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "MiB");
+	DoSliderWithScaledValue(&g_Config.m_FcRamLimit, &g_Config.m_FcRamLimit, &Button, TCLocalize("RAM limit (0 = off)"), 0, 65536, 512, &CUi::ms_LinearScrollbarScale, CUi::SCROLLBAR_OPTION_NOCLAMPVALUE | SCROLLBAR_OPTION_REAL_VALUE, "MiB");
 
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 
@@ -1422,7 +1418,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Ui()->DoLabel(&Label, TCLocalize("Discord Rich Presence"), HeadlineFontSize, TEXTALIGN_ML);
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDiscordRPC, TCLocalize("Show Fusion Client in your Discord profile"), &g_Config.m_TcDiscordRPC, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDiscordRPC, TCLocalize("Show Fusion Client in your Discord profile"), &g_Config.m_FcDiscordRPC, &Column, LineSize);
 
 		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 	}
@@ -1435,8 +1431,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Info"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcInfoVram, TCLocalize("Show VRAM and RAM usage"), &g_Config.m_TcInfoVram, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcInfoTextures, TCLocalize("Show loaded map textures"), &g_Config.m_TcInfoTextures, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcInfoVram, TCLocalize("Show VRAM and RAM usage"), &g_Config.m_FcInfoVram, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcInfoTextures, TCLocalize("Show loaded map textures"), &g_Config.m_FcInfoTextures, &Column, LineSize);
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 
 	}
@@ -1552,9 +1548,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Camera"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 	const bool CameraAllowed = GameClient()->IsCameraAllowedServer();
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothRespawnCamera, TCLocalize("Smooth camera flight after respawn"), &g_Config.m_TcSmoothRespawnCamera, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothCameraTeleport, TCLocalize("Smooth camera flight after teleport"), &g_Config.m_TcSmoothCameraTeleport, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothCameraSpec, TCLocalize("Smooth camera flight on /spec and /pause"), &g_Config.m_TcSmoothCameraSpec, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothRespawnCamera, TCLocalize("Smooth camera flight after respawn"), &g_Config.m_FcSmoothRespawnCamera, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothCameraTeleport, TCLocalize("Smooth camera flight after teleport"), &g_Config.m_FcSmoothCameraTeleport, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothCameraSpec, TCLocalize("Smooth camera flight on /spec and /pause"), &g_Config.m_FcSmoothCameraSpec, &Column, LineSize);
 	if(!CameraAllowed)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
@@ -1572,9 +1568,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Above/Below Player"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNotifyWhenAbovePosPlayer, TCLocalize("Notify when above player"), &g_Config.m_TcNotifyWhenAbovePosPlayer, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNotifyWhenSamePosPlayer, TCLocalize("Notify when same pos as player"), &g_Config.m_TcNotifyWhenSamePosPlayer, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNotifyWhenBelowPosPlayer, TCLocalize("Notify when below player"), &g_Config.m_TcNotifyWhenBelowPosPlayer, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNotifyWhenAbovePosPlayer, TCLocalize("Notify when above player"), &g_Config.m_FcNotifyWhenAbovePosPlayer, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNotifyWhenSamePosPlayer, TCLocalize("Notify when same pos as player"), &g_Config.m_FcNotifyWhenSamePosPlayer, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNotifyWhenBelowPosPlayer, TCLocalize("Notify when below player"), &g_Config.m_FcNotifyWhenBelowPosPlayer, &Column, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAboveBelowWallCheck, TCLocalize("Only when no wall between you"), &g_Config.m_FcAboveBelowWallCheck, &Column, LineSize);
 	Column.HSplitTop(LineSize, &Button, &Column);
 	{
@@ -1583,11 +1579,11 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Ui()->DoLabel(&EditLabel, TCLocalize("Horizontal offset (1/100 tile):"), FontSize, TEXTALIGN_ML);
 		static CLineInputNumber s_AboveBelowSkew;
 		if(!s_AboveBelowSkew.IsActive())
-			s_AboveBelowSkew.SetInteger(g_Config.m_TcAboveBelowSkew);
+			s_AboveBelowSkew.SetInteger(g_Config.m_FcAboveBelowSkew);
 		if(Ui()->DoEditBox(&s_AboveBelowSkew, &EditBox, FontSize))
 		{
 			const int Value = std::clamp(s_AboveBelowSkew.GetInteger(), 0, 128);
-			g_Config.m_TcAboveBelowSkew = Value;
+			g_Config.m_FcAboveBelowSkew = Value;
 		}
 	}
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1744,9 +1740,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Cursor Trail"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCursorTrail, TCLocalize("Enable cursor trail"), &g_Config.m_TcCursorTrail, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCursorTrail, TCLocalize("Enable cursor trail"), &g_Config.m_FcCursorTrail, &Column, LineSize);
 
-	if(g_Config.m_TcCursorTrail)
+	if(g_Config.m_FcCursorTrail)
 	{
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -1759,7 +1755,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(150.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Trail mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcCursorTrailMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCursorTrailMode, s_TrailModeNames.data(), s_TrailModeNames.size(), s_TrailModeState);
+			g_Config.m_FcCursorTrailMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCursorTrailMode, s_TrailModeNames.data(), s_TrailModeNames.size(), s_TrailModeState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -1772,28 +1768,28 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(150.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Trail color"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcCursorTrailColorMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCursorTrailColorMode, s_ColorModeNames.data(), s_ColorModeNames.size(), s_ColorModeState);
+			g_Config.m_FcCursorTrailColorMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCursorTrailColorMode, s_ColorModeNames.data(), s_ColorModeNames.size(), s_ColorModeState);
 		}
-		if(g_Config.m_TcCursorTrailColorMode == 0)
+		if(g_Config.m_FcCursorTrailColorMode == 0)
 		{
 			Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 			static CButtonContainer s_TrailColorId;
 			ColorRGBA TrailColorDefault(1.0f, 1.0f, 1.0f, 1.0f);
-			DoLine_ColorPicker(&s_TrailColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Static color"), &g_Config.m_TcCursorTrailColor, TrailColorDefault, false, nullptr, true);
+			DoLine_ColorPicker(&s_TrailColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Static color"), &g_Config.m_FcCursorTrailColor, TrailColorDefault, false, nullptr, true);
 		}
-		if(g_Config.m_TcCursorTrailColorMode == 2)
+		if(g_Config.m_FcCursorTrailColorMode == 2)
 		{
 			Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 			static CButtonContainer s_TrailColor1Id, s_TrailColor2Id;
 			ColorRGBA TrailColorDefault(1.0f, 1.0f, 1.0f, 1.0f);
-			DoLine_ColorPicker(&s_TrailColor1Id, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gradient color 1"), &g_Config.m_TcCursorTrailColor, TrailColorDefault, false, nullptr, true);
-			DoLine_ColorPicker(&s_TrailColor2Id, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gradient color 2"), &g_Config.m_TcCursorTrailColor2, TrailColorDefault, false, nullptr, true);
+			DoLine_ColorPicker(&s_TrailColor1Id, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gradient color 1"), &g_Config.m_FcCursorTrailColor, TrailColorDefault, false, nullptr, true);
+			DoLine_ColorPicker(&s_TrailColor2Id, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gradient color 2"), &g_Config.m_FcCursorTrailColor2, TrailColorDefault, false, nullptr, true);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCursorTrailFade, TCLocalize("Fade trail alpha"), &g_Config.m_TcCursorTrailFade, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCursorTrailFade, TCLocalize("Fade trail alpha"), &g_Config.m_FcCursorTrailFade, &Column, LineSize);
 		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcCursorTrailLength, &g_Config.m_TcCursorTrailLength, &Button, TCLocalize("Trail length"), 50, 5000, &CUi::ms_LinearScrollbarScale, 0, "ms");
+		Ui()->DoScrollbarOption(&g_Config.m_FcCursorTrailLength, &g_Config.m_FcCursorTrailLength, &Button, TCLocalize("Trail length"), 50, 5000, &CUi::ms_LinearScrollbarScale, 0, "ms");
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1942,13 +1938,13 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Keystrokes"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcKeystrokes, TCLocalize("Show keystrokes"), &g_Config.m_TcKeystrokes, &Column, LineSize);
-	if(g_Config.m_TcKeystrokes)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcKeystrokes, TCLocalize("Show keystrokes"), &g_Config.m_FcKeystrokes, &Column, LineSize);
+	if(g_Config.m_FcKeystrokes)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcKeystrokesOpacity, &g_Config.m_TcKeystrokesOpacity, &Button, TCLocalize("Pressed key opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcKeystrokesOpacity, &g_Config.m_FcKeystrokesOpacity, &Button, TCLocalize("Pressed key opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcKeystrokesCps, TCLocalize("Show CPS (LMB / RMB)"), &g_Config.m_TcKeystrokesCps, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcKeystrokesCps, TCLocalize("Show CPS (LMB / RMB)"), &g_Config.m_FcKeystrokesCps, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -1963,8 +1959,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Finish Prediction"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFinishPrediction, TCLocalize("Show finish prediction"), &g_Config.m_TcFinishPrediction, &Column, LineSize);
-	if(g_Config.m_TcFinishPrediction)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFinishPrediction, TCLocalize("Show finish prediction"), &g_Config.m_FcFinishPrediction, &Column, LineSize);
+	if(g_Config.m_FcFinishPrediction)
 	{
 		{
 			static std::vector<const char *> s_FinishPredTimeModeNames;
@@ -1976,7 +1972,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Time mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcFinishPredictionTimeMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcFinishPredictionTimeMode, s_FinishPredTimeModeNames.data(), s_FinishPredTimeModeNames.size(), s_FinishPredTimeModeState);
+			g_Config.m_FcFinishPredictionTimeMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcFinishPredictionTimeMode, s_FinishPredTimeModeNames.data(), s_FinishPredTimeModeNames.size(), s_FinishPredTimeModeState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -1989,15 +1985,15 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Speed source"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcFinishPredictionSpeedMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcFinishPredictionSpeedMode, s_FinishPredSpeedNames.data(), s_FinishPredSpeedNames.size(), s_FinishPredSpeedState);
+			g_Config.m_FcFinishPredictionSpeedMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcFinishPredictionSpeedMode, s_FinishPredSpeedNames.data(), s_FinishPredSpeedNames.size(), s_FinishPredSpeedState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcFinishPredictionSmooth, &g_Config.m_TcFinishPredictionSmooth, &Button, TCLocalize("Smoothing"), 0, 95, &CUi::ms_LinearScrollbarScale, 0, "%");
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFinishPredictionShowTime, TCLocalize("Show the time"), &g_Config.m_TcFinishPredictionShowTime, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFinishPredictionShowMillis, TCLocalize("Show milliseconds"), &g_Config.m_TcFinishPredictionShowMillis, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFinishPredictionShowPercent, TCLocalize("Show progress percentage"), &g_Config.m_TcFinishPredictionShowPercent, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFinishPredictionShowAlways, TCLocalize("Also before the race starts"), &g_Config.m_TcFinishPredictionShowAlways, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcFinishPredictionSmooth, &g_Config.m_FcFinishPredictionSmooth, &Button, TCLocalize("Smoothing"), 0, 95, &CUi::ms_LinearScrollbarScale, 0, "%");
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFinishPredictionShowTime, TCLocalize("Show the time"), &g_Config.m_FcFinishPredictionShowTime, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFinishPredictionShowMillis, TCLocalize("Show milliseconds"), &g_Config.m_FcFinishPredictionShowMillis, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFinishPredictionShowPercent, TCLocalize("Show progress percentage"), &g_Config.m_FcFinishPredictionShowPercent, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFinishPredictionShowAlways, TCLocalize("Also before the race starts"), &g_Config.m_FcFinishPredictionShowAlways, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2012,14 +2008,14 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Jelly Tee"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcJellyTee, TCLocalize("Enable jelly tee deformation"), &g_Config.m_TcJellyTee, &Column, LineSize);
-	if(g_Config.m_TcJellyTee)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcJellyTee, TCLocalize("Enable jelly tee deformation"), &g_Config.m_FcJellyTee, &Column, LineSize);
+	if(g_Config.m_FcJellyTee)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcJellyTeeStrength, &g_Config.m_TcJellyTeeStrength, &Button, TCLocalize("Strength"), 0, 1000, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcJellyTeeStrength, &g_Config.m_FcJellyTeeStrength, &Button, TCLocalize("Strength"), 0, 1000, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcJellyTeeDuration, &g_Config.m_TcJellyTeeDuration, &Button, TCLocalize("Duration"), 1, 500);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcJellyTeeOthers, TCLocalize("Apply to other players"), &g_Config.m_TcJellyTeeOthers, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcJellyTeeDuration, &g_Config.m_FcJellyTeeDuration, &Button, TCLocalize("Duration"), 1, 500);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcJellyTeeOthers, TCLocalize("Apply to other players"), &g_Config.m_FcJellyTeeOthers, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2034,9 +2030,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Tee Breathing"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcTeeBreathing, TCLocalize("Breathe while standing still"), &g_Config.m_TcTeeBreathing, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcTeeBreathing, TCLocalize("Breathe while standing still"), &g_Config.m_FcTeeBreathing, &Column, LineSize);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcTeeBreathingOthers, TCLocalize("Apply to other players"), &g_Config.m_TcTeeBreathingOthers, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcTeeBreathingOthers, TCLocalize("Apply to other players"), &g_Config.m_FcTeeBreathingOthers, &Column, LineSize);
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
@@ -2050,12 +2046,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Tee Hitbox"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcShowHitBox, TCLocalize("Show my hitbox"), &g_Config.m_TcShowHitBox, &Column, LineSize);
-	if(g_Config.m_TcShowHitBox)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcShowHitBox, TCLocalize("Show my hitbox"), &g_Config.m_FcShowHitBox, &Column, LineSize);
+	if(g_Config.m_FcShowHitBox)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcShowHitBoxOthers, TCLocalize("Show on other players"), &g_Config.m_TcShowHitBoxOthers, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcShowHitBoxOthers, TCLocalize("Show on other players"), &g_Config.m_FcShowHitBoxOthers, &Column, LineSize);
 		static CButtonContainer s_ShowHitBoxColorId;
-		DoLine_ColorPicker(&s_ShowHitBoxColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Hitbox color"), &g_Config.m_TcShowHitBoxColor, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_ShowHitBoxColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Hitbox color"), &g_Config.m_FcShowHitBoxColor, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2084,115 +2080,115 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		int HookStyleIndex = 0;
 		for(int HookStyle = 0; HookStyle < (int)(sizeof(s_aHookStyleValues) / sizeof(s_aHookStyleValues[0])); HookStyle++)
 		{
-			if(s_aHookStyleValues[HookStyle] == g_Config.m_TcHookStyle)
+			if(s_aHookStyleValues[HookStyle] == g_Config.m_FcHookStyle)
 				HookStyleIndex = HookStyle;
 		}
 		HookStyleIndex = Ui()->DoDropDown(&DropDownRect, HookStyleIndex, s_HookStyleNames.data(), s_HookStyleNames.size(), s_HookStyleState);
-		g_Config.m_TcHookStyle = s_aHookStyleValues[std::clamp(HookStyleIndex, 0, (int)(sizeof(s_aHookStyleValues) / sizeof(s_aHookStyleValues[0])) - 1)];
+		g_Config.m_FcHookStyle = s_aHookStyleValues[std::clamp(HookStyleIndex, 0, (int)(sizeof(s_aHookStyleValues) / sizeof(s_aHookStyleValues[0])) - 1)];
 	}
 
 	Column.HSplitTop(LineSize, &Button, &Column);
-	Ui()->DoScrollbarOption(&g_Config.m_TcHookSize, &g_Config.m_TcHookSize, &Button, TCLocalize("Size"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+	Ui()->DoScrollbarOption(&g_Config.m_FcHookSize, &g_Config.m_FcHookSize, &Button, TCLocalize("Size"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 	Column.HSplitTop(LineSize, &Button, &Column);
-	Ui()->DoScrollbarOption(&g_Config.m_TcHookChargeTime, &g_Config.m_TcHookChargeTime, &Button, TCLocalize("Grow time"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+	Ui()->DoScrollbarOption(&g_Config.m_FcHookChargeTime, &g_Config.m_FcHookChargeTime, &Button, TCLocalize("Grow time"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookRope, TCLocalize("Style the hook rope"), &g_Config.m_TcHookRope, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookRings, TCLocalize("Ring effects"), &g_Config.m_TcHookRings, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookRope, TCLocalize("Style the hook rope"), &g_Config.m_FcHookRope, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookRings, TCLocalize("Ring effects"), &g_Config.m_FcHookRings, &Column, LineSize);
 
-	if(g_Config.m_TcHookStyle == 1)
+	if(g_Config.m_FcHookStyle == 1)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookWindEye, TCLocalize("Eye"), &g_Config.m_TcHookWindEye, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookWindEye, TCLocalize("Eye"), &g_Config.m_FcHookWindEye, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookWindSpin, &g_Config.m_TcHookWindSpin, &Button, TCLocalize("Spin speed"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookWindSpin, &g_Config.m_FcHookWindSpin, &Button, TCLocalize("Spin speed"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookWindOpacity, &g_Config.m_TcHookWindOpacity, &Button, TCLocalize("Wind opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookWindOpacity, &g_Config.m_FcHookWindOpacity, &Button, TCLocalize("Wind opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookWindThickness, &g_Config.m_TcHookWindThickness, &Button, TCLocalize("Line thickness"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookWindThickness, &g_Config.m_FcHookWindThickness, &Button, TCLocalize("Line thickness"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookWindLeafAmount, &g_Config.m_TcHookWindLeafAmount, &Button, TCLocalize("Leaves"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookWindLeafAmount, &g_Config.m_FcHookWindLeafAmount, &Button, TCLocalize("Leaves"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookWindDust, &g_Config.m_TcHookWindDust, &Button, TCLocalize("Dust"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookWindBurst, TCLocalize("Grab gust"), &g_Config.m_TcHookWindBurst, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookWindDust, &g_Config.m_FcHookWindDust, &Button, TCLocalize("Dust"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookWindBurst, TCLocalize("Grab gust"), &g_Config.m_FcHookWindBurst, &Column, LineSize);
 		static CButtonContainer s_HookWindColorId;
-		DoLine_ColorPicker(&s_HookWindColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Wind color"), &g_Config.m_TcHookWindColor, ColorRGBA(0.75f, 0.85f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookWindColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Wind color"), &g_Config.m_FcHookWindColor, ColorRGBA(0.75f, 0.85f, 1.0f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 2)
+	else if(g_Config.m_FcHookStyle == 2)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookHoleDisk, TCLocalize("Disk"), &g_Config.m_TcHookHoleDisk, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookHoleDisk, TCLocalize("Disk"), &g_Config.m_FcHookHoleDisk, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookHoleStreaks, &g_Config.m_TcHookHoleStreaks, &Button, TCLocalize("Matter"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookHoleStreaks, &g_Config.m_FcHookHoleStreaks, &Button, TCLocalize("Matter"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookHoleSpin, &g_Config.m_TcHookHoleSpin, &Button, TCLocalize("Spin"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookHoleSpin, &g_Config.m_FcHookHoleSpin, &Button, TCLocalize("Spin"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookHoleColorId;
-		DoLine_ColorPicker(&s_HookHoleColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Disk color"), &g_Config.m_TcHookHoleColor, ColorRGBA(0.65f, 0.35f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookHoleColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Disk color"), &g_Config.m_FcHookHoleColor, ColorRGBA(0.65f, 0.35f, 1.0f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 3)
+	else if(g_Config.m_FcHookStyle == 3)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookMagicRunes, TCLocalize("Runes"), &g_Config.m_TcHookMagicRunes, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookMagicRunes, TCLocalize("Runes"), &g_Config.m_FcHookMagicRunes, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookMagicSparkles, &g_Config.m_TcHookMagicSparkles, &Button, TCLocalize("Sparkles"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookMagicSparkles, &g_Config.m_FcHookMagicSparkles, &Button, TCLocalize("Sparkles"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookMagicSpin, &g_Config.m_TcHookMagicSpin, &Button, TCLocalize("Spin"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookMagicSpin, &g_Config.m_FcHookMagicSpin, &Button, TCLocalize("Spin"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookMagicColorId;
-		DoLine_ColorPicker(&s_HookMagicColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Spell color"), &g_Config.m_TcHookMagicColor, ColorRGBA(0.45f, 0.85f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookMagicColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Spell color"), &g_Config.m_FcHookMagicColor, ColorRGBA(0.45f, 0.85f, 1.0f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 4)
+	else if(g_Config.m_FcHookStyle == 4)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookFireSmoke, TCLocalize("Smoke"), &g_Config.m_TcHookFireSmoke, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookFireSmoke, TCLocalize("Smoke"), &g_Config.m_FcHookFireSmoke, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFireEmbers, &g_Config.m_TcHookFireEmbers, &Button, TCLocalize("Embers"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFireEmbers, &g_Config.m_FcHookFireEmbers, &Button, TCLocalize("Embers"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFireIntensity, &g_Config.m_TcHookFireIntensity, &Button, TCLocalize("Power"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFireIntensity, &g_Config.m_FcHookFireIntensity, &Button, TCLocalize("Power"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookFireColorId;
-		DoLine_ColorPicker(&s_HookFireColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Fire color"), &g_Config.m_TcHookFireColor, ColorRGBA(1.0f, 0.5f, 0.15f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookFireColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Fire color"), &g_Config.m_FcHookFireColor, ColorRGBA(1.0f, 0.5f, 0.15f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 6)
+	else if(g_Config.m_FcHookStyle == 6)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookRainbowRays, TCLocalize("Rays"), &g_Config.m_TcHookRainbowRays, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookRainbowRays, TCLocalize("Rays"), &g_Config.m_FcHookRainbowRays, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookRainbowGlitter, &g_Config.m_TcHookRainbowGlitter, &Button, TCLocalize("Glitter"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookRainbowGlitter, &g_Config.m_FcHookRainbowGlitter, &Button, TCLocalize("Glitter"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookRainbowWidth, &g_Config.m_TcHookRainbowWidth, &Button, TCLocalize("Ribbon width"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookRainbowWidth, &g_Config.m_FcHookRainbowWidth, &Button, TCLocalize("Ribbon width"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookRainbowSpeed, &g_Config.m_TcHookRainbowSpeed, &Button, TCLocalize("Flow"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookRainbowSpeed, &g_Config.m_FcHookRainbowSpeed, &Button, TCLocalize("Flow"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 	}
-	else if(g_Config.m_TcHookStyle == 7)
+	else if(g_Config.m_FcHookStyle == 7)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookBoltArc, &g_Config.m_TcHookBoltArc, &Button, TCLocalize("Wall arcs"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookBoltArc, &g_Config.m_FcHookBoltArc, &Button, TCLocalize("Wall arcs"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookBoltBranches, &g_Config.m_TcHookBoltBranches, &Button, TCLocalize("Forks"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookBoltBranches, &g_Config.m_FcHookBoltBranches, &Button, TCLocalize("Forks"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookBoltJitter, &g_Config.m_TcHookBoltJitter, &Button, TCLocalize("Jitter"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookBoltJitter, &g_Config.m_FcHookBoltJitter, &Button, TCLocalize("Jitter"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookBoltSparks, &g_Config.m_TcHookBoltSparks, &Button, TCLocalize("Sparks"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookBoltSparks, &g_Config.m_FcHookBoltSparks, &Button, TCLocalize("Sparks"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookBoltColorId;
-		DoLine_ColorPicker(&s_HookBoltColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Lightning color"), &g_Config.m_TcHookBoltColor, ColorRGBA(0.6f, 0.8f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookBoltColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Lightning color"), &g_Config.m_FcHookBoltColor, ColorRGBA(0.6f, 0.8f, 1.0f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 8)
+	else if(g_Config.m_FcHookStyle == 8)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookTentacleSuckers, TCLocalize("Suckers"), &g_Config.m_TcHookTentacleSuckers, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookTentacleSuckers, TCLocalize("Suckers"), &g_Config.m_FcHookTentacleSuckers, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookTentacleWaves, &g_Config.m_TcHookTentacleWaves, &Button, TCLocalize("Writhing"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookTentacleWaves, &g_Config.m_FcHookTentacleWaves, &Button, TCLocalize("Writhing"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookTentacleThickness, &g_Config.m_TcHookTentacleThickness, &Button, TCLocalize("Thickness"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookTentacleThickness, &g_Config.m_FcHookTentacleThickness, &Button, TCLocalize("Thickness"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookTentacleSlime, &g_Config.m_TcHookTentacleSlime, &Button, TCLocalize("Slime"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookTentacleSlime, &g_Config.m_FcHookTentacleSlime, &Button, TCLocalize("Slime"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookTentacleColorId;
-		DoLine_ColorPicker(&s_HookTentacleColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Flesh color"), &g_Config.m_TcHookTentacleColor, ColorRGBA(0.85f, 0.4f, 0.55f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookTentacleColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Flesh color"), &g_Config.m_FcHookTentacleColor, ColorRGBA(0.85f, 0.4f, 0.55f, 1.0f), false);
 	}
-	else if(g_Config.m_TcHookStyle == 9)
+	else if(g_Config.m_FcHookStyle == 9)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFrostCrystals, &g_Config.m_TcHookFrostCrystals, &Button, TCLocalize("Crystals"), 3, 24, &CUi::ms_LinearScrollbarScale, 0, "");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFrostCrystals, &g_Config.m_FcHookFrostCrystals, &Button, TCLocalize("Crystals"), 3, 24, &CUi::ms_LinearScrollbarScale, 0, "");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFrostGrowth, &g_Config.m_TcHookFrostGrowth, &Button, TCLocalize("Growth"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFrostGrowth, &g_Config.m_FcHookFrostGrowth, &Button, TCLocalize("Growth"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFrostSnow, &g_Config.m_TcHookFrostSnow, &Button, TCLocalize("Snowfall"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFrostSnow, &g_Config.m_FcHookFrostSnow, &Button, TCLocalize("Snowfall"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHookFrostMist, &g_Config.m_TcHookFrostMist, &Button, TCLocalize("Mist"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHookFrostMist, &g_Config.m_FcHookFrostMist, &Button, TCLocalize("Mist"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_HookFrostColorId;
-		DoLine_ColorPicker(&s_HookFrostColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Frost color"), &g_Config.m_TcHookFrostColor, ColorRGBA(0.62f, 0.85f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_HookFrostColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Frost color"), &g_Config.m_FcHookFrostColor, ColorRGBA(0.62f, 0.85f, 1.0f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2207,24 +2203,24 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Hook Effects"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAirJump, TCLocalize("Air jump ring"), &g_Config.m_TcAirJump, &Column, LineSize);
-	if(g_Config.m_TcAirJump)
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAirJumpHideParticles, TCLocalize("Disable jump particles"), &g_Config.m_TcAirJumpHideParticles, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAirJump, TCLocalize("Air jump ring"), &g_Config.m_FcAirJump, &Column, LineSize);
+	if(g_Config.m_FcAirJump)
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAirJumpHideParticles, TCLocalize("Disable jump particles"), &g_Config.m_FcAirJumpHideParticles, &Column, LineSize);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHammerSlash, TCLocalize("Hammer slash"), &g_Config.m_TcHammerSlash, &Column, LineSize);
-	if(g_Config.m_TcHammerSlash)
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHammerHideParticles, TCLocalize("Disable hammer particles"), &g_Config.m_TcHammerHideParticles, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHammerSlash, TCLocalize("Hammer slash"), &g_Config.m_FcHammerSlash, &Column, LineSize);
+	if(g_Config.m_FcHammerSlash)
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHammerHideParticles, TCLocalize("Disable hammer particles"), &g_Config.m_FcHammerHideParticles, &Column, LineSize);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookTether, TCLocalize("Hook lasso"), &g_Config.m_TcHookTether, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHookLassoBox, TCLocalize("Hook box"), &g_Config.m_TcHookLassoBox, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookTether, TCLocalize("Hook lasso"), &g_Config.m_FcHookTether, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHookLassoBox, TCLocalize("Hook box"), &g_Config.m_FcHookLassoBox, &Column, LineSize);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGatheredEnergy, TCLocalize("Hook hold"), &g_Config.m_TcGatheredEnergy, &Column, LineSize);
-	if(g_Config.m_TcGatheredEnergy)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGatheredEnergy, TCLocalize("Hook hold"), &g_Config.m_FcGatheredEnergy, &Column, LineSize);
+	if(g_Config.m_FcGatheredEnergy)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGatheredEnergyAura, TCLocalize("Hold aura"), &g_Config.m_TcGatheredEnergyAura, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGatheredEnergyBurst, TCLocalize("Hold burst"), &g_Config.m_TcGatheredEnergyBurst, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGatheredEnergyAura, TCLocalize("Hold aura"), &g_Config.m_FcGatheredEnergyAura, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGatheredEnergyBurst, TCLocalize("Hold burst"), &g_Config.m_FcGatheredEnergyBurst, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcGatheredEnergyAmount, &g_Config.m_TcGatheredEnergyAmount, &Button, TCLocalize("Energy motes"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcGatheredEnergyAmount, &g_Config.m_FcGatheredEnergyAmount, &Button, TCLocalize("Energy motes"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2299,8 +2295,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Weather"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAtmosphere, TCLocalize("Enable"), &g_Config.m_TcAtmosphere, &Column, LineSize);
-	if(g_Config.m_TcAtmosphere)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAtmosphere, TCLocalize("Enable"), &g_Config.m_FcAtmosphere, &Column, LineSize);
+	if(g_Config.m_FcAtmosphere)
 	{
 		static std::vector<const char *> s_WeatherNames;
 		s_WeatherNames = {TCLocalize("Snow"), TCLocalize("Rain"), TCLocalize("Fireflies"), TCLocalize("Leaves"), TCLocalize("Sakura")};
@@ -2316,61 +2312,61 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		int WeatherIndex = 0;
 		for(int i = 0; i < NumWeatherKinds; i++)
 		{
-			if(s_aWeatherValues[i] == g_Config.m_TcWeather)
+			if(s_aWeatherValues[i] == g_Config.m_FcWeather)
 			{
 				WeatherIndex = i;
 				break;
 			}
 		}
 		WeatherIndex = std::clamp(Ui()->DoDropDown(&DropDownRect, WeatherIndex, s_WeatherNames.data(), s_WeatherNames.size(), s_WeatherState), 0, NumWeatherKinds - 1);
-		g_Config.m_TcWeather = s_aWeatherValues[WeatherIndex];
+		g_Config.m_FcWeather = s_aWeatherValues[WeatherIndex];
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcWeatherAmount, &g_Config.m_TcWeatherAmount, &Button, TCLocalize("Amount"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcWeatherAmount, &g_Config.m_FcWeatherAmount, &Button, TCLocalize("Amount"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcWeatherSize, &g_Config.m_TcWeatherSize, &Button, TCLocalize("Size"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcWeatherSize, &g_Config.m_FcWeatherSize, &Button, TCLocalize("Size"), 25, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcWeatherOpacity, &g_Config.m_TcWeatherOpacity, &Button, TCLocalize("Opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcWeatherOpacity, &g_Config.m_FcWeatherOpacity, &Button, TCLocalize("Opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-		if(g_Config.m_TcWeather == FGF_WEATHER_SNOW)
+		if(g_Config.m_FcWeather == FGF_WEATHER_SNOW)
 		{
-			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcWeatherSnowflakes, TCLocalize("Snowflakes"), &g_Config.m_TcWeatherSnowflakes, &Column, LineSize);
+			DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcWeatherSnowflakes, TCLocalize("Snowflakes"), &g_Config.m_FcWeatherSnowflakes, &Column, LineSize);
 			static CButtonContainer s_WeatherSnowColorId;
-			DoLine_ColorPicker(&s_WeatherSnowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Snow color"), &g_Config.m_TcWeatherSnowColor, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), false);
+			DoLine_ColorPicker(&s_WeatherSnowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Snow color"), &g_Config.m_FcWeatherSnowColor, ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f), false);
 		}
-		else if(g_Config.m_TcWeather == FGF_WEATHER_RAIN)
+		else if(g_Config.m_FcWeather == FGF_WEATHER_RAIN)
 		{
 			static CButtonContainer s_WeatherRainColorId;
-			DoLine_ColorPicker(&s_WeatherRainColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Rain color"), &g_Config.m_TcWeatherRainColor, ColorRGBA(0.6f, 0.8f, 1.0f, 1.0f), false);
+			DoLine_ColorPicker(&s_WeatherRainColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Rain color"), &g_Config.m_FcWeatherRainColor, ColorRGBA(0.6f, 0.8f, 1.0f, 1.0f), false);
 		}
-		else if(g_Config.m_TcWeather == FGF_WEATHER_FIREFLIES)
+		else if(g_Config.m_FcWeather == FGF_WEATHER_FIREFLIES)
 		{
 			static CButtonContainer s_WeatherFireflyColorId;
-			DoLine_ColorPicker(&s_WeatherFireflyColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Firefly color"), &g_Config.m_TcWeatherFireflyColor, ColorRGBA(1.0f, 0.9f, 0.4f, 1.0f), false);
+			DoLine_ColorPicker(&s_WeatherFireflyColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Firefly color"), &g_Config.m_FcWeatherFireflyColor, ColorRGBA(1.0f, 0.9f, 0.4f, 1.0f), false);
 		}
-		else if(g_Config.m_TcWeather == FGF_WEATHER_LEAVES)
+		else if(g_Config.m_FcWeather == FGF_WEATHER_LEAVES)
 		{
 			static CButtonContainer s_WeatherLeafColorId;
-			DoLine_ColorPicker(&s_WeatherLeafColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Leaf color"), &g_Config.m_TcWeatherLeafColor, ColorRGBA(0.26f, 0.68f, 0.16f, 1.0f), false);
+			DoLine_ColorPicker(&s_WeatherLeafColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Leaf color"), &g_Config.m_FcWeatherLeafColor, ColorRGBA(0.26f, 0.68f, 0.16f, 1.0f), false);
 		}
-		else if(g_Config.m_TcWeather == FGF_WEATHER_SAKURA)
+		else if(g_Config.m_FcWeather == FGF_WEATHER_SAKURA)
 		{
 			static CButtonContainer s_WeatherSakuraColorId;
-			DoLine_ColorPicker(&s_WeatherSakuraColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Sakura petal color"), &g_Config.m_TcWeatherSakuraColor, ColorRGBA(0.96f, 0.75f, 0.81f, 1.0f), false);
+			DoLine_ColorPicker(&s_WeatherSakuraColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Sakura petal color"), &g_Config.m_FcWeatherSakuraColor, ColorRGBA(0.96f, 0.75f, 0.81f, 1.0f), false);
 		}
 	}
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAmbientDust, TCLocalize("Ambient dust"), &g_Config.m_TcAmbientDust, &Column, LineSize);
-	if(g_Config.m_TcAmbientDust)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAmbientDust, TCLocalize("Ambient dust"), &g_Config.m_FcAmbientDust, &Column, LineSize);
+	if(g_Config.m_FcAmbientDust)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcAmbientDustAmount, &g_Config.m_TcAmbientDustAmount, &Button, TCLocalize("Amount"), 25, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcAmbientDustAmount, &g_Config.m_FcAmbientDustAmount, &Button, TCLocalize("Amount"), 25, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcAmbientDustSize, &g_Config.m_TcAmbientDustSize, &Button, TCLocalize("Size"), 25, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcAmbientDustSize, &g_Config.m_FcAmbientDustSize, &Button, TCLocalize("Size"), 25, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcAmbientDustOpacity, &g_Config.m_TcAmbientDustOpacity, &Button, TCLocalize("Opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcAmbientDustOpacity, &g_Config.m_FcAmbientDustOpacity, &Button, TCLocalize("Opacity"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_AmbientDustColorId;
-		DoLine_ColorPicker(&s_AmbientDustColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Dust color"), &g_Config.m_TcAmbientDustColor, ColorRGBA(0.8f, 0.75f, 0.6f, 1.0f), false);
+		DoLine_ColorPicker(&s_AmbientDustColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Dust color"), &g_Config.m_FcAmbientDustColor, ColorRGBA(0.8f, 0.75f, 0.6f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -2385,19 +2381,19 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("3D Sound"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcRaycastSounds, TCLocalize("Raycast 3D sounds"), &g_Config.m_TcRaycastSounds, &Column, LineSize);
-	if(g_Config.m_TcRaycastSounds)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcRaycastSounds, TCLocalize("Raycast 3D sounds"), &g_Config.m_FcRaycastSounds, &Column, LineSize);
+	if(g_Config.m_FcRaycastSounds)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcRaycastSoundsTeammates, TCLocalize("Mute teammates behind walls"), &g_Config.m_TcRaycastSoundsTeammates, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcRaycastSoundsTeammates, TCLocalize("Mute teammates behind walls"), &g_Config.m_FcRaycastSoundsTeammates, &Column, LineSize);
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcRaycastSoundsOcclusion, &g_Config.m_TcRaycastSoundsOcclusion, &Button, TCLocalize("Volume through one wall"), 5, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcRaycastSoundsOcclusion, &g_Config.m_FcRaycastSoundsOcclusion, &Button, TCLocalize("Volume through one wall"), 5, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcRaycastSoundsEcho, TCLocalize("Echo in enclosed spaces"), &g_Config.m_TcRaycastSoundsEcho, &Column, LineSize);
-		if(g_Config.m_TcRaycastSoundsEcho)
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcRaycastSoundsEcho, TCLocalize("Echo in enclosed spaces"), &g_Config.m_FcRaycastSoundsEcho, &Column, LineSize);
+		if(g_Config.m_FcRaycastSoundsEcho)
 		{
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcRaycastSoundsEchoVolume, &g_Config.m_TcRaycastSoundsEchoVolume, &Button, TCLocalize("Echo volume"), 5, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+			Ui()->DoScrollbarOption(&g_Config.m_FcRaycastSoundsEchoVolume, &g_Config.m_FcRaycastSoundsEchoVolume, &Button, TCLocalize("Echo volume"), 5, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		}
 	}
 
@@ -2726,9 +2722,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		Ui()->DoLabel(&Label, TCLocalize("Practice tags"), HeadlineFontSize, TEXTALIGN_ML);
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcPracticeTagEnabled, TCLocalize("Enable practice tags"), &g_Config.m_TcPracticeTagEnabled, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcPracticeTagEnabled, TCLocalize("Enable practice tags"), &g_Config.m_FcPracticeTagEnabled, &Column, LineSize);
 
-		if(g_Config.m_TcPracticeTagEnabled)
+		if(g_Config.m_FcPracticeTagEnabled)
 		{
 			static CUi::SDropDownState s_PracticeTagShapeDropDownState;
 			static CScrollRegion s_PracticeTagShapeDropDownScrollRegion;
@@ -2737,16 +2733,16 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &Button, &Column);
 			Button.VSplitLeft(120.0f, &Label, &Button);
 			Ui()->DoLabel(&Label, TCLocalize("Shape:"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcPracticeTagShape = Ui()->DoDropDown(&Button, g_Config.m_TcPracticeTagShape, apShapeNames, std::size(apShapeNames), s_PracticeTagShapeDropDownState);
+			g_Config.m_FcPracticeTagShape = Ui()->DoDropDown(&Button, g_Config.m_FcPracticeTagShape, apShapeNames, std::size(apShapeNames), s_PracticeTagShapeDropDownState);
 			Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 
 			static CButtonContainer s_PracticeTagColor;
-			DoLine_ColorPicker(&s_PracticeTagColor, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Column, TCLocalize("Color"), &g_Config.m_TcPracticeTagColor, ColorRGBA(1.0f, 0.0f, 0.0f), false);
+			DoLine_ColorPicker(&s_PracticeTagColor, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Column, TCLocalize("Color"), &g_Config.m_FcPracticeTagColor, ColorRGBA(1.0f, 0.0f, 0.0f), false);
 
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcPracticeTagSize, &g_Config.m_TcPracticeTagSize, &Button, TCLocalize("Size"), 4, 64);
+			Ui()->DoScrollbarOption(&g_Config.m_FcPracticeTagSize, &g_Config.m_FcPracticeTagSize, &Button, TCLocalize("Size"), 4, 64);
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcPracticeTagMaxItems, &g_Config.m_TcPracticeTagMaxItems, &Button, TCLocalize("Maximum tags on map"), 0, 2048);
+			Ui()->DoScrollbarOption(&g_Config.m_FcPracticeTagMaxItems, &g_Config.m_FcPracticeTagMaxItems, &Button, TCLocalize("Maximum tags on map"), 0, 2048);
 		}
 
 		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
@@ -2797,6 +2793,13 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Ui()->DoScrollbarOption(&g_Config.m_FcDeathTrackerMax, &g_Config.m_FcDeathTrackerMax, &Button, TCLocalize("Maximum markers on map"), 1, 128);
 		}
 
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcKillHold, TCLocalize("Kill hold (hold the kill bind instead of pressing it)"), &g_Config.m_FcKillHold, &Column, LineSize);
+		if(g_Config.m_FcKillHold)
+		{
+			Column.HSplitTop(LineSize, &Button, &Column);
+			Ui()->DoScrollbarOption(&g_Config.m_FcKillHoldMs, &g_Config.m_FcKillHoldMs, &Button, TCLocalize("Hold time"), 0, 5000, &CUi::ms_LinearScrollbarScale, 0, " ms");
+		}
+
 		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 	}
@@ -2841,8 +2844,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Automation"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAutoNotifyOnJoin, TCLocalize("Notify when a player on your list joins"), &g_Config.m_TcAutoNotifyOnJoin, &Column, LineSize);
-	if(g_Config.m_TcAutoNotifyOnJoin)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAutoNotifyOnJoin, TCLocalize("Notify when a player on your list joins"), &g_Config.m_FcAutoNotifyOnJoin, &Column, LineSize);
+	if(g_Config.m_FcAutoNotifyOnJoin)
 	{
 		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 		{
@@ -2850,7 +2853,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize + MarginExtraSmall, &Box, &Column);
 			Box.VSplitMid(&Label, &Button);
 			Ui()->DoLabel(&Label, Localize("Notify Names"), FontSize, TEXTALIGN_ML);
-			static CLineInput s_NotifyName(g_Config.m_TcAutoNotifyName, sizeof(g_Config.m_TcAutoNotifyName));
+			static CLineInput s_NotifyName(g_Config.m_FcAutoNotifyName, sizeof(g_Config.m_FcAutoNotifyName));
 			s_NotifyName.SetEmptyText(TCLocalize("Comma-separated names"));
 			Ui()->DoEditBox(&s_NotifyName, &Button, EditBoxFontSize);
 		}
@@ -2860,23 +2863,23 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize + MarginExtraSmall, &Box, &Column);
 			Box.VSplitMid(&Label, &Button);
 			Ui()->DoLabel(&Label, Localize("Notify Message"), FontSize, TEXTALIGN_ML);
-			static CLineInput s_NotifyMsg(g_Config.m_TcAutoNotifyMsg, sizeof(g_Config.m_TcAutoNotifyMsg));
+			static CLineInput s_NotifyMsg(g_Config.m_FcAutoNotifyMsg, sizeof(g_Config.m_FcAutoNotifyMsg));
 			s_NotifyMsg.SetEmptyText(TCLocalize("Message (@nick = player name)"));
 			Ui()->DoEditBox(&s_NotifyMsg, &Button, EditBoxFontSize);
 		}
 		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 	}
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNotifyOnMove, TCLocalize("Notify when your player is moved while tabbed out"), &g_Config.m_TcNotifyOnMove, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNotifyOnMove, TCLocalize("Notify when your player is moved while tabbed out"), &g_Config.m_FcNotifyOnMove, &Column, LineSize);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNotifyOnMoveInSpec, TCLocalize("Notify when moved in spec"), &g_Config.m_TcNotifyOnMoveInSpec, &Column, LineSize);
-	if(g_Config.m_TcNotifyOnMoveInSpec)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNotifyOnMoveInSpec, TCLocalize("Notify when moved in spec"), &g_Config.m_FcNotifyOnMoveInSpec, &Column, LineSize);
+	if(g_Config.m_FcNotifyOnMoveInSpec)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcTextOnMoveInSpec, TCLocalize("Show text when moved in spec"), &g_Config.m_TcTextOnMoveInSpec, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcTextOnMoveInSpec, TCLocalize("Show text when moved in spec"), &g_Config.m_FcTextOnMoveInSpec, &Column, LineSize);
 	}
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcReactBypass, TCLocalize("React to bypass (re-apply mute/war/heart on nick)"), &g_Config.m_TcReactBypass, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcReactBypass, TCLocalize("React to bypass (re-apply mute/war/heart on nick)"), &g_Config.m_FcReactBypass, &Column, LineSize);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAntiUnspectate, TCLocalize("Anti-unspectate in player (confirm inside a tee)"), &g_Config.m_TcAntiUnspectate, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcAntiUnspectate, TCLocalize("Anti-unspectate in player (confirm inside a tee)"), &g_Config.m_FcAntiUnspectate, &Column, LineSize);
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcPracticeAutoDummy, TCLocalize("Send /practice for the dummy tee automatically"), &g_Config.m_FcPracticeAutoDummy, &Column, LineSize);
 
@@ -2896,9 +2899,9 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		CUIRect Box, CheckBoxRect, MsgBox;
 		Column.HSplitTop(LineSize + MarginExtraSmall, &Box, &Column);
 		Box.VSplitLeft(140.0f, &CheckBoxRect, &MsgBox);
-		if(DoButton_CheckBox(&g_Config.m_TcNotifyOnSwitch, TCLocalize("Print message"), g_Config.m_TcNotifyOnSwitch, &CheckBoxRect))
-			g_Config.m_TcNotifyOnSwitch ^= 1;
-		static CLineInput s_SwitchMsg(g_Config.m_TcNotifyOnSwitchText, sizeof(g_Config.m_TcNotifyOnSwitchText));
+		if(DoButton_CheckBox(&g_Config.m_FcNotifyOnSwitch, TCLocalize("Print message"), g_Config.m_FcNotifyOnSwitch, &CheckBoxRect))
+			g_Config.m_FcNotifyOnSwitch ^= 1;
+		static CLineInput s_SwitchMsg(g_Config.m_FcNotifyOnSwitchText, sizeof(g_Config.m_FcNotifyOnSwitchText));
 		s_SwitchMsg.SetEmptyText(TCLocalize("Pressed button @num (@type)"));
 		Ui()->DoEditBox(&s_SwitchMsg, &MsgBox, EditBoxFontSize);
 	}
@@ -2917,30 +2920,29 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Idle Aura"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcPlayerIdleAura, TCLocalize("Show an aura around your tee when idle"), &g_Config.m_TcPlayerIdleAura, &Column, LineSize);
-	if(g_Config.m_TcPlayerIdleAura)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcPlayerIdleAura, TCLocalize("Show an aura around your tee when idle"), &g_Config.m_FcPlayerIdleAura, &Column, LineSize);
+	if(g_Config.m_FcPlayerIdleAura)
 	{
 
 		{
 			static std::vector<CButtonContainer> s_vButtonContainers = {{}, {}};
-			int Value = g_Config.m_TcIdleAuraType;
+			int Value = g_Config.m_FcIdleAuraType;
 			if(DoLine_RadioMenu(Column, TCLocalize("Idle aura style"),
 				   s_vButtonContainers,
 				   {Localize("Starfall"), Localize("Clock")},
 				   {1, 3},
 				   Value))
 			{
-				g_Config.m_TcIdleAuraType = Value;
+				g_Config.m_FcIdleAuraType = Value;
 			}
 		}
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcPlayerIdleAuraTimer, &g_Config.m_TcPlayerIdleAuraTimer, &Button, TCLocalize("Idle delay"), 2, 30, &CUi::ms_LinearScrollbarScale, 0, "s");
+		Ui()->DoScrollbarOption(&g_Config.m_FcPlayerIdleAuraTimer, &g_Config.m_FcPlayerIdleAuraTimer, &Button, TCLocalize("Idle delay"), 2, 30, &CUi::ms_LinearScrollbarScale, 0, "s");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcToggleAuraParticlesNum, &g_Config.m_TcToggleAuraParticlesNum, &Button, TCLocalize("Particle count"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "");
+		Ui()->DoScrollbarOption(&g_Config.m_FcToggleAuraParticlesNum, &g_Config.m_FcToggleAuraParticlesNum, &Button, TCLocalize("Particle count"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcToggleAuraRadius, &g_Config.m_TcToggleAuraRadius, &Button, TCLocalize("Aura radius"), 0, 600, &CUi::ms_LinearScrollbarScale, 0, "");
-
+		Ui()->DoScrollbarOption(&g_Config.m_FcToggleAuraRadius, &g_Config.m_FcToggleAuraRadius, &Button, TCLocalize("Aura radius"), 0, 600, &CUi::ms_LinearScrollbarScale, 0, "");
 	}
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 
@@ -2954,30 +2956,29 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Hover Notifications"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHoverMessage, TCLocalize("Show system messages as hover notifications"), &g_Config.m_TcHoverMessage, &Column, LineSize);
-	if(g_Config.m_TcHoverMessage)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHoverMessage, TCLocalize("Show system messages as hover notifications"), &g_Config.m_FcHoverMessage, &Column, LineSize);
+	if(g_Config.m_FcHoverMessage)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHoverOnly, TCLocalize("Only show system messages as hover (hide from chat)"), &g_Config.m_TcHoverOnly, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcHoverMessagesHistory, TCLocalize("Show hover notification history while chat is open"), &g_Config.m_TcHoverMessagesHistory, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHoverOnly, TCLocalize("Only show system messages as hover (hide from chat)"), &g_Config.m_FcHoverOnly, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcHoverMessagesHistory, TCLocalize("Show hover notification history while chat is open"), &g_Config.m_FcHoverMessagesHistory, &Column, LineSize);
 
 		{
 			static std::vector<CButtonContainer> s_vButtonContainers = {{}, {}, {}, {}};
-			int Value = g_Config.m_TcHoverPlacing;
+			int Value = g_Config.m_FcHoverPlacing;
 			if(DoLine_RadioMenu(Column, TCLocalize("Notification position"),
 				   s_vButtonContainers,
 				   {Localize("Top right"), Localize("Top left"), Localize("Bottom right"), Localize("Bottom left")},
 				   {0, 1, 2, 3},
 				   Value))
 			{
-				g_Config.m_TcHoverPlacing = Value;
+				g_Config.m_FcHoverPlacing = Value;
 			}
 		}
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHoverMessagesMaxNotifications, &g_Config.m_TcHoverMessagesMaxNotifications, &Button, TCLocalize("Max notifications"), 1, 40, &CUi::ms_LinearScrollbarScale, 0, "");
+		Ui()->DoScrollbarOption(&g_Config.m_FcHoverMessagesMaxNotifications, &g_Config.m_FcHoverMessagesMaxNotifications, &Button, TCLocalize("Max notifications"), 1, 40, &CUi::ms_LinearScrollbarScale, 0, "");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcHoverMessagesMaxHistory, &g_Config.m_TcHoverMessagesMaxHistory, &Button, TCLocalize("Max history"), 1, 40, &CUi::ms_LinearScrollbarScale, 0, "");
-
+		Ui()->DoScrollbarOption(&g_Config.m_FcHoverMessagesMaxHistory, &g_Config.m_FcHoverMessagesMaxHistory, &Button, TCLocalize("Max history"), 1, 40, &CUi::ms_LinearScrollbarScale, 0, "");
 	}
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 
@@ -2991,10 +2992,10 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Better Chat"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothChatTyping, TCLocalize("Smooth typing"), &g_Config.m_TcSmoothChatTyping, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothChatSend, TCLocalize("Smooth send"), &g_Config.m_TcSmoothChatSend, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcSmoothChatCaret, TCLocalize("Smooth caret"), &g_Config.m_TcSmoothChatCaret, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcBetterChatNoInputGap, TCLocalize("Hide the empty chat input space"), &g_Config.m_TcBetterChatNoInputGap, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothChatTyping, TCLocalize("Smooth typing"), &g_Config.m_FcSmoothChatTyping, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothChatSend, TCLocalize("Smooth send"), &g_Config.m_FcSmoothChatSend, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcSmoothChatCaret, TCLocalize("Smooth caret"), &g_Config.m_FcSmoothChatCaret, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcBetterChatNoInputGap, TCLocalize("Hide the empty chat input space"), &g_Config.m_FcBetterChatNoInputGap, &Column, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcChatLog, TCLocalize("Save chat to chatlog/ (logs older than a week are deleted)"), &g_Config.m_FcChatLog, &Column, LineSize);
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3010,37 +3011,36 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(LineSize, &Button, &Column);
 	Ui()->DoLabel(&Button, TCLocalize("Commands (/team, /w) and chatbinds (!sendpos) are never rewritten"), FontSize, TEXTALIGN_ML);
 
-	TcCollapseGroup(Column, &g_Config.m_FcUwuChat, g_Config.m_FcUwuChat, [&](CUIRect &Column)
-	{
-		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcUwuChatTeam, TCLocalize("Also rewrite team chat"), &g_Config.m_FcUwuChatTeam, &Column, LineSize);
-		Column.HSplitTop(LineSize, &Button, &Column);
+	TcCollapseGroup(Column, &g_Config.m_FcUwuChat, g_Config.m_FcUwuChat, [&](CUIRect &InnerColumn) {
+		InnerColumn.HSplitTop(MarginSmall, nullptr, &InnerColumn);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcUwuChatTeam, TCLocalize("Also rewrite team chat"), &g_Config.m_FcUwuChatTeam, &InnerColumn, LineSize);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatSoftSign, &g_Config.m_FcUwuChatSoftSign, &Button, TCLocalize("Soft sign after a final consonant"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatWords, &g_Config.m_FcUwuChatWords, &Button, TCLocalize("Insert a pet word"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatEmotes, &g_Config.m_FcUwuChatEmotes, &Button, TCLocalize("Emote on inserted words"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatEnd, &g_Config.m_FcUwuChatEnd, &Button, TCLocalize("Emote at the end of the message"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatStutter, &g_Config.m_FcUwuChatStutter, &Button, TCLocalize("Stutter the first letter"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatDouble, &g_Config.m_FcUwuChatDouble, &Button, TCLocalize("Duplicate a random letter"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatVowels, &g_Config.m_FcUwuChatVowels, &Button, TCLocalize("Shift vowels"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoScrollbarOption(&g_Config.m_FcUwuChatConsonants, &g_Config.m_FcUwuChatConsonants, &Button, TCLocalize("Shift consonants"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(MarginSmall, nullptr, &InnerColumn);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoLabel(&Button, TCLocalize("Pet words (space or comma separated):"), FontSize, TEXTALIGN_ML);
-		Column.HSplitTop(LineSize + MarginExtraSmall, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize + MarginExtraSmall, &Button, &InnerColumn);
 		static CLineInput s_UwuWordList(g_Config.m_FcUwuChatWordList, sizeof(g_Config.m_FcUwuChatWordList));
 		Ui()->DoEditBox(&s_UwuWordList, &Button, EditBoxFontSize);
-		Column.HSplitTop(MarginSmall, nullptr, &Column);
-		Column.HSplitTop(LineSize, &Button, &Column);
+		InnerColumn.HSplitTop(MarginSmall, nullptr, &InnerColumn);
+		InnerColumn.HSplitTop(LineSize, &Button, &InnerColumn);
 		Ui()->DoLabel(&Button, TCLocalize("Emotes (space or comma separated):"), FontSize, TEXTALIGN_ML);
-		Column.HSplitTop(LineSize + MarginExtraSmall, &Button, &Column);
+		InnerColumn.HSplitTop(LineSize + MarginExtraSmall, &Button, &InnerColumn);
 		static CLineInput s_UwuEmoteList(g_Config.m_FcUwuChatEmoteList, sizeof(g_Config.m_FcUwuChatEmoteList));
 		Ui()->DoEditBox(&s_UwuEmoteList, &Button, EditBoxFontSize);
 	});
@@ -3059,10 +3059,10 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Lyrics"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLyrics, TCLocalize("Lyrics on the map"), &g_Config.m_TcLyrics, &Column, LineSize);
-	if(g_Config.m_TcLyrics)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLyrics, TCLocalize("Lyrics on the map"), &g_Config.m_FcLyrics, &Column, LineSize);
+	if(g_Config.m_FcLyrics)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLyricsTest, TCLocalize("Test pattern"), &g_Config.m_TcLyricsTest, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLyricsTest, TCLocalize("Test pattern"), &g_Config.m_FcLyricsTest, &Column, LineSize);
 
 		const char *pStatus = GameClient()->m_Lyrics.Status();
 		if(pStatus[0] != '\0')
@@ -3080,27 +3080,27 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 
 		Column.HSplitTop(LineSize, &Button, &Column);
 		static CLineInput s_LyricsFileInput;
-		DoEditBoxWithLabel(&s_LyricsFileInput, &Button, TCLocalize("LRC file"), "auto", g_Config.m_TcLyricsFile, sizeof(g_Config.m_TcLyricsFile));
+		DoEditBoxWithLabel(&s_LyricsFileInput, &Button, TCLocalize("LRC file"), "auto", g_Config.m_FcLyricsFile, sizeof(g_Config.m_FcLyricsFile));
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsSize, &g_Config.m_TcLyricsSize, &Button, TCLocalize("Text size"), 12, 120, &CUi::ms_LinearScrollbarScale, 0, "u");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsSize, &g_Config.m_FcLyricsSize, &Button, TCLocalize("Text size"), 12, 120, &CUi::ms_LinearScrollbarScale, 0, "u");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsLines, &g_Config.m_TcLyricsLines, &Button, TCLocalize("Lines on screen"), 1, 6, &CUi::ms_LinearScrollbarScale, 0, nullptr);
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsLines, &g_Config.m_FcLyricsLines, &Button, TCLocalize("Lines on screen"), 1, 6, &CUi::ms_LinearScrollbarScale, 0, nullptr);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsExtrusion, &g_Config.m_TcLyricsExtrusion, &Button, TCLocalize("3D depth"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsExtrusion, &g_Config.m_FcLyricsExtrusion, &Button, TCLocalize("3D depth"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsTilt, &g_Config.m_TcLyricsTilt, &Button, TCLocalize("Random tilt"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsTilt, &g_Config.m_FcLyricsTilt, &Button, TCLocalize("Random tilt"), 0, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsDrift, &g_Config.m_TcLyricsDrift, &Button, TCLocalize("Drift speed"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsDrift, &g_Config.m_FcLyricsDrift, &Button, TCLocalize("Drift speed"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLyricsClean, TCLocalize("Plain text (no effects)"), &g_Config.m_TcLyricsClean, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLyricsGlitter, TCLocalize("Gold glitter"), &g_Config.m_TcLyricsGlitter, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLyricsClean, TCLocalize("Plain text (no effects)"), &g_Config.m_FcLyricsClean, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLyricsGlitter, TCLocalize("Gold glitter"), &g_Config.m_FcLyricsGlitter, &Column, LineSize);
 		static CButtonContainer s_LyricsColorId;
-		DoLine_ColorPicker(&s_LyricsColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gold color"), &g_Config.m_TcLyricsColor, ColorRGBA(1.0f, 0.78f, 0.25f, 1.0f), false);
+		DoLine_ColorPicker(&s_LyricsColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Gold color"), &g_Config.m_FcLyricsColor, ColorRGBA(1.0f, 0.78f, 0.25f, 1.0f), false);
 
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLyricsBeat, TCLocalize("Beat pulse"), &g_Config.m_TcLyricsBeat, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLyricsBeat, TCLocalize("Beat pulse"), &g_Config.m_FcLyricsBeat, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLyricsOffset, &g_Config.m_TcLyricsOffset, &Button, TCLocalize("Timing offset"), -5000, 5000, &CUi::ms_LinearScrollbarScale, 0, "ms");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLyricsOffset, &g_Config.m_FcLyricsOffset, &Button, TCLocalize("Timing offset"), -5000, 5000, &CUi::ms_LinearScrollbarScale, 0, "ms");
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3115,35 +3115,35 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Vignette"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcVignette, TCLocalize("Enable custom vignette"), &g_Config.m_TcVignette, &Column, LineSize);
-	if(g_Config.m_TcVignette)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcVignette, TCLocalize("Enable custom vignette"), &g_Config.m_FcVignette, &Column, LineSize);
+	if(g_Config.m_FcVignette)
 	{
 		{
 			static std::vector<CButtonContainer> s_vButtonContainers = {{}, {}, {}};
-			int Value = g_Config.m_TcVignetteMode;
+			int Value = g_Config.m_FcVignetteMode;
 			if(DoLine_RadioMenu(Column, TCLocalize("Position"),
 				   s_vButtonContainers,
 				   {TCLocalize("All edges"), TCLocalize("Horizontal"), TCLocalize("Vertical")},
 				   {0, 1, 2},
 				   Value))
 			{
-				g_Config.m_TcVignetteMode = Value;
+				g_Config.m_FcVignetteMode = Value;
 			}
 		}
 
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcVignetteRadius, &g_Config.m_TcVignetteRadius, &Button, TCLocalize("Radius"), 1, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcVignetteRadius, &g_Config.m_FcVignetteRadius, &Button, TCLocalize("Radius"), 1, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcVignetteStrength, &g_Config.m_TcVignetteStrength, &Button, TCLocalize("Strength"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcVignetteStrength, &g_Config.m_FcVignetteStrength, &Button, TCLocalize("Strength"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcVignetteSmoothness, &g_Config.m_TcVignetteSmoothness, &Button, TCLocalize("Smoothness"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcVignetteSmoothness, &g_Config.m_FcVignetteSmoothness, &Button, TCLocalize("Smoothness"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcVignetteDarken, &g_Config.m_TcVignetteDarken, &Button, TCLocalize("Darken zones"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcVignetteDarken, &g_Config.m_FcVignetteDarken, &Button, TCLocalize("Darken zones"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcVignetteBlur, &g_Config.m_TcVignetteBlur, &Button, TCLocalize("Blur zones"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcVignetteBlur, &g_Config.m_FcVignetteBlur, &Button, TCLocalize("Blur zones"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
 		static CButtonContainer s_VignetteColorId;
-		DoLine_ColorPicker(&s_VignetteColorId, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Column, TCLocalize("Zone color"), &g_Config.m_TcVignetteColor, ColorRGBA(0.0f, 0.0f, 0.0f), false);
+		DoLine_ColorPicker(&s_VignetteColorId, ColorPickerLineSize, ColorPickerLabelSize, ColorPickerLineSpacing, &Column, TCLocalize("Zone color"), &g_Config.m_FcVignetteColor, ColorRGBA(0.0f, 0.0f, 0.0f), false);
 	}
 	s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 
@@ -3157,17 +3157,17 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Gradient"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNameplateGradient, TCLocalize("Gradient player nicknames"), &g_Config.m_TcNameplateGradient, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNameplateGradientClan, TCLocalize("Gradient player clan tags"), &g_Config.m_TcNameplateGradientClan, &Column, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcNameplateGradientEverything, TCLocalize("Apply gradient to all rendered text"), &g_Config.m_TcNameplateGradientEverything, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNameplateGradient, TCLocalize("Gradient player nicknames"), &g_Config.m_FcNameplateGradient, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNameplateGradientClan, TCLocalize("Gradient player clan tags"), &g_Config.m_FcNameplateGradientClan, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcNameplateGradientEverything, TCLocalize("Apply gradient to all rendered text"), &g_Config.m_FcNameplateGradientEverything, &Column, LineSize);
 	Column.HSplitTop(LineSize, &Button, &Column);
-	Ui()->DoScrollbarOption(&g_Config.m_TcNameplateGradientAnimateSpeed, &g_Config.m_TcNameplateGradientAnimateSpeed, &Button, TCLocalize("Gradient animate speed"), 1, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+	Ui()->DoScrollbarOption(&g_Config.m_FcNameplateGradientAnimateSpeed, &g_Config.m_FcNameplateGradientAnimateSpeed, &Button, TCLocalize("Gradient animate speed"), 1, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGradientChat, TCLocalize("Gradient chat"), &g_Config.m_TcGradientChat, &Column, LineSize);
-	if(g_Config.m_TcGradientChat)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGradientChat, TCLocalize("Gradient chat"), &g_Config.m_FcGradientChat, &Column, LineSize);
+	if(g_Config.m_FcGradientChat)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGradientChatNicknames, TCLocalize("Gradient nicknames"), &g_Config.m_TcGradientChatNicknames, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcGradientChatMessages, TCLocalize("Gradient messages"), &g_Config.m_TcGradientChatMessages, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGradientChatNicknames, TCLocalize("Gradient nicknames"), &g_Config.m_FcGradientChatNicknames, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcGradientChatMessages, TCLocalize("Gradient messages"), &g_Config.m_FcGradientChatMessages, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3183,10 +3183,10 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Swap Timer"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcEnableSwapTimer, TCLocalize("Enable swap timer"), &g_Config.m_TcEnableSwapTimer, &Column, LineSize);
-	if(g_Config.m_TcEnableSwapTimer)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcEnableSwapTimer, TCLocalize("Enable swap timer"), &g_Config.m_FcEnableSwapTimer, &Column, LineSize);
+	if(g_Config.m_FcEnableSwapTimer)
 	{
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcEnableSwapTimerOnLeftSide, TCLocalize("Swap timer on left side"), &g_Config.m_TcEnableSwapTimerOnLeftSide, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcEnableSwapTimerOnLeftSide, TCLocalize("Swap timer on left side"), &g_Config.m_FcEnableSwapTimerOnLeftSide, &Column, LineSize);
 
 		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 	}
@@ -3225,13 +3225,13 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
 	const bool CameraAllowed = GameClient()->IsCameraAllowedServer();
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDynamicCamera, TCLocalize("Zoom based on your speed"), &g_Config.m_TcDynamicCamera, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDynamicCamera, TCLocalize("Zoom based on your speed"), &g_Config.m_FcDynamicCamera, &Column, LineSize);
 	if(!CameraAllowed)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
 		Ui()->DoLabel(&Button, TCLocalize("Only allowed on listed server types"), FontSize, TEXTALIGN_ML);
 	}
-	if(g_Config.m_TcDynamicCamera)
+	if(g_Config.m_FcDynamicCamera)
 	{
 		{
 			static std::vector<const char *> s_DynamicCameraModeNames;
@@ -3243,7 +3243,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcDynamicCameraMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcDynamicCameraMode, s_DynamicCameraModeNames.data(), s_DynamicCameraModeNames.size(), s_DynamicCameraModeState);
+			g_Config.m_FcDynamicCameraMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcDynamicCameraMode, s_DynamicCameraModeNames.data(), s_DynamicCameraModeNames.size(), s_DynamicCameraModeState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -3256,22 +3256,22 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Response curve"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcDynamicCameraCurve = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcDynamicCameraCurve, s_DynamicCameraCurveNames.data(), s_DynamicCameraCurveNames.size(), s_DynamicCameraCurveState);
+			g_Config.m_FcDynamicCameraCurve = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcDynamicCameraCurve, s_DynamicCameraCurveNames.data(), s_DynamicCameraCurveNames.size(), s_DynamicCameraCurveState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDynamicCameraStrength, &g_Config.m_TcDynamicCameraStrength, &Button, TCLocalize("Strength"), 0, 150, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDynamicCameraStrength, &g_Config.m_FcDynamicCameraStrength, &Button, TCLocalize("Strength"), 0, 150, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDynamicCameraSpeedMin, &g_Config.m_TcDynamicCameraSpeedMin, &Button, TCLocalize("Reaction speed"), 0, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDynamicCameraSpeedMin, &g_Config.m_FcDynamicCameraSpeedMin, &Button, TCLocalize("Reaction speed"), 0, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDynamicCameraSpeedMax, &g_Config.m_TcDynamicCameraSpeedMax, &Button, TCLocalize("Full effect speed"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDynamicCameraSpeedMax, &g_Config.m_FcDynamicCameraSpeedMax, &Button, TCLocalize("Full effect speed"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDynamicCameraSmooth, &g_Config.m_TcDynamicCameraSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
+		Ui()->DoScrollbarOption(&g_Config.m_FcDynamicCameraSmooth, &g_Config.m_FcDynamicCameraSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDynamicCameraLimit, &g_Config.m_TcDynamicCameraLimit, &Button, TCLocalize("Zoom out limit (0 = off)"), 0, 1000, &CUi::ms_LinearScrollbarScale, 0, "%");
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDynamicCameraOthers, TCLocalize("Also when spectating others"), &g_Config.m_TcDynamicCameraOthers, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDynamicCameraFreeze, TCLocalize("Also while frozen"), &g_Config.m_TcDynamicCameraFreeze, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDynamicCameraHook, TCLocalize("Also while hooking"), &g_Config.m_TcDynamicCameraHook, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcDynamicCameraLimit, &g_Config.m_FcDynamicCameraLimit, &Button, TCLocalize("Zoom out limit (0 = off)"), 0, 1000, &CUi::ms_LinearScrollbarScale, 0, "%");
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDynamicCameraOthers, TCLocalize("Also when spectating others"), &g_Config.m_FcDynamicCameraOthers, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDynamicCameraFreeze, TCLocalize("Also while frozen"), &g_Config.m_FcDynamicCameraFreeze, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDynamicCameraHook, TCLocalize("Also while hooking"), &g_Config.m_FcDynamicCameraHook, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3287,13 +3287,13 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
 	const bool CameraAllowed = GameClient()->IsCameraAllowedServer();
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDriftCamera, TCLocalize("Camera drifts with your speed"), &g_Config.m_TcDriftCamera, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDriftCamera, TCLocalize("Camera drifts with your speed"), &g_Config.m_FcDriftCamera, &Column, LineSize);
 	if(!CameraAllowed)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
 		Ui()->DoLabel(&Button, TCLocalize("Only allowed on listed server types"), FontSize, TEXTALIGN_ML);
 	}
-	if(g_Config.m_TcDriftCamera)
+	if(g_Config.m_FcDriftCamera)
 	{
 		{
 			static std::vector<const char *> s_DriftCameraModeNames;
@@ -3305,7 +3305,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Direction"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcDriftCameraMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcDriftCameraMode, s_DriftCameraModeNames.data(), s_DriftCameraModeNames.size(), s_DriftCameraModeState);
+			g_Config.m_FcDriftCameraMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcDriftCameraMode, s_DriftCameraModeNames.data(), s_DriftCameraModeNames.size(), s_DriftCameraModeState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -3318,20 +3318,20 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Axis"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcDriftCameraAxis = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcDriftCameraAxis, s_DriftCameraAxisNames.data(), s_DriftCameraAxisNames.size(), s_DriftCameraAxisState);
+			g_Config.m_FcDriftCameraAxis = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcDriftCameraAxis, s_DriftCameraAxisNames.data(), s_DriftCameraAxisNames.size(), s_DriftCameraAxisState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDriftCameraStrength, &g_Config.m_TcDriftCameraStrength, &Button, TCLocalize("Strength"), 0, 400, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDriftCameraStrength, &g_Config.m_FcDriftCameraStrength, &Button, TCLocalize("Strength"), 0, 400, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDriftCameraMaxOffset, &g_Config.m_TcDriftCameraMaxOffset, &Button, TCLocalize("Maximum offset"), 0, 600, &CUi::ms_LinearScrollbarScale, 0, " units");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDriftCameraMaxOffset, &g_Config.m_FcDriftCameraMaxOffset, &Button, TCLocalize("Maximum offset"), 0, 600, &CUi::ms_LinearScrollbarScale, 0, " units");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDriftCameraSpeedRef, &g_Config.m_TcDriftCameraSpeedRef, &Button, TCLocalize("Speed for max offset"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
+		Ui()->DoScrollbarOption(&g_Config.m_FcDriftCameraSpeedRef, &g_Config.m_FcDriftCameraSpeedRef, &Button, TCLocalize("Speed for max offset"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcDriftCameraSmooth, &g_Config.m_TcDriftCameraSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDriftCameraOthers, TCLocalize("Also when spectating others"), &g_Config.m_TcDriftCameraOthers, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDriftCameraFreeze, TCLocalize("Also while frozen"), &g_Config.m_TcDriftCameraFreeze, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDriftCameraHook, TCLocalize("Also while hooking"), &g_Config.m_TcDriftCameraHook, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcDriftCameraSmooth, &g_Config.m_FcDriftCameraSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDriftCameraOthers, TCLocalize("Also when spectating others"), &g_Config.m_FcDriftCameraOthers, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDriftCameraFreeze, TCLocalize("Also while frozen"), &g_Config.m_FcDriftCameraFreeze, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDriftCameraHook, TCLocalize("Also while hooking"), &g_Config.m_FcDriftCameraHook, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3347,13 +3347,13 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
 	const bool CameraAllowed = GameClient()->IsCameraAllowedServer();
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCameraTilt, TCLocalize("Tilt the view with your speed"), &g_Config.m_TcCameraTilt, &Column, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCameraTilt, TCLocalize("Tilt the view with your speed"), &g_Config.m_FcCameraTilt, &Column, LineSize);
 	if(!CameraAllowed)
 	{
 		Column.HSplitTop(LineSize, &Button, &Column);
 		Ui()->DoLabel(&Button, TCLocalize("Only allowed on listed server types"), FontSize, TEXTALIGN_ML);
 	}
-	if(g_Config.m_TcCameraTilt)
+	if(g_Config.m_FcCameraTilt)
 	{
 		{
 			static std::vector<const char *> s_CameraTiltModeNames;
@@ -3365,7 +3365,7 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Axis"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcCameraTiltMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCameraTiltMode, s_CameraTiltModeNames.data(), s_CameraTiltModeNames.size(), s_CameraTiltModeState);
+			g_Config.m_FcCameraTiltMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCameraTiltMode, s_CameraTiltModeNames.data(), s_CameraTiltModeNames.size(), s_CameraTiltModeState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		{
@@ -3378,21 +3378,21 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(130.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Curve"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcCameraTiltCurve = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcCameraTiltCurve, s_CameraTiltCurveNames.data(), s_CameraTiltCurveNames.size(), s_CameraTiltCurveState);
+			g_Config.m_FcCameraTiltCurve = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcCameraTiltCurve, s_CameraTiltCurveNames.data(), s_CameraTiltCurveNames.size(), s_CameraTiltCurveState);
 		}
 		Column.HSplitTop(MarginSmall, nullptr, &Column);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcCameraTiltStrength, &g_Config.m_TcCameraTiltStrength, &Button, TCLocalize("Strength"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcCameraTiltStrength, &g_Config.m_FcCameraTiltStrength, &Button, TCLocalize("Strength"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcCameraTiltMaxAngle, &g_Config.m_TcCameraTiltMaxAngle, &Button, TCLocalize("Maximum angle"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, " x0.1 deg");
+		Ui()->DoScrollbarOption(&g_Config.m_FcCameraTiltMaxAngle, &g_Config.m_FcCameraTiltMaxAngle, &Button, TCLocalize("Maximum angle"), 0, 300, &CUi::ms_LinearScrollbarScale, 0, " x0.1 deg");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcCameraTiltSpeedRef, &g_Config.m_TcCameraTiltSpeedRef, &Button, TCLocalize("Speed for max angle"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
+		Ui()->DoScrollbarOption(&g_Config.m_FcCameraTiltSpeedRef, &g_Config.m_FcCameraTiltSpeedRef, &Button, TCLocalize("Speed for max angle"), 10, 4000, &CUi::ms_LinearScrollbarScale, 0, " units/s");
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcCameraTiltSmooth, &g_Config.m_TcCameraTiltSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCameraTiltFit, TCLocalize("Zoom out so the screen stays covered"), &g_Config.m_TcCameraTiltFit, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCameraTiltOthers, TCLocalize("Also when spectating others"), &g_Config.m_TcCameraTiltOthers, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCameraTiltFreeze, TCLocalize("Also while frozen"), &g_Config.m_TcCameraTiltFreeze, &Column, LineSize);
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcCameraTiltHook, TCLocalize("Also while hooking"), &g_Config.m_TcCameraTiltHook, &Column, LineSize);
+		Ui()->DoScrollbarOption(&g_Config.m_FcCameraTiltSmooth, &g_Config.m_FcCameraTiltSmooth, &Button, TCLocalize("Smoothness"), 0, 100);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCameraTiltFit, TCLocalize("Zoom out so the screen stays covered"), &g_Config.m_FcCameraTiltFit, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCameraTiltOthers, TCLocalize("Also when spectating others"), &g_Config.m_FcCameraTiltOthers, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCameraTiltFreeze, TCLocalize("Also while frozen"), &g_Config.m_FcCameraTiltFreeze, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcCameraTiltHook, TCLocalize("Also while hooking"), &g_Config.m_FcCameraTiltHook, &Column, LineSize);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3407,8 +3407,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Laser Glow"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcLaserGlow, TCLocalize("Enable"), &g_Config.m_TcLaserGlow, &Column, LineSize);
-	if(g_Config.m_TcLaserGlow)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcLaserGlow, TCLocalize("Enable"), &g_Config.m_FcLaserGlow, &Column, LineSize);
+	if(g_Config.m_FcLaserGlow)
 	{
 		{
 			static std::vector<const char *> s_LaserGlowModeNames;
@@ -3420,12 +3420,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(110.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcLaserGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcLaserGlowMode, s_LaserGlowModeNames.data(), s_LaserGlowModeNames.size(), s_LaserGlowModeState);
+			g_Config.m_FcLaserGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcLaserGlowMode, s_LaserGlowModeNames.data(), s_LaserGlowModeNames.size(), s_LaserGlowModeState);
 		}
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcLaserGlowPower, &g_Config.m_TcLaserGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcLaserGlowPower, &g_Config.m_FcLaserGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_LaserGlowColorId;
-		DoLine_ColorPicker(&s_LaserGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_TcLaserGlowColor, ColorRGBA(0.55f, 0.45f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_LaserGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_FcLaserGlowColor, ColorRGBA(0.55f, 0.45f, 1.0f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3440,8 +3440,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Shotgun Glow"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcShotgunGlow, TCLocalize("Enable"), &g_Config.m_TcShotgunGlow, &Column, LineSize);
-	if(g_Config.m_TcShotgunGlow)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcShotgunGlow, TCLocalize("Enable"), &g_Config.m_FcShotgunGlow, &Column, LineSize);
+	if(g_Config.m_FcShotgunGlow)
 	{
 		{
 			static std::vector<const char *> s_ShotgunGlowModeNames;
@@ -3453,12 +3453,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(110.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcShotgunGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcShotgunGlowMode, s_ShotgunGlowModeNames.data(), s_ShotgunGlowModeNames.size(), s_ShotgunGlowModeState);
+			g_Config.m_FcShotgunGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcShotgunGlowMode, s_ShotgunGlowModeNames.data(), s_ShotgunGlowModeNames.size(), s_ShotgunGlowModeState);
 		}
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcShotgunGlowPower, &g_Config.m_TcShotgunGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcShotgunGlowPower, &g_Config.m_FcShotgunGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_ShotgunGlowColorId;
-		DoLine_ColorPicker(&s_ShotgunGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_TcShotgunGlowColor, ColorRGBA(0.55f, 0.45f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_ShotgunGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_FcShotgunGlowColor, ColorRGBA(0.55f, 0.45f, 1.0f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3473,8 +3473,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Rocket Glow"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcRocketGlow, TCLocalize("Enable"), &g_Config.m_TcRocketGlow, &Column, LineSize);
-	if(g_Config.m_TcRocketGlow)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcRocketGlow, TCLocalize("Enable"), &g_Config.m_FcRocketGlow, &Column, LineSize);
+	if(g_Config.m_FcRocketGlow)
 	{
 		{
 			static std::vector<const char *> s_RocketGlowModeNames;
@@ -3486,12 +3486,12 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(110.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Mode"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcRocketGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcRocketGlowMode, s_RocketGlowModeNames.data(), s_RocketGlowModeNames.size(), s_RocketGlowModeState);
+			g_Config.m_FcRocketGlowMode = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcRocketGlowMode, s_RocketGlowModeNames.data(), s_RocketGlowModeNames.size(), s_RocketGlowModeState);
 		}
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcRocketGlowPower, &g_Config.m_TcRocketGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcRocketGlowPower, &g_Config.m_FcRocketGlowPower, &Button, TCLocalize("Power"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_RocketGlowColorId;
-		DoLine_ColorPicker(&s_RocketGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_TcRocketGlowColor, ColorRGBA(1.0f, 0.55f, 0.25f, 1.0f), false);
+		DoLine_ColorPicker(&s_RocketGlowColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_FcRocketGlowColor, ColorRGBA(1.0f, 0.55f, 0.25f, 1.0f), false);
 	}
 
 	Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
@@ -3506,8 +3506,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 	Ui()->DoLabel(&Label, TCLocalize("Freeze Lightning"), HeadlineFontSize, TEXTALIGN_ML);
 	Column.HSplitTop(MarginSmall, nullptr, &Column);
 
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFreezeLightning, TCLocalize("Enable"), &g_Config.m_TcFreezeLightning, &Column, LineSize);
-	if(g_Config.m_TcFreezeLightning)
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFreezeLightning, TCLocalize("Enable"), &g_Config.m_FcFreezeLightning, &Column, LineSize);
+	if(g_Config.m_FcFreezeLightning)
 	{
 		{
 			static std::vector<const char *> s_FreezeStyleNames;
@@ -3519,37 +3519,37 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(LineSize, &DropDownRect, &Column);
 			DropDownRect.VSplitLeft(110.0f, &Label, &DropDownRect);
 			Ui()->DoLabel(&Label, TCLocalize("Style"), FontSize, TEXTALIGN_ML);
-			g_Config.m_TcFreezeLightningStyle = Ui()->DoDropDown(&DropDownRect, g_Config.m_TcFreezeLightningStyle, s_FreezeStyleNames.data(), s_FreezeStyleNames.size(), s_FreezeStyleState);
+			g_Config.m_FcFreezeLightningStyle = Ui()->DoDropDown(&DropDownRect, g_Config.m_FcFreezeLightningStyle, s_FreezeStyleNames.data(), s_FreezeStyleNames.size(), s_FreezeStyleState);
 		}
-		if(g_Config.m_TcFreezeLightningStyle == 0)
+		if(g_Config.m_FcFreezeLightningStyle == 0)
 		{
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningHeight, &g_Config.m_TcFreezeLightningHeight, &Button, TCLocalize("Height"), 100, 900, &CUi::ms_LinearScrollbarScale, 0, "");
+			Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningHeight, &g_Config.m_FcFreezeLightningHeight, &Button, TCLocalize("Height"), 100, 900, &CUi::ms_LinearScrollbarScale, 0, "");
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningThickness, &g_Config.m_TcFreezeLightningThickness, &Button, TCLocalize("Thickness"), 50, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
+			Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningThickness, &g_Config.m_FcFreezeLightningThickness, &Button, TCLocalize("Thickness"), 50, 200, &CUi::ms_LinearScrollbarScale, 0, "%");
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningBranches, &g_Config.m_TcFreezeLightningBranches, &Button, TCLocalize("Branches"), 0, 8);
+			Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningBranches, &g_Config.m_FcFreezeLightningBranches, &Button, TCLocalize("Branches"), 0, 8);
 		}
 		else
 		{
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningSize, &g_Config.m_TcFreezeLightningSize, &Button, TCLocalize("Size"), 50, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
+			Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningSize, &g_Config.m_FcFreezeLightningSize, &Button, TCLocalize("Size"), 50, 300, &CUi::ms_LinearScrollbarScale, 0, "%");
 			Column.HSplitTop(LineSize, &Button, &Column);
-			Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningBranches, &g_Config.m_TcFreezeLightningBranches, &Button, TCLocalize("Shards"), 0, 8);
+			Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningBranches, &g_Config.m_FcFreezeLightningBranches, &Button, TCLocalize("Shards"), 0, 8);
 		}
-		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcFreezeLightningImpact, TCLocalize("Impact flash and sparks"), &g_Config.m_TcFreezeLightningImpact, &Column, LineSize);
+		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcFreezeLightningImpact, TCLocalize("Impact flash and sparks"), &g_Config.m_FcFreezeLightningImpact, &Column, LineSize);
 		Column.HSplitTop(LineSize, &Button, &Column);
-		Ui()->DoScrollbarOption(&g_Config.m_TcFreezeLightningShake, &g_Config.m_TcFreezeLightningShake, &Button, TCLocalize("Screen shake"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
+		Ui()->DoScrollbarOption(&g_Config.m_FcFreezeLightningShake, &g_Config.m_FcFreezeLightningShake, &Button, TCLocalize("Screen shake"), 0, 100, &CUi::ms_LinearScrollbarScale, 0, "%");
 		static CButtonContainer s_FreezeLightningColorId;
-		DoLine_ColorPicker(&s_FreezeLightningColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_TcFreezeLightningColor, ColorRGBA(0.35f, 0.65f, 1.0f, 1.0f), false);
+		DoLine_ColorPicker(&s_FreezeLightningColorId, 25.0f, 13.0f, 5.0f, &Column, TCLocalize("Color"), &g_Config.m_FcFreezeLightningColor, ColorRGBA(0.35f, 0.65f, 1.0f, 1.0f), false);
 
 		static CButtonContainer s_FreezeLightningTestId;
 		Column.HSplitTop(LineSize, &Button, &Column);
 		if(Ui()->DoButtonLogic(&s_FreezeLightningTestId, false, &Button, BUTTONFLAG_LEFT))
 		{
 			GameClient()->m_Lightning.Strike(GameClient()->m_LocalCharacterPos, 1.0f, true);
-			if(g_Config.m_TcFreezeLightningShake > 0)
-				GameClient()->m_Lightning.AddShake(g_Config.m_TcFreezeLightningShake / 100.0f * 14.0f);
+			if(g_Config.m_FcFreezeLightningShake > 0)
+				GameClient()->m_Lightning.AddShake(g_Config.m_FcFreezeLightningShake / 100.0f * 14.0f);
 		}
 		Ui()->DoLabel(&Button, TCLocalize("Preview"), FontSize, TEXTALIGN_MC);
 	}
@@ -5039,7 +5039,7 @@ void CMenus::RenderSettingsTClientInfo(CUIRect MainView)
 	// RightView.HSplitTop(HeadlineHeight, &Label, &RightView);
 	// Ui()->DoLabel(&Label, TCLocalize("Integration"), HeadlineFontSize, TEXTALIGN_ML);
 	// RightView.HSplitTop(MarginSmall, nullptr, &RightView);
-	// DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcDiscordRPC, TCLocalize("Enable Discord Integration"), &g_Config.m_TcDiscordRPC, &RightView, LineSize);
+	// DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcDiscordRPC, TCLocalize("Enable Discord Integration"), &g_Config.m_FcDiscordRPC, &RightView, LineSize);
 }
 
 void CMenus::RenderSettingsFusionInfo(CUIRect MainView)

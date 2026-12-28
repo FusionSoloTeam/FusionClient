@@ -33,7 +33,7 @@ namespace
 
 	float DurationScale()
 	{
-		const float Duration = g_Config.m_TcJellyTeeDuration / 100.0f;
+		const float Duration = g_Config.m_FcJellyTeeDuration / 100.0f;
 		return std::pow(std::clamp(Duration, 0.2f, 5.0f), 1.65f);
 	}
 
@@ -59,7 +59,7 @@ void CRJelly::Reset()
 
 bool CRJelly::IsEnabledFor(int ClientId) const
 {
-	if(m_pClient == nullptr || !g_Config.m_TcJellyTee || ClientId < 0 || ClientId >= MAX_JELLY_CLIENTS)
+	if(m_pClient == nullptr || !g_Config.m_FcJellyTee || ClientId < 0 || ClientId >= MAX_JELLY_CLIENTS)
 		return false;
 
 	for(const int LocalId : m_pClient->m_aLocalIds)
@@ -75,7 +75,7 @@ bool CRJelly::IsEnabledFor(int ClientId) const
 			return true;
 	}
 
-	return g_Config.m_TcJellyTeeOthers != 0;
+	return g_Config.m_FcJellyTeeOthers != 0;
 }
 
 CRJelly::CState *CRJelly::StateFor(int ClientId)
@@ -88,7 +88,7 @@ CRJelly::CState *CRJelly::StateFor(int ClientId)
 JellyTee CRJelly::GetDeform(int ClientId, vec2 PrevVel, vec2 Vel, vec2 LookDir, bool InAir, bool WantOtherDir, float DeltaTime, vec2 ExtraDeformImpulse, float ExtraCompression)
 {
 	JellyTee Deform;
-	const bool Disabled = !g_Config.m_TcJellyTee || g_Config.m_TcJellyTeeStrength <= 0;
+	const bool Disabled = !g_Config.m_FcJellyTee || g_Config.m_FcJellyTeeStrength <= 0;
 	CState *pState = StateFor(ClientId);
 
 	if(pState == nullptr)
@@ -129,7 +129,7 @@ JellyTee CRJelly::GetDeform(int ClientId, vec2 PrevVel, vec2 Vel, vec2 LookDir, 
 		pState->m_Initialized = true;
 	}
 
-	const float Strength = g_Config.m_TcJellyTeeStrength / 100.0f;
+	const float Strength = g_Config.m_FcJellyTeeStrength / 100.0f;
 	const float Duration = DurationScale();
 
 	const vec2 PreviousVel = pState->m_PrevInputVel;
@@ -200,9 +200,9 @@ JellyTee CRJelly::GetBreathing(int ClientId, vec2 Vel, bool InAir, float Time)
 			break;
 		}
 	}
-	if(Local && !g_Config.m_TcTeeBreathing)
+	if(Local && !g_Config.m_FcTeeBreathing)
 		return Deform;
-	if(!Local && !g_Config.m_TcTeeBreathingOthers)
+	if(!Local && !g_Config.m_FcTeeBreathingOthers)
 		return Deform;
 	if(InAir)
 		return Deform;

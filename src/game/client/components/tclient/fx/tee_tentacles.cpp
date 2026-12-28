@@ -14,6 +14,7 @@
 #include <game/gamecore.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -992,6 +993,26 @@ void CTeeTentacles::StepTentacle(CTentacle &T, int Index, int Count, float Dt, f
 void CTeeTentacles::DrawTentacle(CTentacle &T, float Time, float SizeScale, float IdleScale, bool Moving,
 	float Alpha, const ColorRGBA &TeeColor)
 {
+	// Per-sample shape factors are pure functions of the sample index:
+	// compute the pow() tables once instead of per tentacle per frame.
+	static const std::array<float, STRIP_SAMPLES> s_aTaper = [] {
+		std::array<float, STRIP_SAMPLES> aTable{};
+		for(int k = 0; k < STRIP_SAMPLES; k++)
+			aTable[k] = 0.28f + 0.72f * std::pow(1.0f - k / (float)(STRIP_SAMPLES - 1), 1.6f);
+		return aTable;
+	}();
+	static const std::array<float, STRIP_SAMPLES> s_aWrithePow = [] {
+		std::array<float, STRIP_SAMPLES> aTable{};
+		for(int k = 0; k < STRIP_SAMPLES; k++)
+			aTable[k] = std::pow(k / (float)(STRIP_SAMPLES - 1), 1.3f);
+		return aTable;
+	}();
+	static const std::array<float, STRIP_SAMPLES> s_aLens = [] {
+		std::array<float, STRIP_SAMPLES> aTable{};
+		for(int k = 0; k < STRIP_SAMPLES; k++)
+			aTable[k] = std::pow(std::sin(k / (float)(STRIP_SAMPLES - 1) * pi), 0.6f);
+		return aTable;
+	}();
 	const float WidthBase = 12.0f * std::clamp(SizeScale, 0.2f, 4.0f);
 	// reference palette: deep violet rim, saturated body, soft lavender core streak
 	ColorRGBA Body = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_FcTentaclesColor1));
@@ -1018,7 +1039,7 @@ void CTeeTentacles::DrawTentacle(CTentacle &T, float Time, float SizeScale, floa
 		const float f = TChain - s;
 		aP[k] = Catmull(T.m_aPoints[std::max(s - 1, 0)], T.m_aPoints[s], T.m_aPoints[s + 1], T.m_aPoints[std::min(s + 2, Segs)], f);
 		// heavy near the body, natural taper, blunt rounded end
-		aW[k] = WidthBase * (0.28f + 0.72f * std::pow(1.0f - T01, 1.6f));
+		aW[k] = WidthBase * s_aTaper[k];
 	}
 
 	// one slow wide bend keeps the silhouette calm instead of rippling
@@ -1033,7 +1054,7 @@ void CTeeTentacles::DrawTentacle(CTentacle &T, float Time, float SizeScale, floa
 		if(Len < 0.001f)
 			continue;
 		const vec2 Normal = vec2(-Tangent.y, Tangent.x) / Len;
-		aP[k] += Normal * (std::sin(T01 * 2.0f - Time * 1.5f * IdleScale + T.m_Phase) * 3.5f * SizeScale * std::pow(T01, 1.3f) * Writhe);
+		aP[k] += Normal * (std::sin(T01 * 2.0f - Time * 1.5f * IdleScale + T.m_Phase) * 3.5f * SizeScale * s_aWrithePow[k] * Writhe);
 	}
 
 	// recompute normals after the wave pass
@@ -1074,8 +1095,7 @@ void CTeeTentacles::DrawTentacle(CTentacle &T, float Time, float SizeScale, floa
 			float aStreakW[STRIP_SAMPLES];
 			for(int k = 0; k < STRIP_SAMPLES; k++)
 			{
-				const float T01 = k / (float)(STRIP_SAMPLES - 1);
-				const float Lens = std::pow(std::sin(T01 * pi), 0.6f);
+				const float Lens = s_aLens[k];
 				aStreak[k] = aP[k] + aN[k] * Belly * aW[k] * s_aOffsets[Pass];
 				aStreakW[k] = aW[k] * s_aScales[Pass] * Lens;
 			}

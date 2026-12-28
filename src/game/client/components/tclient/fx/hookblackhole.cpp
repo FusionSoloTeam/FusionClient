@@ -18,8 +18,8 @@ using FgfGlow::Whiten;
 static constexpr float FADE_TIME = 0.3f;
 static constexpr float DISK_FLATNESS = 0.28f;
 
-static float HoleSpin() { return g_Config.m_TcHookHoleSpin / 100.0f; }
-static float HoleStreaks() { return g_Config.m_TcHookHoleStreaks / 100.0f; }
+static float HoleSpin() { return g_Config.m_FcHookHoleSpin / 100.0f; }
+static float HoleStreaks() { return g_Config.m_FcHookHoleStreaks / 100.0f; }
 
 void CHookBlackHole::OnInit()
 {
@@ -40,7 +40,7 @@ void CHookBlackHole::OnReset()
 
 CHookBlackHole::CPalette CHookBlackHole::Palette()
 {
-	const ColorHSLA Hsl(g_Config.m_TcHookHoleColor);
+	const ColorHSLA Hsl(g_Config.m_FcHookHoleColor);
 	ColorHSLA DeepHsl = Hsl;
 	DeepHsl.h = std::fmod(DeepHsl.h + 0.95f, 1.0f);
 	DeepHsl.l *= 0.6f;
@@ -214,7 +214,7 @@ void CHookBlackHole::DrawDisk(const CHookGripTracker::CGrip &Grip, const CHoleSt
 
 		for(int i = 0; i < DISK_SAMPLES; i++)
 		{
-			const float Angle = i * 2.0f * pi / DISK_SAMPLES + State.m_DiskAngle * mix(0.6f, 0.35f, Depth);
+			const float Angle = i * 2.0f * pi / (float)DISK_SAMPLES + State.m_DiskAngle * mix(0.6f, 0.35f, Depth);
 			const float Depthwise = std::sin(Angle);
 			if((Depthwise > 0.0f) != FrontHalf)
 				continue;
@@ -250,7 +250,7 @@ void CHookBlackHole::Draw(const CPalette &Palette, float Scale, float Time)
 	if(!AnyHole && !m_Matter.HasAny() && !m_Light.HasAny())
 		return;
 
-	const bool Disk = g_Config.m_TcHookHoleDisk;
+	const bool Disk = g_Config.m_FcHookHoleDisk;
 	Graphics()->QuadsSetRotation(0.0f);
 
 	Graphics()->BlendNormal();
@@ -360,16 +360,16 @@ void CHookBlackHole::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.1f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_BLACK_HOLE)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_BLACK_HOLE)
 	{
 		OnReset();
 		return;
 	}
 
 	const CPalette CurrentPalette = Palette();
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			switch(Event)
 			{

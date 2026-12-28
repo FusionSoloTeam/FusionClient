@@ -628,7 +628,11 @@ static bool CopyRawFileToStorage(IStorage *pStorage, const char *pSource, const 
 		return false;
 	char aComplete[IO_MAX_PATH_LENGTH];
 	pStorage->GetCompletePath(IStorage::TYPE_SAVE, pTargetStoragePath, aComplete, sizeof(aComplete));
-	fs_makedir_rec_for(aComplete);
+	if(fs_makedir_rec_for(aComplete) != 0)
+	{
+		io_close(Source);
+		return false;
+	}
 	IOHANDLE Target = io_open(aComplete, IOFLAG_WRITE);
 	if(!Target)
 	{
@@ -724,7 +728,7 @@ static bool ExtractZipToStorage(IStorage *pStorage, const char *pZipPath, const 
 		if(NameLength == 0 || NameLength >= IO_MAX_PATH_LENGTH)
 			break;
 		char aName[IO_MAX_PATH_LENGTH];
-		if(io_read(File, aName, NameLength) != (int)NameLength)
+		if(io_read(File, aName, NameLength) != NameLength)
 			break;
 		aName[NameLength] = '\0';
 		Position += 46 + NameLength + ExtraLength + CommentLength;
@@ -750,7 +754,7 @@ static bool ExtractZipToStorage(IStorage *pStorage, const char *pZipPath, const 
 
 		std::vector<unsigned char> vComp(CompSize);
 		io_seek(File, DataOffset, EIoSeekOrigin::START);
-		if(CompSize > 0 && io_read(File, vComp.data(), CompSize) != (int)CompSize)
+		if(CompSize > 0 && io_read(File, vComp.data(), CompSize) != CompSize)
 			continue;
 
 		std::vector<unsigned char> vData;
@@ -776,7 +780,8 @@ static bool ExtractZipToStorage(IStorage *pStorage, const char *pZipPath, const 
 		str_format(aTarget, sizeof(aTarget), "%s/%s", pTargetDir, aName);
 		char aComplete[IO_MAX_PATH_LENGTH];
 		pStorage->GetCompletePath(IStorage::TYPE_SAVE, aTarget, aComplete, sizeof(aComplete));
-		fs_makedir_rec_for(aComplete);
+		if(fs_makedir_rec_for(aComplete) != 0)
+			continue;
 		IOHANDLE Out = io_open(aComplete, IOFLAG_WRITE);
 		if(!Out)
 			continue;

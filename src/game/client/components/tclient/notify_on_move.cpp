@@ -35,7 +35,7 @@ bool CNotifyOnMove::OnInput(const IInput::CEvent &Event)
 
 void CNotifyOnMove::OnRender()
 {
-	if(g_Config.m_TcNotifyOnMoveInSpec)
+	if(g_Config.m_FcNotifyOnMoveInSpec)
 	{
 		if(GameClient()->m_Snap.m_SpecInfo.m_Active)
 		{
@@ -69,7 +69,7 @@ void CNotifyOnMove::OnRender()
 			m_SpecNotifyMovedRemove = false;
 		}
 
-		if((m_SpecNotifyMoved || m_SpecNotifyAnim > 0.0f) && g_Config.m_TcTextOnMoveInSpec)
+		if((m_SpecNotifyMoved || m_SpecNotifyAnim > 0.0f) && g_Config.m_FcTextOnMoveInSpec)
 		{
 			const float AnimSpeed = 0.1f;
 			if(m_SpecNotifyMoved && !m_SpecNotifyMovedRemove)

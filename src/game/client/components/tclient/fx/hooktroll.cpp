@@ -155,14 +155,14 @@ void CHookTroll::OnRender()
 	const float Passed = std::clamp(Time - m_LastTime, 0.0f, 0.05f);
 	m_LastTime = Time;
 
-	if(g_Config.m_TcHookStyle != FGF_HOOK_STYLE_TROLL)
+	if(g_Config.m_FcHookStyle != FGF_HOOK_STYLE_TROLL)
 	{
 		OnReset();
 		return;
 	}
-	const float Scale = g_Config.m_TcHookSize / 100.0f;
+	const float Scale = g_Config.m_FcHookSize / 100.0f;
 
-	m_Tracker.Update(GameClient(), Passed, g_Config.m_TcHookChargeTime / 1000.0f, FADE_TIME,
+	m_Tracker.Update(GameClient(), Passed, g_Config.m_FcHookChargeTime / 1000.0f, FADE_TIME,
 		[&](int ClientId, CHookGripTracker::EEvent Event, const CHookGripTracker::CGrip &Grip) {
 			CTrollState &State = m_aStates[ClientId];
 			const float Alpha = Grip.m_Alpha * Near(Grip);
