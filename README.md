@@ -6,7 +6,7 @@
 
 ### Credits
 
-- Fusion Client by **artixion / FusionSoloTeam**, with git work by Lucent, Kyouki-Arx, Arm1g3d0n and FusionTeam.
+- Fusion Client by **artixion / FusionSoloTeam**.
 - Based on TClient, originally made by **Tater (sjrc6)**, with SollyBunny, PeBox, Teero and ChillerDragon among other TClient contributors. Thanks to tela for the logo design and Solly for the SVG.
 - Includes BestClient-derived code from the BestProject Team, inherited through TClient.
 - Base game upstream is DDNet, originally from DDRace and Teeworlds by Magnus Auvinen.

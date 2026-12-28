@@ -93,8 +93,8 @@ jobs:
     - name: Prepare Linux (non-fancy)
       if: contains(matrix.os, 'ubuntu') && !contains(matrix.name, 'fancy')
       run: |
-        curl -LO https://github.com/Kitware/CMake/releases/download/v3.22.1/cmake-3.22.1-Linux-x86_64.tar.gz
-        sudo tar --strip-components 1 -C /usr -xf cmake-3.22.1-Linux-x86_64.tar.gz
+        curl -LO https://github.com/Kitware/CMake/releases/download/v3.13.4/cmake-3.13.4-Linux-x86_64.tar.gz
+        sudo tar --strip-components 1 -C /usr -xf cmake-3.13.4-Linux-x86_64.tar.gz
         # Our minimum supported Rust version (MSRV)
         rustup default 1.85.0
         sudo rm -rf /var/lib/mysql/ /var/run/mysqld
@@ -116,7 +116,6 @@ jobs:
         sudo apt-get install cmake libmariadb-dev libwebsockets-dev mariadb-server -y
         sudo systemctl stop mysql
         sudo rm -rf /var/lib/mysql/
-        sudo install -d -o mysql -g mysql /var/lib/mysql/
         # MariaDB >= 11 renamed mysql_install_db to mariadb-install-db.
         if command -v mariadb-install-db >/dev/null 2>&1; then
           sudo mariadb-install-db --user=mysql --datadir=/var/lib/mysql/
@@ -153,7 +152,7 @@ jobs:
     - name: Install Vulkan SDK
       uses: humbletim/install-vulkan-sdk@v1.2
       with:
-        version: 1.4.370.0
+        version: 1.3.296.0
         cache: true
 
     - name: Cache Rust dependencies
@@ -369,7 +368,7 @@ jobs:
     - name: Install Vulkan SDK
       uses: humbletim/install-vulkan-sdk@v1.2
       with:
-        version: 1.4.370.0
+        version: 1.3.296.0
         cache: true
 
     - name: Cache Rust dependencies
