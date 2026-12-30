@@ -5,16 +5,16 @@
 ##### translated strings #####
 
 Translated text hidden due to streamer mode
-== 
+== ストリーマーモードのため翻訳テキストを非表示
 
 TClient
-== 
+== TClient
 
 (On Latest)
-== 
+== (最新版)
 
 (Fetching Update Info)
-== 
+== (更新情報を取得中)
 
 [bgdraw]
 Failed to create bgdraw folder
@@ -117,28 +117,28 @@ Unmute:
 == 
 
 Settings
-== 
+== 設定
 
 Bind Wheel
-== 
+== バインドホイール
 
 War List
-== 
+== 戦争リスト
 
 Chat Binds
-== 
+== チャットバインド
 
 Status Bar
-== 
+== ステータスバー
 
 Info
-== 
+== 情報
 
 Visual
-== 
+== ビジュアル
 
 Custom Font: 
-== 
+== カスタムフォント: 
 
 [Hammer Mode]
 Normal
@@ -153,49 +153,49 @@ Rotate with cursor like gun
 == 
 
 Hammer Mode: 
-== 
+== ハンマーモード: 
 
 Ingame cursor scale
-== 
+== ゲーム内カーソルスケール
 
 Wheel animate
-== 
+== ホイールアニメーション
 
 Show ping colored circle in nameplates
-== 
+== ネームプレートに ping カラーサークルを表示
 
 Show country flags in nameplates
-== 
+== ネームプレートに国旗を表示
 
 Hide nameplates in spec
-== 
+== スペック時にネームプレートを隠す
 
 Show skin names in nameplate
-== 
+== ネームプレートにスキン名を表示
 
 Freeze stars
-== 
+== フリーズスター
 
 Color frozen tee skins
 == 
 
 Show katan on frozen players
-== 
+== 凍ったプレイヤーに刀を表示
 
 Render all custom colored feet as white feet skin
-== 
+== カスタムカラーの足をすべて白足スキンで描画
 
 Tiny Tees
-== 
+== 小さいティー
 
 Tiny Tee Size
-== 
+== サイズ
 
 Fake CTF flags
-== 
+== 偽 CTF フラッグ
 
 Input
-== 
+== 入力
 
 Fast Inputs (-20ms visual delay)
 == 
@@ -204,34 +204,34 @@ Extra tick other tees (increases other tees latency, \nmakes dragging slightly e
 == 
 
 Anti Latency Tools
-== 
+== 遅延対策ツール
 
 Prediction Margin
-== 
+== 予測マージン
 
 Remove prediction & antiping in freeze
-== 
+== フリーズ中の予測とアンチピングを無効化
 
 Amount
-== 
+== 量
 
 Delay
-== 
+== 遅延
 
 Dont predict other players if you are frozen
-== 
+== 凍結中に他のプレイヤーを予測しない
 
 Adjust your prediction margin while frozen
-== 
+== 凍結中の予測マージンを調整
 
 Frozen Margin
-== 
+== 凍結マージン
 
 Anti Ping Smoothing
-== 
+== スムージング
 
 Use new smoothing algorithm
-== 
+== 新しい平滑化アルゴリズムを使用
 
 Optimistic prediction along stable direction
 == 
@@ -240,630 +240,630 @@ Negative stability buffer (for Gores)
 == 
 
 Uncertainty duration
-== 
+== 不確実性の持続時間
 
 Auto execute
-== 
+== 自動実行
 
 Voting
-== 
+== 投票
 
 Auto vote no to map changes when far
-== 
+== 遠いときにマップ変更へ自動で No 投票
 
 Minimum Time
-== 
+== 最小時間
 
 Message to send in chat:
-== 
+== チャットに送信するメッセージ:
 
 Leave empty to disable
-== 
+== 空欄で無効化
 
 Auto Reply
-== 
+== 自動返信
 
 Auto reply to muted players
-== 
+== ミュートしたプレイヤーに自動返信
 
 Auto reply when tabbed out
-== 
+== タブアウト時に自動返信
 
 Player Indicator
-== 
+== プレイヤーインジケーター
 
 Show any enabled Indicators
-== 
+== 有効なインジケーターをすべて表示
 
 Hide indicator for tees on your screen
-== 
+== 画面内のティーのインジケーターを隠す
 
 Show only freeze Players
-== 
+== フリーズしたプレイヤーのみ表示
 
 Only show after joining a team
-== 
+== チーム参加後にのみ表示
 
 Render tiny tees instead of circles
-== 
+== 円の代わりに小さいティーを描画
 
 Use warlist groups for indicator
-== 
+== インジケーターに戦争リストグループを使用
 
 Indicator size
-== 
+== インジケーターのサイズ
 
 Indicator opacity
-== 
+== インジケーターの不透明度
 
 Change indicator offset based on distance to other tees
-== 
+== 他のティーまでの距離でインジケーターオフセットを変更
 
 Indicator min offset
-== 
+== インジケーターの最小オフセット
 
 Indicator max offset
-== 
+== インジケーターの最大オフセット
 
 Indicator max distance
-== 
+== インジケーターの最大距離
 
 Indicator offset
-== 
+== インジケーターのオフセット
 
 Use warlist colors instead of regular colors
-== 
+== 通常色の代わりに戦争リストの色を使用
 
 Show all warlist groups
-== 
+== すべての戦争リストグループを表示
 
 Indicator alive color
-== 
+== 生存インジケーターの色
 
 Indicator in freeze color
-== 
+== フリーズ時インジケーターの色
 
 Indicator safe color
-== 
+== 安全時インジケーターの色
 
 Pet
-== 
+== ペット
 
 Show the pet
-== 
+== ペットを表示
 
 Pet size
-== 
+== ペットのサイズ
 
 Pet alpha
-== 
+== ペットのアルファ
 
 Pet Skin:
-== 
+== ペットスキン:
 
 HUD
-== 
+== HUD
 
 Show mini vote HUD
-== 
+== ミニ投票 HUD を表示
 
 Show position and angle (mini debug)
-== 
+== 位置と角度を表示（ミニデバッグ）
 
 Show your cursor when in free spectate
-== 
+== フリー観戦時に自分のカーソルを表示
 
 Spectate cursor alpha
-== 
+== 観戦カーソルのアルファ
 
 Show when you are the last alive
-== 
+== 最後の一人になったときに表示
 
 Last!
-== 
+== 最後です！
 
 Horizontal Position
-== 
+== 水平位置
 
 Vertical Position
-== 
+== 垂直位置
 
 Font Size
-== 
+== サイズ
 
 Show screen center lines
-== 
+== 画面中央線を表示
 
 Screen center line color
-== 
+== 画面中央線の色
 
 Screen center line width
-== 
+== 画面中央線の太さ
 
 Frozen Tee Display
-== 
+== 凍ったティー表示
 
 Show frozen tee display
-== 
+== 凍ったティー表示を表示
 
 Use skins instead of ninja tees
-== 
+== 忍者ティーの代わりにスキンを使用
 
 Max Rows
-== 
+== 最大行数
 
 Tee Size
-== 
+== ティーサイズ
 
 Tees left alive text
-== 
+== 生存ティーのテキスト
 
 Count frozen tees
-== 
+== 凍ったティーを数える
 
 Tile Outlines
-== 
+== タイルアウトライン
 
 Show any enabled outlines
-== 
+== 有効なアウトラインをすべて表示
 
 Only show outlines in entities
-== 
+== エンティティのアウトラインのみ表示
 
 [Outlines]
 Width
-== 
+== 幅
 
 Unhook & hook
-== 
+== フック解除 & フック
 
 Freeze & deep
-== 
+== フリーズ & ディープ
 
 Unfreeze & undeep
-== 
+== アンフリーズ & アンディープ
 
 Kill
-== 
+== キル
 
 Tele
-== 
+== テレポ
 
 Outline freeze & deep
-== 
+== フリーズ & ディープのアウトライン
 
 Outline walls
-== 
+== 壁のアウトライン
 
 Outline teleporter
-== 
+== テレポーターのアウトライン
 
 Outline unfreeze & undeep
-== 
+== アンフリーズ & アンディープのアウトライン
 
 Outline kill
-== 
+== キルのアウトライン
 
 Outline width
-== 
+== アウトラインの幅
 
 Outline alpha
-== 
+== アウトラインアルファ
 
 Outline Alpha (walls)
-== 
+== アウトラインアルファ（壁）
 
 Freeze outline color
-== 
+== フリーズアウトラインの色
 
 Walls outline color
-== 
+== 壁アウトラインの色
 
 Teleporter outline color
-== 
+== テレポーターアウトラインの色
 
 Unfreeze outline color
-== 
+== アンフリーズアウトラインの色
 
 Kill outline color
-== 
+== キルアウトラインの色
 
 Ghost Tools
-== 
+== ゴーストツール
 
 Show unpredicted ghosts for other players
-== 
+== 他のプレイヤーの未予測ゴーストを表示
 
 Swap ghosts and normal players
-== 
+== ゴーストと通常プレイヤーを入れ替え
 
 Predicted alpha
-== 
+== 予測アルファ
 
 Unpredicted alpha
-== 
+== 未予測アルファ
 
 Hide ghosts of frozen players
-== 
+== 凍ったプレイヤーのゴーストを隠す
 
 Render ghosts as circles
-== 
+== ゴーストを円で描画
 
 Toggle ghosts key
-== 
+== ゴースト切替キー
 
 Rainbow
-== 
+== レインボー
 
 Rainbow Tees
-== 
+== レインボーティー
 
 Rainbow weapons
-== 
+== レインボー武器
 
 Rainbow hook
-== 
+== レインボーフック
 
 Rainbow others
-== 
+== レインボー（他）
 
 Pulse
-== 
+== パルス
 
 Black
-== 
+== 黒
 
 Random
-== 
+== ランダム
 
 Rainbow speed
-== 
+== レインボー速度
 
 Tee Trails
-== 
+== ティートレイル
 
 Enable tee trails
-== 
+== ティートレイルを有効化
 
 Show other tees' trails
-== 
+== 他のティーの軌跡を表示
 
 Fade trail alpha
-== 
+== 軌跡アルファをフェード
 
 Taper trail width
-== 
+== 軌跡幅を先細り
 
 Solid
-== 
+== ソリッド
 
 Tee
-== 
+== ティー
 
 Speed
-== 
+== 速度
 
 Tee trail color
-== 
+== ティートレイルの色
 
 Trail width
-== 
+== 軌跡幅
 
 Trail length
-== 
+== 軌跡の長さ
 
 Trail alpha
-== 
+== 軌跡アルファ
 
 Background Draw
-== 
+== 背景描画
 
 Color
-== 
+== 色
 
 Time until strokes disappear
-== 
+== ストロークが消えるまでの時間
 
  seconds (never)
-== 
+==  秒（なし）
 
  seconds
-== 
+==  秒
 
 Width
-== 
+== 幅
 
 Draw where mouse is
-== 
+== マウスの位置に描画
 
 Finish Name
-== 
+== フィニッシュ名
 
 Attempt to change your name when near finish
-== 
+== フィニッシュ付近で名前を変更しようとする
 
 Finish Name:
-== 
+== フィニッシュ名:
 
 Name:
-== 
+== 名前:
 
 Name
-== 
+== 名前
 
 Command:
-== 
+== コマンド:
 
 Command
-== 
+== コマンド
 
 Override Selected
-== 
+== 選択範囲を上書き
 
 Add Bind
-== 
+== バインドを追加
 
 Remove Bind
-== 
+== バインドを削除
 
 The command is ran in console not chat
-== 
+== コマンドはチャットではなくコンソールで実行されます
 
 Use left mouse to select
-== 
+== 左クリックで選択
 
 Use right mouse to swap with selected
-== 
+== 右クリックで選択済みと入れ替え
 
 Use middle mouse select without copy
-== 
+== コピーなしで中クリック選択
 
 Bind Wheel Key
-== 
+== バインドホイールキー
 
 Reset position of mouse when opening bindwheel
-== 
+== バインドホイールを開くときにマウス位置をリセット
 
 War Entries
-== 
+== 戦争エントリ
 
 Edit Entry
-== 
+== エントリを編集
 
 Clan
-== 
+== クラン
 
 Reason
-== 
+== 理由
 
 Override Entry
-== 
+== エントリを上書き
 
 Add Entry
-== 
+== エントリを追加
 
 Allow Duplicate Entries
-== 
+== 重複エントリを許可
 
 Enable warlist
-== 
+== 戦争リストを有効化
 
 Colors in chat
-== 
+== チャットの色
 
 Colors in scoreboard
-== 
+== スコアボードの色
 
 Colors in spectate select
-== 
+== 観戦選択の色
 
 Show clan if war
-== 
+== 戦争時にクランを表示
 
 War Groups
-== 
+== 戦争グループ
 
 Are you sure that you want to remove '%s' from your war groups?
-== 
+== '%s' を戦争グループから削除してもよろしいですか？
 
 Remove War Group
-== 
+== 戦争グループを削除
 
 Yes
-== 
+== はい
 
 No
-== 
+== No
 
 Override Group
-== 
+== グループを上書き
 
 Add Group
-== 
+== グループを追加
 
 Online Players
-== 
+== オンラインプレイヤー
 
 Show status bar
-== 
+== ステータスバーを表示
 
 Show labels on status bar items
-== 
+== ステータスバー項目のラベルを表示
 
 Status bar height
-== 
+== ステータスバーの高さ
 
 Local Time
-== 
+== 現在時刻
 
 Use 12 hour clock
-== 
+== 12 時間表記を使用
 
 Show seconds on clock
-== 
+== 時計に秒を表示
 
 Colors
-== 
+== 色
 
 Status bar color
-== 
+== ステータスバーの色
 
 Text color
-== 
+== テキスト色
 
 Status bar alpha
-== 
+== ステータスバーのアルファ
 
 Text alpha
-== 
+== テキストアルファ
 
 Status Bar Codes:
-== 
+== ステータスバーコード:
 
 a = Angle
-== 
+== a = 角度
 
 p = Ping
-== 
+== p = Ping
 
 d = Prediction
-== 
+== d = 予測
 
 c = Position
-== 
+== c = 位置
 
 l = Local Time
-== 
+== l = 現在時刻
 
 r = Race Time
-== 
+== r = レースタイム
 
 f = FPS
-== 
+== f = FPS
 
 v = Velocity
-== 
+== v = 速度
 
 z = Zoom
-== 
+== z = ズーム
 
 _ or ' ' = Space
-== 
+== _ または ' ' = スペース
 
 Apply
-== 
+== 適用
 
 Status Scheme:
-== 
+== ステータススキーム:
 
 Add Item
-== 
+== アイテムを追加
 
 Remove Item
-== 
+== アイテムを削除
 
 TClient Links
-== 
+== TClient リンク
 
 Discord
-== 
+== Discord
 
 Website
-== 
+== ウェブサイト
 
 Github
-== 
+== Github
 
 Support ♥
-== 
+== 応援 ♥
 
 Config Files
-== 
+== 設定ファイル
 
 TClient Settings
-== 
+== TClient 設定
 
 Profiles
-== 
+== プロフィール
 
 TClient Developers
-== 
+== TClient 開発者
 
 Hide Settings Tabs
-== 
+== 設定タブを隠す
 
 Integration
-== 
+== 連携
 
 Enable Discord Integration
-== 
+== Discord 連携を有効化
 
 Name: %s
-== 
+== 名前: %s
 
 Clan: %s
-== 
+== クラン: %s
 
 Skin: %s
-== 
+== スキン: %s
 
 Your profile
-== 
+== あなたのプロフィール
 
 After Load
-== 
+== 読み込み後
 
 Save/Load Skin
-== 
+== スキンの保存/読み込み
 
 Save/Load Colors
-== 
+== 色の保存/読み込み
 
 Save/Load Emote
-== 
+== エモートの保存/読み込み
 
 Save/Load Name
-== 
+== 名前の保存/読み込み
 
 Save/Load Clan
-== 
+== クランの保存/読み込み
 
 Save/Load Flag
-== 
+== フラッグの保存/読み込み
 
 Load
-== 
+== 読み込む
 
 Save
-== 
+== 保存
 
 Delete
-== 
+== 削除
 
 Override
-== 
+== 上書き
 
 Dummy
-== 
+== ダミー
 
 Custom colors
-== 
+== カスタムカラー
 
 Overwrite clan even if empty
-== 
+== 空でもクランを上書き
 
 Profiles file
-== 
+== プロファイルファイル
 
 Activating mod weapon on %d: %s\n
-== 
+== %d へのモデレーター武器を有効化中: %s
 
 [data_version.h]
 You have probably only installed the TClient DDNet.exe which is not supported, please use the entire TClient folder
 == 
 
 Changing name to %s near finish
-== 
+== フィニッシュ付近で名前を %s に変更中
 
 [translate]
 %s translating to %s
@@ -872,3 +872,1853 @@ Changing name to %s near finish
 [translate]
 %s to %s failed: %s
 == 
+
+3D Sound
+== 3Dサウンド
+
+3D depth
+== 3D深度
+
+Above/Below Player
+== 上下のプレイヤー
+
+
+
+Add Friend
+== フレンドを追加
+
+Add Heart
+== ハートを追加
+
+Air jump ring
+== エアジャンプリング
+
+All days
+== すべての日
+
+All edges
+== すべての端
+
+All logs verified
+== すべてのログを確認済み
+
+Also before the race starts
+== レース開始前も
+
+Also mark the deaths of other players
+== 他のプレイヤーの死亡も表示
+
+Also rewrite team chat
+== チームチャットも書き換える
+
+Also when spectating others
+== 観戦中も
+
+Also while frozen
+== 凍結中も
+
+Also while hooking
+== フック中も
+
+Ambient dust
+== 浮遊する塵
+
+Angel
+== 天使
+
+Animate .gif assets
+== GIFアセットをアニメーション
+
+Animate game assets
+== ゲームアセットをアニメーション
+
+Animate tiles entering the camera
+== カメラに入るタイルをアニメーション
+
+Animated Assets
+== アニメーションアセット
+
+Animated entries are marked [ANIM] in the Assets list
+== アニメーション項目はアセット一覧で[ANIM]と表示されます
+
+Animated glowing gradient on skins
+== スキン上のアニメーション発光グラデーション
+
+Animation intensity
+== アニメーション強度
+
+Animation mode
+== アニメーションモード
+
+Animation speed
+== アニメーション速度
+
+Anti-unspectate in player (confirm inside a tee)
+== プレイヤー内での観戦解除防止（ティーの中で確認）
+
+Apply gradient to all rendered text
+== 描画されるすべてのテキストにグラデーションを適用
+
+Apply to feet
+== 足に適用
+
+Apply to other players
+== 他のプレイヤーに適用
+
+Ascend Input others
+== Ascend 入力を他のプレイヤーにも適用
+
+Aspect Ratio
+== アスペクト比
+
+Aura radius
+== オーラ半径
+
+Aurora
+== オーロラ
+
+Automatically translate incoming messages
+== 受信メッセージを自動翻訳
+
+Automation
+== 自動化
+
+Axis
+== 軸
+
+Backend: 
+== バックエンド: 
+
+Background
+== 背景
+
+Beat pulse
+== ビートパルス
+
+Best Input others
+== Best 入力を他のプレイヤーにも適用
+
+Better Chat
+== チャット改善
+
+Black Frost
+== 黒い霜
+
+Black hole
+== ブラックホール
+
+Blur zones
+== ゾーンのぼかし
+
+Branches
+== 枝
+
+Breathe while standing still
+== 静止中に呼吸
+
+Camera
+== カメラ
+
+Camera Deadzone
+== カメラデッドゾーン
+
+Camera Tilt
+== カメラ傾斜
+
+Camera drifts with your speed
+== カメラが速度に追従
+
+Center gap
+== 中央の間隔
+
+Chain verified
+== チェーン確認済み
+
+Changelog
+== 変更履歴
+
+Chat Logs
+== チャットログ
+
+Cinematic Camera
+== シネマティックカメラ
+
+Cinematic strength
+== シネマティック強度
+
+Circle
+== 円
+
+Classic
+== クラシック
+
+Client sided timecps
+== クライアント側タイムCP
+
+Collide with other players
+== 他のプレイヤーと衝突
+
+Color prediction time
+== 予測時間を色付け
+
+Color weapons with team colors
+== 武器をチームカラーで着色
+
+Colored frozen tee skins
+== 凍ったティーのスキンを着色
+
+Comma-separated names
+== カンマ区切りの名前
+
+Command: .friend <nick> <heart>
+== コマンド: .friend <nick> <heart>
+
+Commands (/team, /w) and chatbinds (!sendpos) are never rewritten
+== コマンド（/team、/w）とチャットバインド（!sendpos）は書き換えられません
+
+Coord indicator size
+== 座標インジケーターのサイズ
+
+Coords
+== 座標
+
+Coords above nameplate
+== ネームプレート上の座標
+
+Count
+== 数
+
+Crimson
+== 深紅
+
+Cross
+== 十字
+
+Crystal
+== クリスタル
+
+Crystals
+== クリスタル
+
+Current speed
+== 現在の速度
+
+Cursor Trail
+== カーソルトレイル
+
+Curve
+== カーブ
+
+Custom Clients
+== カスタムクライアント
+
+Custom Hooks
+== カスタムフック
+
+Cute Chat (uwu)
+== かわいいチャット（uwu）
+
+Dark
+== ダーク
+
+Darken zones
+== ゾーンを暗くする
+
+Date
+== 日付
+
+Deadzone size (0 = off)
+== デッドゾーンサイズ（0 = オフ）
+
+Death tracker
+== 死亡トラッカー
+
+Detect BestClient users (external server)
+== BestClient ユーザーを検出（外部サーバー）
+
+Detect other clients
+== 他のクライアントを検出
+
+Diamond
+== ダイヤ
+
+Direction
+== 方向
+
+Disable above speed (0 = never)
+== この速度以上で無効化（0 = 常時有効）
+
+Disable hammer particles
+== ハンマー粒子を無効化
+
+Disable jump particles
+== ジャンプ粒子を無効化
+
+Discord Rich Presence
+== Discord Rich Presence
+
+Disk
+== ディスク
+
+Disk color
+== ディスクの色
+
+Dot
+== ドット
+
+Dragon
+== ドラゴン
+
+Drift Camera
+== ドリフトカメラ
+
+Drift speed
+== ドリフト速度
+
+Drifting frost motes
+== 漂う霜の塵
+
+Drop a .gif, .mp4, .webm, .mkv, .mov or .avi into assets/skins, then pick it in Settings -> Assets
+== assets/skins に .gif、.mp4、.webm、.mkv、.mov、.avi を入れて、設定 -> アセットで選択してください
+
+Duplicate a random letter
+== ランダムな文字を複製
+
+Duration
+== 持続時間
+
+Dust
+== 塵
+
+Dust color
+== 塵の色
+
+Dynamic Camera
+== ダイナミックカメラ
+
+Dynamic Crosshair
+== ダイナミッククロスヘア
+
+Dynamic crosshair at aim point
+== 照準点のダイナミッククロスヘア
+
+Echo in enclosed spaces
+== 閉所でのエコー
+
+Echo volume
+== エコー音量
+
+Effect scale
+== エフェクトスケール
+
+Embers
+== 火の粉
+
+Emote Wheel
+== エモートホイール
+
+Emote at the end of the message
+== メッセージの最後にエモート
+
+Emote on inserted words
+== 挿入語にエモート
+
+Emotes (space or comma separated):
+== エモート（スペースまたはカンマ区切り）:
+
+Enable
+== 有効化
+
+Enable Deleting
+== 削除を有効化
+
+Enable Xenon bloom (Vulkan only)
+== Xenon ブルームを有効化（Vulkan のみ）
+
+Enable cinematic spectate camera
+== シネマティック観戦カメラを有効化
+
+Enable cursor trail
+== カーソルトレイルを有効化
+
+Enable custom vignette
+== カスタムビネットを有効化
+
+Enable fisheye (Vulkan only, world only)
+== 魚眼効果を有効化（Vulkan のみ、ワールドのみ）
+
+Enable interactive pet
+== インタラクティブペットを有効化
+
+Enable jelly tee deformation
+== ゼリーティー変形を有効化
+
+Enable player stats table (move/disable in HUDE)
+== プレイヤー統計表を有効化（HUDE で移動/無効化）
+
+Enable practice tags
+== プラクティスタグを有効化
+
+Enable swap timer
+== スワップタイマーを有効化
+
+Enable tentacles
+== 触手を有効化
+
+Energy motes
+== エネルギーの塵
+
+Exponential
+== 指数関数
+
+Eye
+== 目
+
+Fade
+== フェード
+
+Fast Input others
+== Fast 入力を他のプレイヤーにも適用
+
+Fetching release notes\xe2\x80\xa6
+== リリースノートを取得中…
+
+Filled shape (ring, square, diamond, triangle)
+== 塗りつぶし形状（リング、四角、ダイヤ、三角形）
+
+Finish Prediction
+== フィニッシュ予測
+
+Finish message:
+== フィニッシュメッセージ:
+
+Fire
+== 火
+
+Fire color
+== 火の色
+
+Fireflies
+== ホタル
+
+Firefly color
+== ホタルの色
+
+Fisheye strength
+== 魚眼の強さ
+
+Flesh color
+== 肌色
+
+Flow
+== フロー
+
+Flying Name Plates
+== フライングネームプレート
+
+Flying ice shards
+== 飛ぶ氷の破片
+
+Flying name plates (kites)
+== フライングネームプレート（カイト）
+
+Follow speed
+== 追従速度
+
+Forks
+== 分岐
+
+Freeze Lightning
+== フリーズライトニング
+
+Friend Entries
+== フレンドエントリ
+
+Friendlist
+== フレンドリスト
+
+Frost
+== 霜
+
+Frost color
+== 霜の色
+
+Frost nova
+== フロストノヴァ
+
+Full effect speed
+== 最大エフェクト速度
+
+Full speed at
+== 最大速度到達点
+
+Fusion Developer
+== Fusion 開発者
+
+Fusion Links
+== Fusion リンク
+
+Games
+== ゲーム
+
+Glide during stall
+== スタル中に滑走
+
+Glitch change interval
+== グリッチ切替間隔
+
+Glitched (entities only)
+== グリッチ（エンティティのみ）
+
+Glitter
+== グリッター
+
+Glow
+== 発光
+
+Glow intensity
+== 発光強度
+
+Glow strength
+== 発光の強さ
+
+Gold color
+== 金の色
+
+Gold glitter
+== 金のグリッター
+
+Grab gust
+== グラブガスト
+
+Gradient
+== グラデーション
+
+Gradient animate speed
+== グラデーションアニメーション速度
+
+Gradient bands
+== グラデーションバンド
+
+Gradient chat
+== チャットグラデーション
+
+Gradient color 1
+== グラデーション色1
+
+Gradient color 2
+== グラデーション色2
+
+Gradient colour 1
+== グラデーション色1
+
+Gradient colour 2
+== グラデーション色2
+
+Gradient messages
+== メッセージのグラデーション
+
+Gradient nicknames
+== ニックネームのグラデーション
+
+Gradient player clan tags
+== プレイヤークランタグのグラデーション
+
+Gradient player nicknames
+== プレイヤーニックネームのグラデーション
+
+Gradient scroll speed
+== グラデーションスクロール速度
+
+Gradient strength
+== グラデーション強度
+
+Gradient team colors
+== チームカラーのグラデーション
+
+Grow time
+== 成長時間
+
+Growth
+== 成長
+
+Halo
+== ハロー
+
+Halo color
+== ハローの色
+
+Halo follow speed
+== ハロー追従速度
+
+Halo size
+== ハローのサイズ
+
+Hammer slash
+== ハンマースラッシュ
+
+Heart size
+== ハートのサイズ
+
+Hearts
+== ハート
+
+Height
+== 高さ
+
+Hide default cursor
+== デフォルトカーソルを隠す
+
+Hide the empty chat input space
+== 空のチャット入力スペースを隠す
+
+Hide the hook
+== フックを隠す
+
+Hide the kite line
+== カイト線を隠す
+
+High DDNet Process Priority
+== DDNet プロセス優先度を高くする
+
+Hitbox color
+== ヒットボックスの色
+
+Hold aura
+== ホールドオーラ
+
+Hold burst
+== ホールドバースト
+
+Hold time
+== ホールド時間
+
+Hook
+== フック
+
+Hook Effects
+== フックエフェクト
+
+Hook box
+== フックボックス
+
+Hook hold
+== フックホールド
+
+Hook lasso
+== フックラッソ
+
+Horizontal
+== 水平
+
+Horizontal offset (1/100 tile):
+== 水平オフセット（1/100 タイル）:
+
+Horizontal only
+== 水平のみ
+
+Horizontal speed
+== 水平速度
+
+Hover Notifications
+== ホバー通知
+
+Ice shards
+== 氷の破片
+
+Ice shards flying around your tee
+== ティーの周りを飛ぶ氷の破片
+
+Icons next to name plates
+== ネームプレート横のアイコン
+
+Icons on the scoreboard
+== スコアボードのアイコン
+
+Identify custom clients
+== カスタムクライアントを識別
+
+Idle Aura
+== アイドルオーラ
+
+Idle animation speed
+== アイドルアニメーション速度
+
+Idle animations on other players
+== 他のプレイヤーのアイドルアニメーション
+
+Idle aura style
+== アイドルオーラのスタイル
+
+Idle delay
+== アイドル遅延
+
+Idle time before animation
+== アニメーション前のアイドル時間
+
+Ignore own and listed processes
+== 自身と指定プロセスを無視
+
+Ignored processes
+== 無視するプロセス
+
+Impact flash and sparks
+== 衝撃フラッシュと火花
+
+Insert a pet word
+== かわいい言葉を挿入
+
+Intensity
+== 強度
+
+Interaction radius
+== 相互作用半径
+
+Interactive Pet
+== インタラクティブペット
+
+Interpolation
+== 補間
+
+Jelly Tee
+== ゼリーティー
+
+Jelly wobble
+== ゼリー揺れ
+
+Jitter
+== ジッター
+
+Kernel width
+== カーネル幅
+
+Keystrokes
+== キー入力
+
+Kill hold (hold the kill bind instead of pressing it)
+== キルホールド（押す代わりに長押し）
+
+LRC file
+== LRC ファイル
+
+Lag behind movement
+== 移動への遅れ
+
+Laser Glow
+== レーザーグロー
+
+Latency compensation
+== レイテンシ補正
+
+Layout
+== レイアウト
+
+Lead ahead of movement
+== 移動より先行
+
+Leaf color
+== 葉の色
+
+Leaves
+== 葉
+
+Legacy log (unsealed)
+== 旧ログ（未封印）
+
+LibreTranslate API key:
+== LibreTranslate API キー:
+
+LibreTranslate endpoint:
+== LibreTranslate エンドポイント:
+
+Lift above player
+== プレイヤーの上に持ち上げ
+
+Lightning
+== 雷
+
+Lightning color
+== 雷の色
+
+Line thickness
+== 線の太さ
+
+Linear
+== 線形
+
+Lines on screen
+== 画面の行数
+
+Load textures into system RAM when VRAM is full
+== VRAM が満タンのときにテクスチャをシステム RAM に読み込む
+
+Lower Discords Process Priority
+== Discord のプロセス優先度を下げる
+
+Lyrics
+== 歌詞
+
+Lyrics on the map
+== マップ上の歌詞
+
+Magic
+== 魔法
+
+Marker duration
+== マーカーの持続時間
+
+Matter
+== マター
+
+Max history
+== 履歴の上限
+
+Max length (0 = hook)
+== 最大長（0 = フック）
+
+Max notifications
+== 通知の上限
+
+Max radius from tee
+== ティーからの最大半径
+
+Max rows
+== 最大行数
+
+Max texture size (0 = off)
+== テクスチャ最大サイズ（0 = オフ）
+
+Max upload rate
+== 最大アップロード速度
+
+Max video frames
+== 最大ビデオフレーム数
+
+Maximum angle
+== 最大角度
+
+Maximum markers on map
+== マップ上の最大マーカー数
+
+Maximum offset
+== 最大オフセット
+
+Maximum tags on map
+== マップ上の最大タグ数
+
+Measured average
+== 測定平均
+
+Menu scale
+== メニュースケール
+
+Message (@nick = player name)
+== メッセージ（@nick = プレイヤー名）
+
+Min radius from tee
+== ティーからの最小半径
+
+Mist
+== 霧
+
+Mode
+== モード
+
+Modern UI animations
+== モダン UI アニメーション
+
+Modern UI panel opacity
+== モダン UI パネルの不透明度
+
+Modern UI: 
+== モダン UI: 
+
+Modified at message %d
+== メッセージ %d で変更済み
+
+Modified logs: %d
+== 変更済みログ: %d
+
+Movement direction
+== 移動方向
+
+Movement direction inverted
+== 移動方向を反転
+
+Movement drag
+== 移動ドラッグ
+
+Movement vector
+== 移動ベクトル
+
+Mute teammates behind walls
+== 壁の向こうのチームメイトをミュート
+
+News
+== ニュース
+
+Nick
+== ニックネーム
+
+No chat logs found yet.
+== チャットログはまだありません。
+
+No messages match the search.
+== 検索に一致するメッセージはありません。
+
+No release notes available
+== リリースノートはありません
+
+None
+== なし
+
+Notification position
+== 通知の位置
+
+Notify on button press
+== ボタン押下時に通知
+
+Notify when a player on your list joins
+== リストのプレイヤーが参加したら通知
+
+Notify when above player
+== プレイヤーが上にあるときに通知
+
+Notify when below player
+== プレイヤーが下にあるときに通知
+
+Notify when moved in spec
+== 観戦で移動されたら通知
+
+Notify when same pos as player
+== プレイヤーと同じ位置にあるときに通知
+
+Notify when your player is moved while tabbed out
+== タブアウト中に自分のプレイヤーが移動されたら通知
+
+Only allowed on listed server types
+== 指定のサーバータイプでのみ許可
+
+Only show system messages as hover (hide from chat)
+== システムメッセージをホバーでのみ表示（チャットから隠す）
+
+Only smooth players near your view
+== 視界近くのプレイヤーのみ滑らかにする
+
+Only when no wall between you
+== 間に壁がない場合のみ
+
+Opacity
+== 不透明度
+
+Open Folder
+== フォルダーを開く
+
+Optimistic prediction in stable direction
+== 安定方向への楽観的予測
+
+Optional
+== 任意
+
+Outline color
+== アウトラインの色
+
+Outline pulsation (system sound)
+== アウトラインのパルス（システムサウンド）
+
+Outline the tile the cursor is aiming at
+== カーソルが狙っているタイルを囲む
+
+Outline thickness
+== アウトラインの太さ
+
+Outline transparency
+== アウトラインの透明度
+
+Outlined Tile Under Cursor
+== カーソル下タイルのアウトライン
+
+Overlay
+== オーバーレイ
+
+Override Heart
+== ハートを上書き
+
+Particle count
+== 粒子の数
+
+Particle density
+== 粒子の密度
+
+Particles
+== 粒子
+
+Performance
+== パフォーマンス
+
+Pet words (space or comma separated):
+== かわいい言葉（スペースまたはカンマ区切り）:
+
+Placing
+== 配置
+
+Placing fall distance
+== 配置時の落下距離
+
+Plain text (no effects)
+== プレーンテキスト（エフェクトなし）
+
+Plasma
+== プラズマ
+
+Platform color
+== プラットフォームの色
+
+Playback speed
+== 再生速度
+
+Player Stats
+== プレイヤー統計
+
+Player prefixes in the spectate menu
+== 観戦メニューのプレイヤープレフィックス
+
+Power
+== パワー
+
+Practice tags
+== プラクティスタグ
+
+Predict map lasers
+== マップレーザーを予測
+
+Predict own weapon shots
+== 自分の武器発射を予測
+
+Predict solo tiles
+== ソロタイルを予測
+
+Predict teleport tiles
+== テレポートタイルを予測
+
+Predicted total time
+== 予測合計時間
+
+Prediction Margin Adjust
+== 予測マージン調整
+
+Pressed button @num (@type)
+== ボタン @num を押下（@type）
+
+Pressed key opacity
+== 押下キーの不透明度
+
+Preview
+== プレビュー
+
+Print message
+== メッセージを表示
+
+Prism
+== プリズム
+
+Pulsation strength
+== パルス強度
+
+Pulse color
+== パルスの色
+
+Pulse strength
+== パルスの強さ
+
+Pulse to music
+== 音楽に合わせてパルス
+
+RAM limit (0 = off)
+== RAM 制限（0 = オフ）
+
+Radius
+== 半径
+
+Rain
+== 雨
+
+Rain color
+== 雨の色
+
+Random tilt
+== ランダム傾斜
+
+Raycast 3D sounds
+== レイキャスト 3D サウンド
+
+Rays
+== 光線
+
+React to bypass (re-apply mute/war/heart on nick)
+== 回避に反応（ニックネームでミュート/ウォー/ハートを再適用）
+
+Reaction speed
+== 反応速度
+
+Reconverge time
+== 再収束時間
+
+Refresh
+== 更新
+
+Remember instability for longer
+== 不安定さを長く記憶
+
+Render weapons as the gun sprite
+== 武器をガンスプライトとして描画
+
+Repredict on mid-tick hook direction change (may lag)
+== ティック途中のフック方向変更で再予測（遅延の可能性）
+
+Response curve
+== 応答カーブ
+
+Reticle
+== レティクル
+
+Rewrite my outgoing messages in a cute style
+== 送信メッセージをかわいいスタイルに書き換える
+
+Ribbon width
+== リボン幅
+
+Right-click a player to edit a note
+== プレイヤーを右クリックしてメモを編集
+
+Ring
+== リング
+
+Ring effects
+== リングエフェクト
+
+Rocket Glow
+== ロケットグロー
+
+Root color
+== ルートカラー
+
+Rotate based on velocity
+== 速度ベースで回転
+
+Rotate speed
+== 回転速度
+
+Rotate with speed
+== 速度で回転
+
+Run a console command before connect
+== 接続前にコンソールコマンドを実行
+
+Run a console command on join
+== 参加時にコンソールコマンドを実行
+
+Runes
+== ルーン
+
+Sakura
+== 桜
+
+Sakura petal color
+== 桜の花びらの色
+
+Save chat logs
+== チャットログを保存
+
+Save chat to chatlog/ (logs older than a week are deleted)
+== チャットを chatlog/ に保存（1週間より古いログは削除）
+
+Scoreboard
+== スコアボード
+
+Screen shake
+== 画面シェイク
+
+Search
+== 検索
+
+Search all days
+== すべての日を検索
+
+Send /practice for the dummy tee automatically
+== ダミーティーに自動で /practice を送信
+
+Send /unlock when near finish
+== フィニッシュ付近で /unlock を送信
+
+Send a message when you finish
+== フィニッシュ時にメッセージを送信
+
+Shape
+== 形状
+
+Shape:
+== 形状:
+
+Shards
+== 破片
+
+Share my client id (undetectable when off)
+== クライアント ID を共有（オフ時は検出不可）
+
+Shared positions
+== 共有位置
+
+Shift consonants
+== 子音をシフト
+
+Shift vowels
+== 母音をシフト
+
+Shotgun Glow
+== ショットガングロー
+
+Show CPS (LMB / RMB)
+== CPS を表示（左/右クリック）
+
+Show Fusion Client in your Discord profile
+== Discord プロフィールに Fusion Client を表示
+
+Show VRAM and RAM usage
+== VRAM と RAM の使用量を表示
+
+Show an aura around your tee when idle
+== アイドル時にティーの周りにオーラを表示
+
+Show checkpoint
+== チェックポイントを表示
+
+Show dummy position
+== ダミーの位置を表示
+
+Show dummy speed
+== ダミーの速度を表示
+
+Show dummy target angle
+== ダミーの目標角度を表示
+
+Show finish prediction
+== フィニッシュ予測を表示
+
+Show friends with this heart in Prioritized Friends
+== このハートのフレンドを優先フレンドに表示
+
+Show hover notification history while chat is open
+== チャット表示中にホバー通知履歴を表示
+
+Show keystrokes
+== キー入力を表示
+
+Show loaded map textures
+== 読み込み済みマップテクスチャを表示
+
+Show milliseconds
+== ミリ秒を表示
+
+Show moving tiles in entities
+== エンティティの移動タイルを表示
+
+Show my hitbox
+== 自分のヒットボックスを表示
+
+Show on dummy
+== ダミーに表示
+
+Show on other players
+== 他のプレイヤーに表示
+
+Show peak prediction time
+== ピーク予測時間を表示
+
+Show percent in vote
+== 投票のパーセンテージを表示
+
+Show platforms while spectating
+== 観戦中にプラットフォームを表示
+
+Show positions shared with !sendpos
+== !sendpos で共有された位置を表示
+
+Show progress percentage
+== 進捗率を表示
+
+Show settings icon when a tee is in a menu
+== ティーがメニューにあるときに設定アイコンを表示
+
+Show system messages as hover notifications
+== システムメッセージをホバー通知として表示
+
+Show text when moved in spec
+== スペック移動時にテキストを表示
+
+Show the icon for your own tee
+== 自分のティーのアイコンを表示
+
+Show the time
+== 時間を表示
+
+Show where tees died on the map
+== ティーが死んだ場所をマップに表示
+
+Show which client other players use
+== 他のプレイヤーが使うクライアントを表示
+
+Skin Gradient
+== スキングラデーション
+
+Skin: eptrnanami
+== スキン: eptrnanami
+
+Slime
+== スライム
+
+Smaller hud (angle,checkpoint)
+== 小型 HUD（角度、チェックポイント）
+
+Smoke
+== 煙
+
+Smooth
+== スムーズ
+
+Smooth camera flight after respawn
+== リスポーン後のスムーズなカメラ移動
+
+Smooth camera flight after teleport
+== テレポート後のスムーズなカメラ移動
+
+Smooth camera flight on /spec and /pause
+== /spec と /pause 時のスムーズなカメラ移動
+
+Smooth caret
+== スムーズなキャレット
+
+Smooth lag teleports
+== ラグテレポートを滑らかにする
+
+Smooth send
+== スムーズ送信
+
+Smooth typing
+== スムーズ入力
+
+Smoothness
+== 滑らかさ
+
+Snow
+== 雪
+
+Snow color
+== 雪の色
+
+Snowfall
+== 降雪
+
+Snowflakes
+== 雪の結晶
+
+Soft sign after a final consonant
+== 語尾子音の後の軟音記号
+
+Sort players
+== プレイヤーを並べ替え
+
+Sparkles
+== キラキラ
+
+Sparks
+== 火花
+
+Speech bubbles and expressions
+== 吹き出しと表情
+
+Speed for max angle
+== 最大角度の速度
+
+Speed for max offset
+== 最大オフセットの速度
+
+Speed source
+== 速度ソース
+
+Spell color
+== 呪文の色
+
+Spin
+== 回転
+
+Spin speed
+== 回転速度
+
+Square
+== 四角
+
+Stall detect
+== ストール検出
+
+Standstill offset
+== 静止オフセット
+
+Static
+== 静的
+
+Static color
+== 静的カラー
+
+Strength
+== 強さ
+
+Stutter the first letter
+== 頭文字を繰り返す
+
+Style
+== スタイル
+
+Style the hook rope
+== フックロープをスタイリング
+
+Sub-Tick aiming
+== サブティック照準
+
+Suckers
+== 吸盤
+
+Swap Timer
+== スワップタイマー
+
+Swap timer on left side
+== スワップタイマーを左側に
+
+Take a screenshot when you finish
+== フィニッシュ時にスクリーンショット
+
+Target speed
+== 目標速度
+
+Tee Breathing
+== ティーの呼吸
+
+Tee Hitbox
+== ティーヒットボックス
+
+Teleport threshold
+== テレポートしきい値
+
+Tentacle
+== 触手
+
+Tentacles
+== 触手
+
+Test pattern
+== テストパターン
+
+Text size
+== テキストサイズ
+
+Thickness
+== 太さ
+
+This chat log is empty.
+== このチャットログは空です。
+
+Tile Animations
+== タイルアニメーション
+
+Tilt the view with your speed
+== 速度で画面を傾ける
+
+Time mode
+== 時間モード
+
+Time remaining
+== 残り時間
+
+Timing offset
+== タイミングオフセット
+
+Tip color
+== 先端の色
+
+Trail color
+== 軌跡の色
+
+Trail mode
+== 軌跡モード
+
+Translate
+== 翻訳
+
+Translate incoming to:
+== 受信メッセージの翻訳先:
+
+Translate outgoing to:
+== 送信メッセージの翻訳先:
+
+Translate your outgoing messages
+== 送信メッセージを翻訳
+
+Triangle
+== 三角
+
+Type
+== タイプ
+
+Type !sendpos in chat to share your position
+== チャットに !sendpos と入力して位置を共有
+
+Type to search all days.
+== すべての日を検索するには入力してください。
+
+Unreadable log file
+== 読み取り不能なログファイル
+
+Use tee colors
+== ティーカラーを使用
+
+VRAM limit (0 = off)
+== VRAM 制限（0 = オフ）
+
+Version
+== バージョン
+
+Vertical
+== 垂直
+
+Vertical only
+== 垂直のみ
+
+Video alpha key
+== ビデオアルファキー
+
+Vignette
+== ビネット
+
+Void
+== ヴォイド
+
+Volume through one wall
+== 壁1枚越しの音量
+
+Wall arcs
+== 壁アーク
+
+Weapon animation trail
+== 武器アニメーション軌跡
+
+Weapon idle animations
+== 武器アイドルアニメーション
+
+Weather
+== 天気
+
+Whirlwind
+== 渦巻き
+
+White
+== 白
+
+Wind color
+== 風の色
+
+Wind opacity
+== 風の不透明度
+
+Wing scale
+== 翼スケール
+
+Wing style: 
+== 翼スタイル: 
+
+Wings
+== 翼
+
+Wings height
+== 翼の高さ
+
+Writhing
+== うねり
+
+X
+== X
+
+Xenon Bloom
+== Xenon ブルーム
+
+Zone color
+== ゾーンの色
+
+Zoom based on your speed
+== 速度ベースのズーム
+
+Zoom in with speed
+== 速度でズームイン
+
+Zoom out limit (0 = off)
+== ズームアウト制限（0 = オフ）
+
+Zoom out so the screen stays covered
+== 画面が覆われるようズームアウト
+
+Zoom out with speed
+== 速度でズームアウト
+
+game / hud / particles / emoticons / extras / entities
+== ゲーム / HUD / 粒子 / エモート / 追加 / エンティティ
+
+Smoothing
+== スムージング
+
+Position
+== 位置
+
+Size
+== サイズ
+
+Frozen
+== 凍結回数
+
+Hits
+== ヒット
+
+Deaths
+== 死亡
+
+Aleds
+== アレド
+
+Jumps
+== ジャンプ
+
+Alive
+== 生存時間
+
+Frz time
+== 凍結時間
+
+Hooks
+== フック数
+
+P. hooks
+== プレイヤーフック
+
+Player
+== プレイヤー
+
+Shaders
+== シェーダー
+
+Show frametime graph
+== フレームタイムグラフを表示
+
+Tile impact pulses
+== タイルインパクトパルス
+
+Pulse tiles on landing
+== 着地時にタイルをパルス
+
+Pulse tiles on wall crash
+== 壁に衝突したときにタイルをパルス
+
+Fast (Tater)
+== Fast (Tater)
+
+Fast (JuKKi)
+== Fast (JuKKi)
+
+Meow
+== ニャー
+
+Ancient
+== エンシェント
+
+Next
+== ネクスト
+
+Salatik
+== サラティク
+
+Nova
+== ノヴァ
+
+Light
+== ライト
+
+Azure
+== アジュール
+
+NovaPilot
+== ノヴァパイロット
+
+Other tees amount
+== 他のティーへの量
+
+Separate hook amount
+== フック量を個別設定
+
+Hook amount
+== フック量
+
+Extra tick for other tees
+== 他のティーに追加ティック
+
+Nova prediction system
+== Nova 予測システム
+
+Catmull-Rom curvature
+== Catmull-Rom 曲率
+
+Reject invalid positions
+== 無効な位置を拒否
+
+Adaptive latency jitter
+== 適応レイテンシジッター
+
+Adaptive jitter
+== 適応ジッター
+
+Interactive snow
+== インタラクティブな雪
+
+Snow depth
+== 雪の深さ
+
+AI Redactor
+== AI レダクター
+
+Redact outgoing chat messages with AI
+== 送信チャットメッセージを AI で秘匿化する
+
+Messages are sent only after redaction succeeds; failures are not sent.
+== 秘匿化に成功した場合のみメッセージを送信します。失敗した場合は送信されません。
+
+OpenAI-compatible endpoint:
+== OpenAI 互換エンドポイント:
+
+API key:
+== API キー:
+
+Model:
+== モデル:
+
+Redaction instructions (optional):
+== 秘匿化の指示（任意）:
+
+Default privacy redaction prompt
+== デフォルトのプライバシー秘匿プロンプト
+
+AI redactor failed, message not sent: %s
+== AI レダクターで失敗したため、メッセージは送信されませんでした: %s
+
+endpoint is not configured
+== エンドポイントが設定されていません
+
+endpoint URL is too long
+== エンドポイント URL が長すぎます
+
+queue is full
+== キューがいっぱいです
+
+request aborted
+== リクエストが中止されました
+
+request failed
+== リクエストに失敗しました
+
+empty response
+== 空の応答
+
+Autocorrect typos and grammar
+== 誤字と文法を自動修正
+
+AI Map Generator
+== AI マップジェネレーター
+
+Enable AI map generator
+== AI マップジェネレーターを有効化
+
+Map prompt:
+== マップのプロンプト:
+
+Describe the map to generate
+== 生成するマップを説明
+
+Inject into local server after generation
+== 生成後にローカルサーバーへ注入
+
+Generating...
+== 生成中...
+
+Generate map
+== マップを生成
+
+Play generated map
+== 生成されたマップでプレイ
+
+AI map generator endpoint is not configured
+== AI マップジェネレーターのエンドポイントが設定されていません
+
+AI map generator endpoint URL is too long
+== AI マップジェネレーターのエンドポイント URL が長すぎます
+
+Enter a prompt for the map generator
+== マップジェネレーターのプロンプトを入力してください
+
+AI map generator endpoint is invalid
+== AI マップジェネレーターのエンドポイントが無効です
+
+AI Map Chat
+== AI マップチャット
+
+Endpoint
+== エンドポイント
+
+Model
+== モデル
+
+API key
+== API キー
+
+Clear
+== クリア
+
+Ask about this map, or drag-select an area and ask for a change there.
+== マップについて聞くか、範囲を選択して変更を頼んでください。
+
+Describe map
+== マップを説明
+
+Improve selection
+== 選択範囲を改善
+
+Ask about this map...
+== このマップについて聞く...
+
+Send
+== 送信
+
+Kill effects (effect when a tee dies by kill bind or death tile)
+== キルエフェクト(キルキーまたはデスタイルで死亡時)
+
+Portal
+== ポータル
+
+Jet strike
+== ジェット攻撃
+
+Anvil
+== 金床
+
+Also show effects for other players' deaths
+== 他のプレイヤーの死亡にも表示
+
+Also trigger on weapon kills (not only kill bind / death tiles)
+== 武器キルでも発動(キルキー/デスタイル以外も)
+
+Death
+== デス

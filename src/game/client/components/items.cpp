@@ -515,29 +515,35 @@ void CItems::OnRender()
 	if(UsePredicted)
 	{
 		CGameWorld &PrevWorld = GameClient()->m_FastPractice.Active() ? GameClient()->m_FastPractice.PracticePrevWorld() : GameClient()->m_PrevPredictedWorld;
-		for(auto *pProj = (CProjectile *)PrevWorld.FindFirst(CGameWorld::ENTTYPE_PROJECTILE); pProj; pProj = (CProjectile *)pProj->NextEntity())
 		{
-			if(!IsSuper && pProj->m_Number > 0 && pProj->m_Number < (int)aSwitchers.size() && !aSwitchers[pProj->m_Number].m_aStatus[SwitcherTeam] && (pProj->m_Explosive ? BlinkingProjEx : BlinkingProj))
-				continue;
+			CGameWorld::CEntityIterator Iterator(&PrevWorld, CGameWorld::ENTTYPE_PROJECTILE);
+			while(CProjectile *pProj = static_cast<CProjectile *>(Iterator.Next()))
+			{
+				if(!IsSuper && pProj->m_Number > 0 && pProj->m_Number < (int)aSwitchers.size() && !aSwitchers[pProj->m_Number].m_aStatus[SwitcherTeam] && (pProj->m_Explosive ? BlinkingProjEx : BlinkingProj))
+					continue;
 
-			CProjectileData Data = pProj->GetData();
-			RenderProjectile(&Data, pProj->GetId(), ScreenRectProjectile);
+				CProjectileData Data = pProj->GetData();
+				RenderProjectile(&Data, pProj->GetId(), ScreenRectProjectile);
+			}
 		}
-		for(CEntity *pEnt = PrevWorld.FindFirst(CGameWorld::ENTTYPE_LASER); pEnt; pEnt = pEnt->NextEntity())
 		{
-			auto *const pLaser = dynamic_cast<CLaser *>(pEnt);
-			if(!pLaser || pLaser->GetOwner() < 0 || !GameClient()->m_aClients[pLaser->GetOwner()].m_IsPredictedLocal)
-				continue;
-			CLaserData Data = pLaser->GetData();
-			if(!IsLaserInside(Data))
-				continue;
-			RenderLaser(&Data, true);
+			CGameWorld::CEntityIterator Iterator(&PrevWorld, CGameWorld::ENTTYPE_LASER);
+			while(CLaser *pLaser = static_cast<CLaser *>(Iterator.Next()))
+			{
+				if(pLaser->GetOwner() < 0 || !GameClient()->m_aClients[pLaser->GetOwner()].m_IsPredictedLocal)
+					continue;
+				CLaserData Data = pLaser->GetData();
+				if(!IsLaserInside(Data))
+					continue;
+				RenderLaser(&Data, true);
+			}
 		}
 	}
 
 	if(UsePredictedLights)
 	{
-		for(auto *pLight = (CLight *)GameClient()->m_PrevPredictedWorld.FindFirst(CGameWorld::ENTTYPE_LIGHT); pLight; pLight = (CLight *)pLight->NextEntity())
+		CGameWorld::CEntityIterator Iterator(&GameClient()->m_PrevPredictedWorld, CGameWorld::ENTTYPE_LIGHT);
+		while(CLight *pLight = static_cast<CLight *>(Iterator.Next()))
 		{
 			CLaserData Data = pLight->GetData();
 			const bool Managed = !IsSuper && Data.m_SwitchNumber > 0 && Data.m_SwitchNumber < (int)aSwitchers.size();
@@ -558,7 +564,8 @@ void CItems::OnRender()
 	{
 		CGameWorld &PickupWorld = GameClient()->m_FastPractice.Active() ? GameClient()->m_FastPractice.PracticePrevWorld() : GameClient()->m_PrevPredictedWorld;
 		const auto &vSwitchers = GameClient()->m_FastPractice.Active() ? GameClient()->m_FastPractice.PracticeWorld().Switchers() : aSwitchers;
-		for(auto *pPickup = (CPickup *)PickupWorld.FindFirst(CGameWorld::ENTTYPE_PICKUP); pPickup; pPickup = (CPickup *)pPickup->NextEntity())
+		CGameWorld::CEntityIterator Iterator(&PickupWorld, CGameWorld::ENTTYPE_PICKUP);
+		while(CPickup *pPickup = static_cast<CPickup *>(Iterator.Next()))
 		{
 			if(!IsSuper && pPickup->m_Layer == LAYER_SWITCH && pPickup->m_Number > 0 && pPickup->m_Number < (int)vSwitchers.size() && !vSwitchers[pPickup->m_Number].m_aStatus[SwitcherTeam] && BlinkingPickup)
 				continue;

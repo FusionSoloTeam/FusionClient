@@ -7,7 +7,6 @@
 #include <engine/graphics.h>
 #include <engine/shared/config.h>
 
-#include <game/client/components/tooltips.h>
 #include <game/client/gameclient.h>
 #include <game/client/ui.h>
 #include <game/client/ui_listbox.h>
@@ -184,12 +183,12 @@ void CMenus::RenderSettingsGraphics(CUIRect MainView)
 		const int NewMode = Ui()->DoDropDown(&FrameGenerationDropDown, OldMode, apModes, std::size(apModes), s_FrameGenerationState);
 		if(NewMode != OldMode)
 			g_Config.m_GfxFrameGeneration = NewMode == 0 ? 0 : NewMode + 1;
-		GameClient()->m_Tooltips.DoToolTip(&s_FrameGenerationState, &FrameGenerationLabel, Localize("Adds intermediate frames. Requires a known monitor refresh rate. In game, set an FPS limit below it; generation pauses if the limit cannot be reached. In the editor, generation also works without a limit but can reduce source FPS. FPS counts source frames only."), 350.0f);
+		Ui()->DoToolTip(&s_FrameGenerationState, &FrameGenerationLabel, Localize("Adds intermediate frames. Requires a known monitor refresh rate. In game, set an FPS limit below it; generation pauses if the limit cannot be reached. In the editor, generation also works without a limit but can reduce source FPS. FPS counts source frames only."), 350.0f);
 	}
 	else
 	{
 		Ui()->DoLabel(&FrameGenerationDropDown, Localize("Unavailable", "Frame Generation"), 12.0f, TEXTALIGN_ML);
-		GameClient()->m_Tooltips.DoToolTip(&g_Config.m_GfxFrameGeneration, &FrameGenerationLabel, Localize("Requires a compatible Vulkan renderer."));
+		Ui()->DoToolTip(&g_Config.m_GfxFrameGeneration, &FrameGenerationLabel, Localize("Requires a compatible Vulkan renderer."));
 	}
 
 	bool MultiSamplingChanged = false;
@@ -235,12 +234,12 @@ void CMenus::RenderSettingsGraphics(CUIRect MainView)
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	if(DoButton_CheckBox(&g_Config.m_GfxHighDetail, Localize("High Detail"), g_Config.m_GfxHighDetail, &Button))
 		g_Config.m_GfxHighDetail ^= 1;
-	GameClient()->m_Tooltips.DoToolTip(&g_Config.m_GfxHighDetail, &Button, Localize("Allows maps to render with more detail"));
+	Ui()->DoToolTip(&g_Config.m_GfxHighDetail, &Button, Localize("Allows maps to render with more detail"));
 
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	if(DoButton_CheckBox(&g_Config.m_TcMotionBlur, Localize("Motion Blur"), g_Config.m_TcMotionBlur, &Button))
 		g_Config.m_TcMotionBlur ^= 1;
-	GameClient()->m_Tooltips.DoToolTip(&g_Config.m_TcMotionBlur, &Button, Localize("Fast tees leave a soft smear of fading copies behind them"));
+	Ui()->DoToolTip(&g_Config.m_TcMotionBlur, &Button, Localize("Fast tees leave a soft smear of fading copies behind them"));
 	if(g_Config.m_TcMotionBlur)
 	{
 		MainView.HSplitTop(20.0f, &Button, &MainView);
@@ -259,7 +258,7 @@ void CMenus::RenderSettingsGraphics(CUIRect MainView)
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	if(DoButton_CheckBox(&g_Config.m_TcCursorMotionBlur, Localize("Cursor Motion Blur"), g_Config.m_TcCursorMotionBlur, &Button))
 		g_Config.m_TcCursorMotionBlur ^= 1;
-	GameClient()->m_Tooltips.DoToolTip(&g_Config.m_TcCursorMotionBlur, &Button, Localize("The fast cursor leaves a soft smear of fading copies behind it"));
+	Ui()->DoToolTip(&g_Config.m_TcCursorMotionBlur, &Button, Localize("The fast cursor leaves a soft smear of fading copies behind it"));
 	if(g_Config.m_TcCursorMotionBlur)
 	{
 		MainView.HSplitTop(20.0f, &Button, &MainView);
@@ -269,7 +268,7 @@ void CMenus::RenderSettingsGraphics(CUIRect MainView)
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	if(DoButton_CheckBox(&g_Config.m_ClShowfps, Localize("Show FPS"), g_Config.m_ClShowfps, &Button))
 		g_Config.m_ClShowfps ^= 1;
-	GameClient()->m_Tooltips.DoToolTip(&g_Config.m_ClShowfps, &Button, Localize("Renders your frame rate in the top right"));
+	Ui()->DoToolTip(&g_Config.m_ClShowfps, &Button, Localize("Renders your frame rate in the top right"));
 
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	str_copy(aBuf, " ");

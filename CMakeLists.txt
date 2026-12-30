@@ -233,7 +233,7 @@ if(NOT "${CMAKE_CURRENT_BINARY_DIR}" STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 set(SERVER_EXECUTABLE DDNet-Server CACHE STRING "Name of the built server executable")
-set(CLIENT_EXECUTABLE DDNet CACHE STRING "Name of the build client executable")
+set(CLIENT_EXECUTABLE DDNet CACHE STRING "Name of the built client executable")
 set(IOS_BUNDLE_IDENTIFIER "org.ddnet.client" CACHE STRING "iOS bundle identifier")
 
 ########################################################################
@@ -389,7 +389,7 @@ if(NOT MSVC AND NOT HAIKU)
 
   # Don't insert timestamps into PEs to keep the build reproducible.
   if(TARGET_OS STREQUAL "windows")
-    add_cxx_compiler_flag_if_supported(OUR_FLAGS_LINK -Wl,--no-insert-timestamp)
+    add_linker_flag_if_supported(OUR_FLAGS_LINK -Wl,--no-insert-timestamp)
   endif()
 
   # Strip absolute build paths from debug info. Prevent adding compiler name and version metadata.
@@ -432,6 +432,7 @@ if(NOT MSVC AND NOT HAIKU)
   add_cxx_compiler_flag_if_supported(OUR_FLAGS_OWN -Wthread-safety)
   add_cxx_compiler_flag_if_supported(OUR_FLAGS_OWN -Wthread-safety-negative)
   add_linker_flag_if_supported(OUR_FLAGS_LINK -Wno-alloc-size-larger-than) # save.cpp with LTO
+  add_linker_flag_if_supported(OUR_FLAGS_LINK -Wno-stringop-overflow) # str_copy with lto
   # tidy-alphabetical-end
   # add_cxx_compiler_flag_if_supported(OUR_FLAGS_OWN -Wdouble-promotion) # Many occurrences
   # add_cxx_compiler_flag_if_supported(OUR_FLAGS_OWN -Wnull-dereference) # Many occurrences
@@ -831,6 +832,7 @@ if(TARGET_OS STREQUAL "windows")
   list(APPEND PLATFORM_LIBS ws2_32.lib) # Windows sockets
   list(APPEND PLATFORM_LIBS advapi32.lib) # Reg* and Crypt* functions
   list(APPEND PLATFORM_LIBS bcrypt.lib userenv.lib) # for Rust (https://github.com/rust-lang/rust/issues/91974)
+  list(APPEND PLATFORM_LIBS synchronization.lib) # for rust
   list(APPEND PLATFORM_LIBS ole32.lib) # CoInitialize(Ex)
   list(APPEND PLATFORM_LIBS mmdevapi.lib) # ActivateAudioInterfaceAsync
   list(APPEND PLATFORM_LIBS shell32.lib)
@@ -965,12 +967,20 @@ if(NOT(GTEST_FOUND) AND DOWNLOAD_GTEST)
       # Prevent overriding the parent project's compiler/linker settings on Windows
       set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 
+      # googletest uses `include_directories` which cmake 4.5 doesnt like
+      if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5)
+        cmake_diagnostic(PUSH)
+        cmake_diagnostic(SET CMD_NON_TARGET_DIRECTIVE IGNORE)
+      endif()
       # Add googletest directly to our build. This defines the gtest target.
       add_subdirectory(
         ${PROJECT_BINARY_DIR}/googletest-src
         ${PROJECT_BINARY_DIR}/googletest-build
         EXCLUDE_FROM_ALL
       )
+      if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5)
+        cmake_diagnostic(POP)
+      endif()
 
       foreach(target gtest gmock)
         # Enable additional assertions. See:
@@ -1872,6 +1882,8 @@ set(EXPECTED_DATA
   shader/vulkan/frame_generation.frag
   shader/vulkan/frame_generation.vert
   shader/vulkan/frame_generation_motion.frag
+  shader/vulkan/xenon_bloom.frag
+  shader/vulkan/xenon_stretch.frag
   shader/vulkan/prim.frag
   shader/vulkan/prim.vert
   shader/vulkan/prim3d.frag
@@ -2876,6 +2888,8 @@ if(CLIENT)
     components/menus_start.h
     components/motd.cpp
     components/motd.h
+    components/multiview.cpp
+    components/multiview.h
     components/nameplates.cpp
     components/nameplates.h
     components/particles.cpp
@@ -2900,6 +2914,8 @@ if(CLIENT)
     components/tclient/above_below_player.h
     components/tclient/afk_aura.cpp
     components/tclient/afk_aura.h
+    components/tclient/ai_redactor.cpp
+    components/tclient/ai_redactor.h
     components/tclient/animated_assets.cpp
     components/tclient/animated_assets.h
     components/tclient/bg_draw.cpp
@@ -2929,6 +2945,8 @@ if(CLIENT)
     components/tclient/data_version.h
     components/tclient/death_tracker.cpp
     components/tclient/death_tracker.h
+    components/tclient/kill_effects.cpp
+    components/tclient/kill_effects.h
     components/tclient/fast_practice.cpp
     components/tclient/fast_practice.h
     components/tclient/fx/components.h
@@ -2985,6 +3003,8 @@ if(CLIENT)
     components/tclient/hud_editor.h
     components/tclient/inputs.cpp
     components/tclient/inputs.h
+    components/tclient/interactive_snow.cpp
+    components/tclient/interactive_snow.h
     components/tclient/laser_glow.cpp
     components/tclient/lyrics.cpp
     components/tclient/lyrics.h
@@ -3009,6 +3029,10 @@ if(CLIENT)
     components/tclient/platform_render.h
     components/tclient/player_indicator.cpp
     components/tclient/player_indicator.h
+    components/tclient/event_pulses.cpp
+    components/tclient/event_pulses.h
+    components/tclient/player_stats.cpp
+    components/tclient/player_stats.h
     components/tclient/practice_tags.cpp
     components/tclient/practice_tags.h
     components/tclient/r_jelly.cpp
@@ -3054,8 +3078,6 @@ if(CLIENT)
     components/tclient/weapon_idle.h
     components/tclient/weapon_vfx.cpp
     components/tclient/weapon_vfx.h
-    components/tooltips.cpp
-    components/tooltips.h
     components/touch_controls.cpp
     components/touch_controls.h
     components/voting.cpp
@@ -3069,7 +3091,6 @@ if(CLIENT)
     laser_data.h
     lineinput.cpp
     lineinput.h
-    multiview.cpp
     pickup_data.cpp
     pickup_data.h
     prediction/entities/character.cpp
@@ -3103,6 +3124,8 @@ if(CLIENT)
     sixup_translate_snapshot.cpp
     skin.cpp
     skin.h
+    tooltips.cpp
+    tooltips.h
     ui.cpp
     ui.h
     ui_listbox.cpp
@@ -3573,11 +3596,11 @@ if(SERVER)
       ${SERVER_ICON}
       ${SERVER_VERSIONINFO}
       $<TARGET_OBJECTS:game-server-without-main>
-      # tidy-alphabetical-sort
+      # tidy-alphabetical-start
       $<TARGET_OBJECTS:engine-shared>
       $<TARGET_OBJECTS:game-shared>
       $<TARGET_OBJECTS:rust-bridge-shared>
-      # tidy-alphabetical-sort
+      # tidy-alphabetical-end
     )
   else()
     add_executable(game-server
@@ -3586,11 +3609,11 @@ if(SERVER)
       ${SERVER_ICON}
       ${SERVER_VERSIONINFO}
       $<TARGET_OBJECTS:game-server-without-main>
-      # tidy-alphabetical-sort
+      # tidy-alphabetical-start
       $<TARGET_OBJECTS:engine-shared>
       $<TARGET_OBJECTS:game-shared>
       $<TARGET_OBJECTS:rust-bridge-shared>
-      # tidy-alphabetical-sort
+      # tidy-alphabetical-end
     )
   endif()
   set_property(TARGET game-server
@@ -3664,6 +3687,7 @@ if(TOOLS)
       if(TOOL MATCHES "^map_render$" AND NOT EGL_FOUND)
         continue()
       endif()
+      set(TOOL_INCLUDE_DIRS)
       set(TOOL_DEPS ${DEPS})
       set(TOOL_LIBS ${LIBS})
       unset(EXTRA_TOOL_SRC)
@@ -3778,6 +3802,7 @@ if((GTEST_FOUND OR DOWNLOAD_GTEST) AND SERVER)
     chunk_header_test.cpp
     color_test.cpp
     compression_test.cpp
+    console_test.cpp
     csv_test.cpp
     datafile_test.cpp
     dbg_test.cpp
@@ -3862,13 +3887,22 @@ if((GTEST_FOUND OR DOWNLOAD_GTEST) AND SERVER)
   list(APPEND TARGETS_LINK ${TARGET_TESTRUNNER})
 
   add_custom_target(run_cxx_tests
-    COMMAND $<TARGET_FILE:${TARGET_TESTRUNNER}> ${TESTRUNNER_ARGS}
-    COMMENT Running unit tests
+    COMMAND $<TARGET_FILE:${TARGET_TESTRUNNER}> --gtest_brief=1 ${TESTRUNNER_ARGS}
+    COMMENT "Running unit tests"
     DEPENDS ${TARGET_TESTRUNNER}
     USES_TERMINAL
   )
   add_custom_target(run_tests
     DEPENDS run_cxx_tests
+  )
+  add_custom_target(run_cxx_tests_verbose
+    COMMAND $<TARGET_FILE:${TARGET_TESTRUNNER}> --no-capture ${TESTRUNNER_ARGS}
+    COMMENT "Running unit tests"
+    DEPENDS ${TARGET_TESTRUNNER}
+    USES_TERMINAL
+  )
+  add_custom_target(run_tests_verbose
+    DEPENDS run_cxx_tests_verbose
   )
   if(NOT MSVC OR CMAKE_BUILD_TYPE STREQUAL Release OR CMAKE_BUILD_TYPE STREQUAL RelWithDebInfo OR CMAKE_BUILD_TYPE STREQUAL MinSizeRel)
     # On MSVC, Rust tests only work in the release mode because we link our C++
@@ -4436,7 +4470,7 @@ source_group_tree(src)
 
 if(ANTIBOT)
   # Allow the antibot library to use functions from the server binary.
-  add_cxx_compiler_flag_if_supported(OUR_FLAGS_LINK -rdynamic)
+  add_linker_flag_if_supported(OUR_FLAGS_LINK -rdynamic)
   set_own_rpath(game-server)
 endif()
 

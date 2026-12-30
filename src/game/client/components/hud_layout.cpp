@@ -38,6 +38,7 @@ namespace HudLayout
 			{400.0f, 60.0f, 100, 0, true, false, 0x40000000U},
 			{100.0f, 3.0f, 100, 0, true, false, 0x40000000U},
 			{250.0f, 150.0f, 50, 0, true, false, 0x40000000U},
+			{5.0f, 60.0f, 100, 0, true, true, 0x66000000U},
 		};
 
 		static const char *gs_apModuleNames[MODULE_COUNT] = {
@@ -60,6 +61,7 @@ namespace HudLayout
 			"Above / Below Player",
 			"Last Alive",
 			"Emote Wheel",
+			"Player Stats",
 		};
 
 		static SModuleLayout gs_aRuntimeModuleLayouts[MODULE_COUNT];
@@ -112,6 +114,7 @@ namespace HudLayout
 			case MODULE_ABOVE_BELOW:
 			case MODULE_LAST_NOTIFY:
 			case MODULE_EMOTE_WHEEL:
+			case MODULE_PLAYER_STATS:
 				return true;
 			default:
 				return false;
@@ -186,6 +189,10 @@ namespace HudLayout
 			case MODULE_EMOTE_WHEEL:
 				Layout.m_X = HudWidth * 0.5f;
 				Layout.m_Y = HudHeight * 0.5f;
+				break;
+			case MODULE_PLAYER_STATS:
+				Layout.m_X = 5.0f;
+				Layout.m_Y = 60.0f;
 				break;
 			default:
 				break;

@@ -87,6 +87,11 @@ class CCommandProcessorFragment_Vulkan : public CCommandProcessorFragment_GLBase
 		return m_FrameBlendingAllowed && g_Config.m_FcVignette && g_Config.m_FcVignetteStrength > 0 && g_Config.m_FcVignetteBlur > 0 && !m_vVignetteBlurImages.empty();
 	}
 
+	[[nodiscard]] bool IsXenonBloomEnabled()
+	{
+		return m_FrameBlendingAllowed && ((g_Config.m_FcXenonBloom && g_Config.m_FcXenonBloomIntensity > 0) || g_Config.m_FcFisheye);
+	}
+
 	uint64_t m_VRAMFallbackAllocations = 0;
 	uint64_t m_VRAMBudgetIgnored = 0;
 
@@ -1039,6 +1044,24 @@ private:
 	VkPipeline m_FrameGenerationOutputPipeline = VK_NULL_HANDLE;
 	VkFramebuffer m_FrameGenerationMotionFramebuffer = VK_NULL_HANDLE;
 	std::vector<VkFramebuffer> m_vFrameGenerationFramebuffers;
+	SFrameGenerationImage m_XenonBloomCapture;
+	SFrameGenerationImage m_XenonBloomLight;
+	std::array<SFrameGenerationImage, 4> m_aXenonBloomLevels;
+	std::array<VkExtent2D, 4> m_aXenonBloomLevelExtents{};
+	VkDescriptorPool m_XenonBloomPool = VK_NULL_HANDLE;
+	VkRenderPass m_XenonBloomStretchPass = VK_NULL_HANDLE;
+	VkRenderPass m_XenonBloomOutputPass = VK_NULL_HANDLE;
+	VkPipelineLayout m_XenonBloomStretchLayout = VK_NULL_HANDLE;
+	VkPipelineLayout m_XenonBloomLayout = VK_NULL_HANDLE;
+	VkPipeline m_XenonBloomStretchPipeline = VK_NULL_HANDLE;
+	VkPipeline m_XenonBloomStretchMsaaPipeline = VK_NULL_HANDLE;
+	VkPipeline m_XenonBloomPipeline = VK_NULL_HANDLE;
+	std::vector<VkDescriptorSet> m_vXenonBloomMsaaDescriptors;
+	VkFramebuffer m_XenonBloomLightFramebuffer = VK_NULL_HANDLE;
+	std::vector<VkFramebuffer> m_vXenonBloomFramebuffers;
+	VkExtent2D m_XenonBloomExtent{};
+	VkSampleCountFlagBits m_XenonBloomSamples = VK_SAMPLE_COUNT_1_BIT;
+	bool m_XenonBloomFailed = false;
 	SBackendCapabilities *m_pCapabilities = nullptr;
 	SFrameGenerationTiming m_LastFrameGenerationTiming;
 	std::chrono::nanoseconds m_LastFrameGenerationSourceTime{};
@@ -1066,6 +1089,8 @@ private:
 
 	bool m_VignetteBlurPass = false;
 	bool m_VignetteBlurPassBegun = false;
+	bool m_XenonBloomPass = false;
+	bool m_XenonBloomPassBegun = false;
 	bool m_ForceInlineRecording = false;
 
 	std::vector<SBufferObjectFrame> m_vBufferObjects;
@@ -1399,6 +1424,7 @@ protected:
 		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_RENDER)] = {true, [this](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) { Cmd_Render_FillExecuteBuffer(ExecBuffer, static_cast<const CCommandBuffer::SCommand_Render *>(pBaseCommand)); }, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_Render(static_cast<const CCommandBuffer::SCommand_Render *>(pBaseCommand), ExecBuffer); }};
 		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_RENDER_TEX3D)] = {true, [this](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) { Cmd_RenderTex3D_FillExecuteBuffer(ExecBuffer, static_cast<const CCommandBuffer::SCommand_RenderTex3D *>(pBaseCommand)); }, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_RenderTex3D(static_cast<const CCommandBuffer::SCommand_RenderTex3D *>(pBaseCommand), ExecBuffer); }};
 		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_RENDER_VIGNETTE_BLUR)] = {false, [](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) {}, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_RenderVignetteBlur(); }};
+		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_RENDER_XENON_BLOOM)] = {false, [](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) {}, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_RenderXenonBloom(); }};
 
 		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_CREATE_BUFFER_OBJECT)] = {false, [](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) {}, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_CreateBufferObject(static_cast<const CCommandBuffer::SCommand_CreateBufferObject *>(pBaseCommand)); }};
 		m_aCommandCallbacks[CommandBufferCMDOff(CCommandBuffer::CMD_RECREATE_BUFFER_OBJECT)] = {false, [](SRenderCommandExecuteBuffer &ExecBuffer, const CCommandBuffer::SCommand *pBaseCommand) {}, [this](const CCommandBuffer::SCommand *pBaseCommand, SRenderCommandExecuteBuffer &ExecBuffer) { return Cmd_RecreateBufferObject(static_cast<const CCommandBuffer::SCommand_RecreateBufferObject *>(pBaseCommand)); }};
@@ -2353,7 +2379,7 @@ protected:
 
 		vkCmdEndRenderPass(CommandBuffer);
 
-		if(!m_VignetteBlurPassBegun)
+		if(!m_VignetteBlurPassBegun && !m_XenonBloomPassBegun)
 		{
 			BeginFrameBlendOverlayPass(CommandBuffer);
 			vkCmdEndRenderPass(CommandBuffer);
@@ -2361,6 +2387,8 @@ protected:
 
 		m_VignetteBlurPass = false;
 		m_VignetteBlurPassBegun = false;
+		m_XenonBloomPass = false;
+		m_XenonBloomPassBegun = false;
 		m_ForceInlineRecording = false;
 
 #if defined(CONF_VIDEORECORDER)
@@ -2589,7 +2617,11 @@ protected:
 	{
 		auto &CommandBuffer = GetMainGraphicCommandBuffer();
 		m_VignetteBlurPass = IsVignetteBlurEnabled();
-		m_ForceInlineRecording = m_VignetteBlurPass && m_ThreadCount > 1;
+		// per-frame pass flags must not leak across frames that never reached waitframe (device lost / swapchain recreation): a stale "begun" would skip the overlay transition and present the wrong layout
+		m_VignetteBlurPassBegun = false;
+		m_XenonBloomPassBegun = false;
+		m_XenonBloomPass = (g_Config.m_FcXenonBloom && g_Config.m_FcXenonBloomIntensity > 0) || g_Config.m_FcFisheye;
+		m_ForceInlineRecording = (m_VignetteBlurPass || m_XenonBloomPass) && m_ThreadCount > 1;
 
 		VkRenderPassBeginInfo RenderPassInfo{};
 		RenderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -4674,7 +4706,7 @@ public:
 		{
 			for(size_t i = 0; i < m_SwapChainImageCount; ++i)
 			{
-				if(!CreateImage(m_VKSwapImgAndViewportExtent.m_SwapImageViewport.width, m_VKSwapImgAndViewportExtent.m_SwapImageViewport.height, 1, 1, m_VKSurfFormat.format, VK_IMAGE_TILING_OPTIMAL, m_vSwapChainMultiSamplingImages[i].m_Image, m_vSwapChainMultiSamplingImages[i].m_ImgMem, VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT))
+				if(!CreateImage(m_VKSwapImgAndViewportExtent.m_SwapImageViewport.width, m_VKSwapImgAndViewportExtent.m_SwapImageViewport.height, 1, 1, m_VKSurfFormat.format, VK_IMAGE_TILING_OPTIMAL, m_vSwapChainMultiSamplingImages[i].m_Image, m_vSwapChainMultiSamplingImages[i].m_ImgMem, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT))
 					return false;
 				m_vSwapChainMultiSamplingImages[i].m_ImgView = CreateImageView(m_vSwapChainMultiSamplingImages[i].m_Image, m_VKSurfFormat.format, VK_IMAGE_VIEW_TYPE_2D, 1, 1);
 			}
@@ -5038,7 +5070,7 @@ public:
 		return Image.m_View != VK_NULL_HANDLE;
 	}
 
-	[[nodiscard]] bool CreateFrameGenerationPass(VkFormat Format, bool MotionPass, VkRenderPass &Pass)
+	[[nodiscard]] bool CreateFrameGenerationPass(VkFormat Format, bool MotionPass, VkRenderPass &Pass, VkImageLayout FinalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR)
 	{
 		VkAttachmentDescription Attachment{};
 		Attachment.format = Format;
@@ -5048,7 +5080,7 @@ public:
 		Attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
 		Attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
 		Attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-		Attachment.finalLayout = MotionPass ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+		Attachment.finalLayout = MotionPass ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : FinalLayout;
 
 		const VkAttachmentReference Reference{0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
 		VkSubpassDescription Subpass{};
@@ -5088,7 +5120,7 @@ public:
 		return vkCreateFramebuffer(m_VKDevice, &Info, nullptr, &Framebuffer) == VK_SUCCESS;
 	}
 
-	[[nodiscard]] bool CreateFrameGenerationPipeline(const char *pFragment, VkRenderPass Pass, VkPipeline &Pipeline)
+	[[nodiscard]] bool CreateFrameGenerationPipeline(const char *pFragment, VkRenderPass Pass, VkPipeline &Pipeline, VkPipelineLayout Layout, VkSampleCountFlagBits Samples = VK_SAMPLE_COUNT_1_BIT)
 	{
 		VkPipelineShaderStageCreateInfo aShaders[2];
 		SShaderModule Modules;
@@ -5104,7 +5136,7 @@ public:
 		VkPipelineColorBlendAttachmentState BlendAttachment{};
 		VkPipelineColorBlendStateCreateInfo Blending{};
 		GetStandardPipelineInfo(InputAssembly, Viewport, Scissor, ViewportState, Rasterizer, Multisampling, BlendAttachment, Blending);
-		Multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+		Multisampling.rasterizationSamples = Samples;
 		BlendAttachment.blendEnable = VK_FALSE;
 
 		const std::array<VkDynamicState, 2> aDynamic = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
@@ -5126,7 +5158,7 @@ public:
 		Info.pMultisampleState = &Multisampling;
 		Info.pColorBlendState = &Blending;
 		Info.pDynamicState = &Dynamic;
-		Info.layout = m_FrameGenerationLayout;
+		Info.layout = Layout;
 		Info.renderPass = Pass;
 		return vkCreateGraphicsPipelines(m_VKDevice, VK_NULL_HANDLE, 1, &Info, nullptr, &Pipeline) == VK_SUCCESS;
 	}
@@ -5198,8 +5230,8 @@ public:
 			!CreateFrameGenerationPass(MOTION_FORMAT, true, m_FrameGenerationMotionPass) ||
 			!CreateFrameGenerationPass(m_VKSurfFormat.format, false, m_FrameGenerationOutputPass) ||
 			!CreateFrameGenerationFramebuffer(m_FrameGenerationMotionPass, m_FrameGenerationMotion.m_View, m_FrameGenerationMotionExtent, m_FrameGenerationMotionFramebuffer) ||
-			!CreateFrameGenerationPipeline("shader/vulkan/frame_generation_motion.frag.spv", m_FrameGenerationMotionPass, m_FrameGenerationMotionPipeline) ||
-			!CreateFrameGenerationPipeline("shader/vulkan/frame_generation.frag.spv", m_FrameGenerationOutputPass, m_FrameGenerationOutputPipeline))
+			!CreateFrameGenerationPipeline("shader/vulkan/frame_generation_motion.frag.spv", m_FrameGenerationMotionPass, m_FrameGenerationMotionPipeline, m_FrameGenerationLayout) ||
+			!CreateFrameGenerationPipeline("shader/vulkan/frame_generation.frag.spv", m_FrameGenerationOutputPass, m_FrameGenerationOutputPipeline, m_FrameGenerationLayout))
 			return false;
 		m_vFrameGenerationFramebuffers.resize(m_vSwapChainImageViewList.size(), VK_NULL_HANDLE);
 		for(size_t Index = 0; Index < m_vFrameGenerationFramebuffers.size(); ++Index)
@@ -5245,6 +5277,223 @@ public:
 		DestroyFrameGenerationResources();
 		m_pCapabilities->m_FrameGeneration.store(false, std::memory_order_relaxed);
 		log_warn("gfx/vulkan", "Frame generation is unavailable: could not initialize the interpolation passes.");
+		return false;
+	}
+
+	// composite pass writing the bloomed frame back for the rest of the frame (hud etc. draws afterwards). with msaa the composite must target the multisampled image with a matching sample count: the blend overlay pass resolves that target into the swapchain when it ends, which would erase a composite written directly to the resolved swapchain image.
+	[[nodiscard]] bool CreateXenonBloomOutputPass()
+	{
+		if(!HasMultiSampling())
+			return CreateFrameGenerationPass(m_VKSurfFormat.format, false, m_XenonBloomOutputPass, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+
+		VkAttachmentDescription MsaaAttachment{};
+		MsaaAttachment.format = m_VKSurfFormat.format;
+		MsaaAttachment.samples = GetSampleCount();
+		MsaaAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		MsaaAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+		MsaaAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		MsaaAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		MsaaAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+		MsaaAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+		VkAttachmentDescription ResolveAttachment{};
+		ResolveAttachment.format = m_VKSurfFormat.format;
+		ResolveAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+		ResolveAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		ResolveAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+		ResolveAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		ResolveAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		ResolveAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+		ResolveAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+		const VkAttachmentReference MsaaRef{0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
+		const VkAttachmentReference ResolveRef{1, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
+		VkSubpassDescription Subpass{};
+		Subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+		Subpass.colorAttachmentCount = 1;
+		Subpass.pColorAttachments = &MsaaRef;
+		Subpass.pResolveAttachments = &ResolveRef;
+
+		// must match the main/blend-overlay pass dependency exactly, or the shared main framebuffers are incompatible with this pass (vuid 00904)
+		const VkSubpassDependency Dependency{VK_SUBPASS_EXTERNAL, 0,
+			VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+			VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT,
+			VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, 0};
+
+		const std::array<VkAttachmentDescription, 2> aAttachments = {MsaaAttachment, ResolveAttachment};
+		VkRenderPassCreateInfo Info{};
+		Info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+		Info.attachmentCount = aAttachments.size();
+		Info.pAttachments = aAttachments.data();
+		Info.subpassCount = 1;
+		Info.pSubpasses = &Subpass;
+		Info.dependencyCount = 1;
+		Info.pDependencies = &Dependency;
+		return vkCreateRenderPass(m_VKDevice, &Info, nullptr, &m_XenonBloomOutputPass) == VK_SUCCESS;
+	}
+
+	[[nodiscard]] bool CreateXenonBloomResources()
+	{
+		const VkExtent2D Extent = m_VKSwapImgAndViewportExtent.m_SwapImageViewport;
+		VkFormatProperties SourceProperties, HalfProperties;
+		vkGetPhysicalDeviceFormatProperties(m_VKGPU, m_VKSurfFormat.format, &SourceProperties);
+		vkGetPhysicalDeviceFormatProperties(m_VKGPU, VK_FORMAT_R16G16B16A16_SFLOAT, &HalfProperties);
+		constexpr VkFormatFeatureFlags SamplingFeatures = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
+		constexpr VkFormatFeatureFlags HalfFeatures = SamplingFeatures | VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT | VK_FORMAT_FEATURE_BLIT_SRC_BIT | VK_FORMAT_FEATURE_BLIT_DST_BIT;
+		if((SourceProperties.optimalTilingFeatures & SamplingFeatures) != SamplingFeatures ||
+			(HalfProperties.optimalTilingFeatures & HalfFeatures) != HalfFeatures)
+			return false;
+
+		if(!CreateFrameGenerationImage(m_XenonBloomCapture, Extent, m_VKSurfFormat.format, VK_IMAGE_USAGE_TRANSFER_DST_BIT))
+			return false;
+		// stretched light map + pyramid live in linear float: the log-space values reach ~1023 for white and must be averaged before clamping
+		if(!CreateFrameGenerationImage(m_XenonBloomLight, Extent, VK_FORMAT_R16G16B16A16_SFLOAT, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT))
+			return false;
+		for(size_t i = 0; i < m_aXenonBloomLevels.size(); ++i)
+		{
+			m_aXenonBloomLevelExtents[i] = {std::max<uint32_t>(1, Extent.width >> (i + 1)), std::max<uint32_t>(1, Extent.height >> (i + 1))};
+			if(!CreateFrameGenerationImage(m_aXenonBloomLevels[i], m_aXenonBloomLevelExtents[i], VK_FORMAT_R16G16B16A16_SFLOAT, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT))
+				return false;
+		}
+
+		// one set each for the capture, the light map and the 4 pyramid levels, plus one per swapchain image for the multisampled target (msaa only)
+		const uint32_t MsaaSetCount = HasMultiSampling() ? (uint32_t)m_vSwapChainImageViewList.size() : 0;
+		const VkDescriptorPoolSize PoolSize{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 6 + MsaaSetCount};
+		VkDescriptorPoolCreateInfo Pool{};
+		Pool.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+		Pool.maxSets = PoolSize.descriptorCount;
+		Pool.poolSizeCount = 1;
+		Pool.pPoolSizes = &PoolSize;
+		if(vkCreateDescriptorPool(m_VKDevice, &Pool, nullptr, &m_XenonBloomPool) != VK_SUCCESS)
+			return false;
+
+		const std::vector<VkDescriptorSetLayout> vSetLayouts(6 + MsaaSetCount, m_StandardTexturedDescriptorSetLayout);
+		VkDescriptorSetAllocateInfo Allocate{};
+		Allocate.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+		Allocate.descriptorPool = m_XenonBloomPool;
+		Allocate.descriptorSetCount = (uint32_t)vSetLayouts.size();
+		Allocate.pSetLayouts = vSetLayouts.data();
+		std::vector<VkDescriptorSet> vDescriptors(vSetLayouts.size(), VK_NULL_HANDLE);
+		if(vkAllocateDescriptorSets(m_VKDevice, &Allocate, vDescriptors.data()) != VK_SUCCESS)
+			return false;
+
+		const std::array<SFrameGenerationImage *, 6> apImages = {&m_XenonBloomCapture, &m_XenonBloomLight, &m_aXenonBloomLevels[0], &m_aXenonBloomLevels[1], &m_aXenonBloomLevels[2], &m_aXenonBloomLevels[3]};
+		for(size_t Index = 0; Index < apImages.size(); ++Index)
+		{
+			auto &Image = *apImages[Index];
+			Image.m_Descriptor = vDescriptors[Index];
+			const VkDescriptorImageInfo ImageInfo{GetTextureSampler(SUPPORTED_SAMPLER_TYPE_CLAMP_TO_EDGE), Image.m_View, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+			VkWriteDescriptorSet Write{};
+			Write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			Write.dstSet = Image.m_Descriptor;
+			Write.descriptorCount = 1;
+			Write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			Write.pImageInfo = &ImageInfo;
+			vkUpdateDescriptorSets(m_VKDevice, 1, &Write, 0, nullptr);
+		}
+
+		m_vXenonBloomMsaaDescriptors.resize(MsaaSetCount, VK_NULL_HANDLE);
+		for(uint32_t Index = 0; Index < MsaaSetCount; ++Index)
+		{
+			m_vXenonBloomMsaaDescriptors[Index] = vDescriptors[6 + Index];
+			const VkDescriptorImageInfo ImageInfo{GetTextureSampler(SUPPORTED_SAMPLER_TYPE_CLAMP_TO_EDGE), m_vSwapChainMultiSamplingImages[Index].m_ImgView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+			VkWriteDescriptorSet Write{};
+			Write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			Write.dstSet = m_vXenonBloomMsaaDescriptors[Index];
+			Write.descriptorCount = 1;
+			Write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			Write.pImageInfo = &ImageInfo;
+			vkUpdateDescriptorSets(m_VKDevice, 1, &Write, 0, nullptr);
+		}
+
+		const VkPushConstantRange StretchParams{VK_SHADER_STAGE_FRAGMENT_BIT, 0, (uint32_t)sizeof(int)};
+		VkPipelineLayoutCreateInfo StretchLayout{};
+		StretchLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+		StretchLayout.setLayoutCount = 1;
+		StretchLayout.pSetLayouts = &m_StandardTexturedDescriptorSetLayout;
+		StretchLayout.pushConstantRangeCount = 1;
+		StretchLayout.pPushConstantRanges = &StretchParams;
+
+		const std::array<VkDescriptorSetLayout, 5> aLayouts = {m_StandardTexturedDescriptorSetLayout, m_StandardTexturedDescriptorSetLayout, m_StandardTexturedDescriptorSetLayout, m_StandardTexturedDescriptorSetLayout, m_StandardTexturedDescriptorSetLayout};
+		const VkPushConstantRange Params{VK_SHADER_STAGE_FRAGMENT_BIT, 0, 4 * (uint32_t)sizeof(float)};
+		VkPipelineLayoutCreateInfo Layout{};
+		Layout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+		Layout.setLayoutCount = aLayouts.size();
+		Layout.pSetLayouts = aLayouts.data();
+		Layout.pushConstantRangeCount = 1;
+		Layout.pPushConstantRanges = &Params;
+		if(vkCreatePipelineLayout(m_VKDevice, &StretchLayout, nullptr, &m_XenonBloomStretchLayout) != VK_SUCCESS ||
+			vkCreatePipelineLayout(m_VKDevice, &Layout, nullptr, &m_XenonBloomLayout) != VK_SUCCESS ||
+			!CreateFrameGenerationPass(VK_FORMAT_R16G16B16A16_SFLOAT, true, m_XenonBloomStretchPass) ||
+			!CreateXenonBloomOutputPass() ||
+			!CreateFrameGenerationPipeline("shader/vulkan/xenon_stretch.frag.spv", m_XenonBloomStretchPass, m_XenonBloomStretchPipeline, m_XenonBloomStretchLayout) ||
+			(HasMultiSampling() && !CreateFrameGenerationPipeline("shader/vulkan/xenon_stretch_msaa.frag.spv", m_XenonBloomStretchPass, m_XenonBloomStretchMsaaPipeline, m_XenonBloomStretchLayout)) ||
+			!CreateFrameGenerationPipeline("shader/vulkan/xenon_bloom.frag.spv", m_XenonBloomOutputPass, m_XenonBloomPipeline, m_XenonBloomLayout, GetSampleCount()) ||
+			!CreateFrameGenerationFramebuffer(m_XenonBloomStretchPass, m_XenonBloomLight.m_View, Extent, m_XenonBloomLightFramebuffer))
+			return false;
+		// with msaa the composite reuses the main framebuffers (compatible attachments); only single-sample rendering needs its own
+		if(!HasMultiSampling())
+		{
+			m_vXenonBloomFramebuffers.resize(m_vSwapChainImageViewList.size(), VK_NULL_HANDLE);
+			for(size_t Index = 0; Index < m_vXenonBloomFramebuffers.size(); ++Index)
+			{
+				if(!CreateFrameGenerationFramebuffer(m_XenonBloomOutputPass, m_vSwapChainImageViewList[Index], Extent, m_vXenonBloomFramebuffers[Index]))
+					return false;
+			}
+		}
+		m_XenonBloomExtent = Extent;
+		m_XenonBloomSamples = GetSampleCount();
+		return true;
+	}
+
+	void DestroyXenonBloomResources()
+	{
+		for(auto Framebuffer : m_vXenonBloomFramebuffers)
+			vkDestroyFramebuffer(m_VKDevice, Framebuffer, nullptr);
+		m_vXenonBloomFramebuffers.clear();
+		vkDestroyFramebuffer(m_VKDevice, std::exchange(m_XenonBloomLightFramebuffer, (VkFramebuffer)0), nullptr);
+		vkDestroyPipeline(m_VKDevice, std::exchange(m_XenonBloomStretchPipeline, (VkPipeline)0), nullptr);
+		vkDestroyPipeline(m_VKDevice, std::exchange(m_XenonBloomStretchMsaaPipeline, (VkPipeline)0), nullptr);
+		m_vXenonBloomMsaaDescriptors.clear();
+		vkDestroyPipeline(m_VKDevice, std::exchange(m_XenonBloomPipeline, (VkPipeline)0), nullptr);
+		vkDestroyPipelineLayout(m_VKDevice, std::exchange(m_XenonBloomStretchLayout, (VkPipelineLayout)0), nullptr);
+		vkDestroyPipelineLayout(m_VKDevice, std::exchange(m_XenonBloomLayout, (VkPipelineLayout)0), nullptr);
+		vkDestroyRenderPass(m_VKDevice, std::exchange(m_XenonBloomStretchPass, (VkRenderPass)0), nullptr);
+		vkDestroyRenderPass(m_VKDevice, std::exchange(m_XenonBloomOutputPass, (VkRenderPass)0), nullptr);
+		vkDestroyDescriptorPool(m_VKDevice, std::exchange(m_XenonBloomPool, (VkDescriptorPool)0), nullptr);
+		const auto DestroyImage = [this](SFrameGenerationImage &Image) {
+			vkDestroyImageView(m_VKDevice, Image.m_View, nullptr);
+			vkDestroyImage(m_VKDevice, Image.m_Image, nullptr);
+			vkFreeMemory(m_VKDevice, Image.m_Memory, nullptr);
+			Image = {};
+		};
+		DestroyImage(m_XenonBloomCapture);
+		DestroyImage(m_XenonBloomLight);
+		for(auto &Level : m_aXenonBloomLevels)
+			DestroyImage(Level);
+		m_aXenonBloomLevelExtents = {};
+		m_XenonBloomExtent = {};
+		m_XenonBloomFailed = false;
+	}
+
+	[[nodiscard]] bool EnsureXenonBloomResources()
+	{
+		if(m_XenonBloomFailed)
+			return false;
+		const VkExtent2D Extent = m_VKSwapImgAndViewportExtent.m_SwapImageViewport;
+		if(m_XenonBloomPipeline != VK_NULL_HANDLE)
+		{
+			if(m_XenonBloomExtent.width == Extent.width && m_XenonBloomExtent.height == Extent.height && m_XenonBloomSamples == GetSampleCount())
+				return true;
+			DestroyXenonBloomResources();
+		}
+		if(CreateXenonBloomResources())
+			return true;
+
+		DestroyXenonBloomResources();
+		m_XenonBloomFailed = true;
+		log_warn("gfx/vulkan", "Xenon bloom is unavailable: could not initialize the bloom passes.");
 		return false;
 	}
 
@@ -6068,6 +6317,7 @@ public:
 		DestroyRenderPass();
 
 		DestroyFrameGenerationResources();
+		DestroyXenonBloomResources();
 		DestroyVignetteBlurImages();
 
 		DestroyMultiSamplerImageAttachments();
@@ -6569,6 +6819,20 @@ public:
 			Barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
 			SourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
 			DestinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+		}
+		else if(OldLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL && NewLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
+		{
+			Barrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+			SourceStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+			DestinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+		}
+		else if(OldLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL && NewLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+		{
+			Barrier.srcAccessMask = VK_ACCESS_SHADER_READ_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+			SourceStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+			DestinationStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
 		}
 		else if(OldLayout == VK_IMAGE_LAYOUT_UNDEFINED && NewLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
 		{
@@ -7767,6 +8031,97 @@ public:
 			SrcExtent = BlurImage.m_Extent;
 			SrcIsSwapImage = false;
 		}
+	}
+
+	[[nodiscard]] bool Cmd_RenderXenonBloom()
+	{
+		if(!m_XenonBloomPass || m_XenonBloomPassBegun)
+			return true;
+		// only mark the pass begun once it actually runs: waitframe relies on this flag to know whether the blend-overlay pass was already opened, and skipping it would present the swap image in the wrong layout
+		if(!IsXenonBloomEnabled() || !EnsureXenonBloomResources())
+			return true;
+		m_XenonBloomPassBegun = true;
+
+		auto &CommandBuffer = GetMainGraphicCommandBuffer();
+		vkCmdEndRenderPass(CommandBuffer);
+
+		const VkExtent2D Extent = m_VKSwapImgAndViewportExtent.m_SwapImageViewport;
+
+		// stretch into the rgba16f light map (bloommap pass). with msaa the samples are stretched individually in the shader: sampling the resolved image instead would average a 1px white line into grey first and crush its stretched brightness from ~1023 to ~40.
+		if(HasMultiSampling())
+		{
+			const VkImage MsaaImage = m_vSwapChainMultiSamplingImages[m_CurImageIndex].m_Image;
+			FrameBlendImageBarrier(CommandBuffer, MsaaImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+			BeginFrameGenerationPass(CommandBuffer, m_XenonBloomStretchPass, m_XenonBloomLightFramebuffer, m_XenonBloomStretchMsaaPipeline, Extent);
+			vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_XenonBloomStretchLayout, 0, 1, &m_vXenonBloomMsaaDescriptors[m_CurImageIndex], 0, nullptr);
+			const int Samples = (int)GetSampleCount();
+			vkCmdPushConstants(CommandBuffer, m_XenonBloomStretchLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(Samples), &Samples);
+			vkCmdDraw(CommandBuffer, 3, 1, 0, 0);
+			vkCmdEndRenderPass(CommandBuffer);
+
+			FrameBlendImageBarrier(CommandBuffer, MsaaImage, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+		}
+		else
+		{
+			const VkImage SwapImage = m_vSwapChainImages[m_CurImageIndex];
+			FrameBlendImageBarrier(CommandBuffer, SwapImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+
+			auto &Capture = m_XenonBloomCapture;
+			FrameBlendImageBarrier(CommandBuffer, Capture.m_Image, Capture.m_Initialized ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+			VkImageCopy Region{};
+			Region.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+			Region.dstSubresource = Region.srcSubresource;
+			Region.extent = {Extent.width, Extent.height, 1};
+			vkCmdCopyImage(CommandBuffer, SwapImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, Capture.m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &Region);
+			FrameBlendImageBarrier(CommandBuffer, Capture.m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+			Capture.m_Initialized = true;
+
+			BeginFrameGenerationPass(CommandBuffer, m_XenonBloomStretchPass, m_XenonBloomLightFramebuffer, m_XenonBloomStretchPipeline, Extent);
+			vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_XenonBloomStretchLayout, 0, 1, &Capture.m_Descriptor, 0, nullptr);
+			vkCmdDraw(CommandBuffer, 3, 1, 0, 0);
+			vkCmdEndRenderPass(CommandBuffer);
+		}
+
+		// build the 1/2 .. 1/16 pyramid from the light map with linear blits
+		VkImage SrcImage = m_XenonBloomLight.m_Image;
+		VkExtent2D SrcExtent = Extent;
+		for(size_t i = 0; i < m_aXenonBloomLevels.size(); ++i)
+		{
+			auto &Level = m_aXenonBloomLevels[i];
+			FrameBlendImageBarrier(CommandBuffer, SrcImage, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+			FrameBlendImageBarrier(CommandBuffer, Level.m_Image, Level.m_Initialized ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
+			VkImageBlit BlitRegion{};
+			BlitRegion.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+			BlitRegion.srcOffsets[1] = {(int32_t)SrcExtent.width, (int32_t)SrcExtent.height, 1};
+			BlitRegion.dstSubresource = BlitRegion.srcSubresource;
+			BlitRegion.dstOffsets[1] = {(int32_t)m_aXenonBloomLevelExtents[i].width, (int32_t)m_aXenonBloomLevelExtents[i].height, 1};
+			vkCmdBlitImage(CommandBuffer, SrcImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, Level.m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &BlitRegion, VK_FILTER_LINEAR);
+
+			FrameBlendImageBarrier(CommandBuffer, SrcImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+			FrameBlendImageBarrier(CommandBuffer, Level.m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+			Level.m_Initialized = true;
+
+			SrcImage = Level.m_Image;
+			SrcExtent = m_aXenonBloomLevelExtents[i];
+		}
+
+		BeginFrameGenerationPass(CommandBuffer, m_XenonBloomOutputPass, HasMultiSampling() ? m_vFramebufferList[m_CurImageIndex] : m_vXenonBloomFramebuffers[m_CurImageIndex], m_XenonBloomPipeline, Extent);
+		const std::array<VkDescriptorSet, 5> aSources = {m_XenonBloomLight.m_Descriptor, m_aXenonBloomLevels[0].m_Descriptor, m_aXenonBloomLevels[1].m_Descriptor, m_aXenonBloomLevels[2].m_Descriptor, m_aXenonBloomLevels[3].m_Descriptor};
+		vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_XenonBloomLayout, 0, aSources.size(), aSources.data(), 0, nullptr);
+		const std::array<float, 4> aParams = {
+			g_Config.m_FcXenonBloom ? (float)g_Config.m_FcXenonBloomIntensity / 100.0f : 0.0f,
+			(float)g_Config.m_FcXenonBloomWidth / 100.0f,
+			g_Config.m_FcFisheye ? (float)g_Config.m_FcFisheyeStrength / 100.0f : 0.0f,
+			Extent.height > 0 ? (float)Extent.width / (float)Extent.height : 1.0f};
+		vkCmdPushConstants(CommandBuffer, m_XenonBloomLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aParams), aParams.data());
+		vkCmdDraw(CommandBuffer, 3, 1, 0, 0);
+		vkCmdEndRenderPass(CommandBuffer);
+
+		// resume drawing (hud, chat, menus...) into the bloomed frame
+		BeginFrameBlendOverlayPass(CommandBuffer);
+		return true;
 	}
 
 	[[nodiscard]] bool Cmd_RenderVignetteBlur()

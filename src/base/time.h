@@ -227,6 +227,9 @@ enum class ETimeFormat
  */
 int64_t time_milliseconds_from_seconds(float seconds);
 
+/** returns the number of even centiseconds from a time float. it takes care of rounding, and rounds to the nearest time in ticks. size the server runs at 50hz, each tick is 0.02 seconds, so the centisecond time must be even @ingroup Timestamp @param seconds time in seconds. @return number of centiseconds. */
+int64_t time_even_centiseconds_from_seconds(float seconds);
+
 /**
  * Formats a time string.
  *

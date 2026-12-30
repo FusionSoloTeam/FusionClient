@@ -609,7 +609,21 @@ float CMenusModern::RenderReleaseNotesPanel(CUIRect Panel, float RevealAlpha)
 			RebuildReleaseLines();
 
 		const float LineHeight = 17.0f;
-		const float ContentHeight = NotesAvailable ? (float)m_vReleaseLines.size() * LineHeight : 0.0f;
+		// long lines wrap at the viewport width: advance by each lines wrapped height instead of a fixed row height, or wrapped continuations overlap the following lines
+		std::vector<float> vLineHeights;
+		float ContentHeight = 0.0f;
+		if(NotesAvailable)
+		{
+			vLineHeights.reserve(m_vReleaseLines.size());
+			for(const SReleaseLine &Line : m_vReleaseLines)
+			{
+				const float FontSize = Line.m_Kind == 1 ? 15.0f : (Line.m_Kind == 2 ? 13.5f : 11.5f);
+				const float WrappedHeight = TextRender()->TextBoundingBox(FontSize, Line.m_aText.c_str(), -1, Viewport.w).m_H;
+				const float H = std::max(LineHeight, WrappedHeight + 1.0f);
+				vLineHeights.push_back(H);
+				ContentHeight += H;
+			}
+		}
 
 		if(ContentHeight > Viewport.h)
 		{
@@ -633,13 +647,15 @@ float CMenusModern::RenderReleaseNotesPanel(CUIRect Panel, float RevealAlpha)
 		if(NotesAvailable)
 		{
 			float Y = Viewport.y - m_ReleaseScroll;
-			for(const SReleaseLine &Line : m_vReleaseLines)
+			for(size_t LineIndex = 0; LineIndex < m_vReleaseLines.size(); LineIndex++)
 			{
+				const SReleaseLine &Line = m_vReleaseLines[LineIndex];
+				const float RowHeight = vLineHeights[LineIndex];
 				if(Y > Viewport.y + Viewport.h)
 					break;
-				if(Y + LineHeight >= Viewport.y)
+				if(Y + RowHeight >= Viewport.y)
 				{
-					CUIRect LineRect{Viewport.x, Y, Viewport.w, LineHeight};
+					CUIRect LineRect{Viewport.x, Y, Viewport.w, RowHeight};
 					const float FontSize = Line.m_Kind == 1 ? 15.0f : (Line.m_Kind == 2 ? 13.5f : 11.5f);
 					SLabelProperties Props;
 					Props.m_MaxWidth = Viewport.w;
@@ -649,7 +665,7 @@ float CMenusModern::RenderReleaseNotesPanel(CUIRect Panel, float RevealAlpha)
 						TextRender()->TextColor(MixColor(Pal.m_Text, Pal.m_TextSecondary, 0.25f));
 					Ui()->DoLabel(&LineRect, Line.m_aText.c_str(), FontSize, TEXTALIGN_ML, Props);
 				}
-				Y += LineHeight;
+				Y += RowHeight;
 			}
 			TextRender()->TextColor(Pal.m_Text);
 		}

@@ -134,7 +134,7 @@ Folder
 == Carpeta
 
 Force vote
-== Forzar
+== Forzar voto
 
 Free-View
 == Vista libre
@@ -2666,29 +2666,50 @@ Predict events (experimental)
 
 [Direct touch input]
 Relative aim
-== 
+== Apunte relativo
 
 [Predefined touch button behaviors]
 Joystick Relative Aim
-== 
+== Apunte relativo del Joystick
 
 Virtual joystick which only aims and moves the mouse pointer relatively.
-== 
+== El joystick virtual, que solo apunta y mueve el puntero del mouse relativamente.
 
 [AntiPing: predict other players]
 Off
-== 
+== Apagado
 
 [AntiPing: predict other players]
 All
-== 
+== Todos
 
 [AntiPing: predict other players]
 Interact
-== 
+== Interactuar
 
 Always predict frozen players
-== 
+== Predecir jugadores congelados siempre
 
 No country flags match your filter criteria
-== 
+== Ninguna bandera coincide con tu criterio de filtrado
+
+Hold Shift to be more precise.
+== Mantén pulsado Shift para ser más preciso.
+
+Dummy is not connected
+== El Dummy no está conectado
+
+Teleport to cursor
+== Teletransportarse al cursor
+
+Teleport dummy to cursor
+== Teletransportar dummy al cursor
+
+Practice
+== Práctica
+
+not bound
+== no bindeado
+
+Show cursor
+== Mostrar cursor

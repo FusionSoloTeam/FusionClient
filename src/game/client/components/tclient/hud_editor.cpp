@@ -197,7 +197,8 @@ namespace
 		       Module == HudLayout::MODULE_VRAM_INFO ||
 		       Module == HudLayout::MODULE_ABOVE_BELOW ||
 		       Module == HudLayout::MODULE_LAST_NOTIFY ||
-		       Module == HudLayout::MODULE_EMOTE_WHEEL;
+		       Module == HudLayout::MODULE_EMOTE_WHEEL ||
+		       Module == HudLayout::MODULE_PLAYER_STATS;
 	}
 
 	bool PointInRect(vec2 Point, const CUIRect &Rect)
@@ -506,6 +507,9 @@ CUIRect CHudEditor::GetFallbackModuleRect(HudLayout::EModule Module) const
 	case HudLayout::MODULE_EMOTE_WHEEL:
 		Rect = GameClient()->m_Emoticon.GetHudEditorRect();
 		break;
+	case HudLayout::MODULE_PLAYER_STATS:
+		Rect = GameClient()->m_PlayerStats.GetHudEditorRect();
+		break;
 	default:
 		Rect = {Layout.m_X, Layout.m_Y, 78.0f, 18.0f};
 		break;
@@ -595,6 +599,10 @@ CHudEditor::SModuleVisual CHudEditor::GetModuleVisual(HudLayout::EModule Module)
 		Visual.m_Rect = GameClient()->m_Emoticon.GetHudEditorRect();
 		Visual.m_Rounding = 12.0f;
 		break;
+	case HudLayout::MODULE_PLAYER_STATS:
+		Visual.m_Rect = GameClient()->m_PlayerStats.GetHudEditorRect();
+		Visual.m_Rounding = 5.0f;
+		break;
 	default:
 		Visual.m_Rect = GetFallbackModuleRect(Module);
 		Visual.m_Rounding = 5.0f;
@@ -645,6 +653,7 @@ void CHudEditor::CollectModuleVisuals(SModuleVisual *pOut, int &Count) const
 	AddModule(HudLayout::MODULE_LAST_NOTIFY);
 	if(g_Config.m_FcEmoteWheelLayout != 0)
 		AddModule(HudLayout::MODULE_EMOTE_WHEEL);
+	AddModule(HudLayout::MODULE_PLAYER_STATS);
 }
 
 HudLayout::EModule CHudEditor::HitTestModule(vec2 MousePos) const

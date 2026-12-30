@@ -1679,6 +1679,8 @@ set(EXPECTED_DATA
   shader/vulkan/tile.vert
   shader/vulkan/tile_border.frag
   shader/vulkan/tile_border.vert
+  shader/vulkan/xenon_bloom.frag
+  shader/vulkan/xenon_stretch.frag
   skins/PaladiN.png
   skins/antiantey.png
   skins/beast.png

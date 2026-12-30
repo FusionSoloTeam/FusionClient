@@ -1135,97 +1135,97 @@ Could not initialize the given graphics backend, this is probably because you di
 == 
 
 Could not resolve connect address '%s'. See local console for details.
-== 
+== 接続アドレス「%s」を解決できませんでした。詳細はローカルコンソールを参照してください。
 
 Connect address error
-== 
+== 接続アドレスのエラー
 
 Press Ctrl+Shift+G to disable debug graphs.
-== 
+== デバッググラフを無効化するには Ctrl+Shift+G を押してください。
 
 Could not save downloaded map. Try manually deleting this file: %s
-== 
+== ダウンロードしたマップを保存できませんでした。このファイルを手動で削除してみてください: %s
 
 Could not connect dummy
-== 
+== ダミーを接続できませんでした
 
 Error playing demo
-== 
+== デモ再生エラー
 
 Failed saving the replay!
-== 
+== リプレイの保存に失敗しました！
 
 Saving settings to '%s' failed
 == 
 
 Error saving settings
-== 
+== 設定保存エラー
 
 No demo with this filename exists
-== 
+== このファイル名のデモは存在しません
 
 "%s" is not compatible with pnglite and cannot be loaded by old DDNet versions:
-== 
+== 「%s」は pnglite と互換性がなく、古い DDNet バージョンでは読み込めません:
 
 The format of texture %s is not RGBA which will cause visual bugs.
-== 
+== テクスチャ %s の形式が RGBA ではないため、視覚的なバグが発生する可能性があります。
 
 Preparing demo playback
-== 
+== デモ再生を準備中
 
 Connected
-== 
+== 接続済み
 
 Loading map file from storage
-== 
+== ストレージからマップファイルを読み込み中
 
 Loading demo file from storage
-== 
+== ストレージからデモファイルを読み込み中
 
 Some fonts could not be loaded. Check the local console for details.
-== 
+== 読み込めないフォントがいくつかあります。詳細はローカルコンソールを参照してください。
 
 Initializing components
-== 
+== コンポーネントを初期化中
 
 Why are you slowmo replaying to read this?
-== 
+== なぜスローモーションで再生してこれを読んでいるのですか？
 
 Initializing assets
-== 
+== アセットを初期化中
 
 Initializing map logic
-== 
+== マップロジックを初期化中
 
 Sending initial client info
-== 
+== 初期クライアント情報を送信中
 
 Quitting. Please wait…
-== 
+== お待ちください…
 
 Restarting. Please wait…
-== 
+== 再起動中です。お待ちください…
 
 Loading skin files
-== 
+== スキンファイルを読み込み中
 
 Team save in progress. You'll be able to load with '/load %s'
-== 
+== チームセーブ中です。'/load %s' で読み込めるようになります
 
 Team save in progress. You'll be able to load with '/load %s' if save is successful or with '/load %s' if it fails
-== 
+== チームセーブ中です。成功した場合は '/load %s'、失敗した場合は '/load %s' で読み込めるようになります
 
 Team successfully saved by %s. The database connection failed, using generated save code instead to avoid collisions. Use '/load %s' to continue
-== 
+== チームが %s により正常に保存されました。データベース接続に失敗したため、衝突回避のために生成されたセーブコードを使用します。続行するには '/load %s' を使用してください
 
 Team successfully saved by %s. The database connection failed, using generated save code instead to avoid collisions. Use '/load %s' on %s to continue
-== 
+== チームが %s により正常に保存されました。データベース接続に失敗したため、衝突回避のために生成されたセーブコードを使用します。続行するには %s で '/load %s' を使用してください
 
 Save failed!
-== 
+== 保存に失敗しました！
 
 Auto-sync player camera
-== 
+== プレイヤーカメラを自動同期
 
 [Auto camera]
 Disabled
@@ -1233,7 +1233,7 @@ Disabled
 
 [Auto camera]
 Enabled
-== 
+== 有効
 
 [Auto camera]
 Unavailable for this player
@@ -1248,49 +1248,49 @@ Active
 == 
 
 Searching
-== 
+== 検索中
 
 Enter Username
-== 
+== ユーザー名を入力
 
 Enter Password
-== 
+== パスワードを入力
 
 NOT CONNECTED
-== 
+== 未接続
 
 Match %d of %d
-== 
+== マッチ %d/%d
 
 No results
-== 
+== 結果なし
 
 Lines %d - %d (%s)
-== 
+== 行 %d - %d（%s）
 
 Locked
-== 
+== ロック中
 
 Following
-== 
+== フォロー中
 
 Loading commands…
-== 
+== コマンドを読み込み中…
 
 Loading maps…
-== 
+== マップを読み込み中…
 
 Position:
-== 
+== 位置:
 
 Speed:
-== 
+== 速度:
 
 Angle:
-== 
+== 角度:
 
 Multi-View
-== 
+== マルチビュー
 
 [Spectating]
 Following %d: %s
@@ -1309,118 +1309,118 @@ Press Esc or Tab to dismiss…
 == 
 
 Server alert
-== 
+== サーバーアラート
 
 Moderator alert
-== 
+== モデレーターアラート
 
 Team %d
-== 
+== チーム %d
 
 Press a key…
-== 
+== キーを押してください…
 
 Server could not be started. Make sure to grant the notification permission in the app settings so the server can run in the background.
-== 
+== サーバーを起動できませんでした。サーバーがバックグラウンドで実行できるよう、アプリ設定で通知権限を許可してください。
 
 Server could not be started
-== 
+== サーバーを起動できませんでした
 
 Some map images could not be loaded. Check the local console for details.
-== 
+== 読み込めないマップ画像がいくつかあります。詳細はローカルコンソールを参照してください。
 
 Loading map
-== 
+== マップを読み込み中
 
 Uploading map data to GPU
 == 
 
 Some map sounds could not be loaded. Check the local console for details.
-== 
+== 読み込めないマップサウンドがいくつかあります。詳細はローカルコンソールを参照してください。
 
 Loading menu themes
-== 
+== メニューテーマを読み込み中
 
 Main menu
-== 
+== メインメニュー
 
 Rename folder
-== 
+== フォルダー名を変更
 
 Render complete
-== 
+== レンダリング完了
 
 Are you sure that you want to restart?
-== 
+== 再起動してもよろしいですか？
 
 Joining Tutorial server
-== 
+== チュートリアルサーバーに参加中
 
 Save skin
-== 
+== スキンを保存
 
 Are you sure you want to save your skin? If a skin with this name already exists, it will be replaced.
-== 
+== スキンを保存してもよろしいですか？この名前のスキンが既にある場合は置き換えられます。
 
 There's an unsaved map in the editor, you might want to save it.
-== 
+== エディタに未保存のマップがあります。保存することをおすすめします.
 
 Continue anyway?
-== 
+== それでも続行しますか？
 
 There's an unsaved change in the touch controls editor, you might want to save it.
-== 
+== タッチコントロールエディタに未保存の変更があります。保存することをおすすめします.
 
 This name cannot be used for files and folders
-== 
+== この名前はファイルとフォルダーに使用できません
 
 A demo with this name already exists
-== 
+== この名前のデモは既に存在します
 
 A folder with this name already exists
-== 
+== この名前のフォルダーは既に存在します
 
 Unable to rename the folder
-== 
+== フォルダー名を変更できません
 
 File '%s' already exists, do you want to overwrite it?
-== 
+== ファイル「%s」は既に存在します。上書きしますか？
 
 (paused)
-== 
+== (一時停止中)
 
 You will be disconnected from the server.
-== 
+== サーバーから切断されます.
 
 Videos directory
-== 
+== ビデオディレクトリ
 
 Video was saved to '%s'
-== 
+== ビデオは「%s」に保存されました
 
 Join Tutorial Server
-== 
+== チュートリアルサーバーに参加
 
 Skip Tutorial
-== 
+== チュートリアルをスキップ
 
 Could not get server list from master server
-== 
+== マスターサーバーからサーバーリストを取得できませんでした
 
 There are no Tutorial servers available
-== 
+== 利用可能なチュートリアルサーバーはありません
 
 Please wait…
-== 
+== お待ちください…
 
 Retrying…
-== 
+== 再試行中…
 
 Error joining Tutorial server
-== 
+== チュートリアルサーバーへの参加エラー
 
 Could not find a Tutorial server. Check your internet connection.
-== 
+== チュートリアルサーバーが見つかりません。インターネット接続を確認してください。
 
 You're playing on a local server because no online Tutorial server could be found.\n\nYour record will only be saved locally.
 == 
@@ -1429,49 +1429,49 @@ Could not find online Tutorial server.\nStarting and connecting to local server�
 == 
 
 Waiting for local server to stop…
-== 
+== ローカルサーバーの停止を待機中…
 
 Waiting for local server to start…
-== 
+== ローカルサーバーの起動を待機中…
 
 Cancel
-== 
+== キャンセル
 
 Error checking player name
-== 
+== プレイヤー名の確認エラー
 
 Could not check for existing player with your name. Check your internet connection.
-== 
+== あなたの名前の既存プレイヤーを確認できませんでした。インターネット接続を確認してください。
 
 Unable to save the skin with a reserved name
-== 
+== 予約名でスキンを保存できません
 
 Unable to save the skin
-== 
+== スキンを保存できません
 
 Trying to determine UDP connectivity…
-== 
+== UDP 接続を確認中…
 
 UDP seems to be filtered.
-== 
+== UDP がフィルタリングされているようです。
 
 UDP and TCP IP addresses seem to be different. Try disabling VPN, proxy or network accelerators.
-== 
+== UDP と TCP の IP アドレスが異なるようです。VPN、プロキシ、ネットワークアクセラレーターを無効化してみてください。
 
 No answer from server yet.
-== 
+== サーバーからの応答はまだありません。
 
 %d/%d KiB (%.1f KiB/s)
-== 
+== %d/%d KiB（%.1f KiB/s）
 
 Getting game info
-== 
+== ゲーム情報を取得中
 
 Requesting to join the game
-== 
+== ゲームへの参加をリクエスト中
 
 Loading menu images
-== 
+== メニュー画像を読み込み中
 
 AFR
 == 
@@ -1495,77 +1495,77 @@ CHN
 == 
 
 No local servers found (ports %d-%d)
-== 
+== ローカルサーバーが見つかりません（ポート %d-%d）
 
 Start and connect to local server
-== 
+== ローカルサーバーを起動して接続
 
 Example of usage
-== 
+== 使用例
 
 Are you sure that you want to disconnect and switch to a different server?
-== 
+== 切断して別のサーバーに切り替えてもよろしいですか？
 
 No login required
-== 
+== ログイン不要
 
 Communities
-== 
+== コミュニティ
 
 Error loading communities
-== 
+== コミュニティ読み込みエラー
 
 Click to remove this community from your favorites.
-== 
+== このコミュニティをお気に入りから削除するにはクリックします。
 
 Click to add this community to your favorites.
-== 
+== このコミュニティをお気に入りに追加するにはクリックします。
 
 Copy info
-== 
+== 情報をコピー
 
 No server selected
-== 
+== サーバーが選択されていません
 
 Online friends (%d)
-== 
+== オンラインフレンド（%d）
 
 Online clanmates (%d)
-== 
+== オンラインのクランメンバー（%d）
 
 [friends (server browser)]
 Offline (%d)
 == 
 
 Click to select server. Double click to join your friend.
-== 
+== クリックしてサーバーを選択。ダブルクリックでフレンドに参加。
 
 Click to remove this player from your friends list.
-== 
+== このプレイヤーをフレンドリストから削除するにはクリックします。
 
 Click to remove this clan from your friends list.
-== 
+== このクランをフレンドリストから削除するにはクリックします。
 
 Add friends by entering their name below or by clicking their name in the player list.
-== 
+== 下に名前を入力するか、プレイヤーリストで名前をクリックしてフレンドを追加します。
 
 Add clanmates by entering their clan below and leaving the name blank.
-== 
+== クランメンバーを追加するには、下にクランを入力して名前を空欄にしてください。
 
 Are you sure that you want to remove the player '%s' from your friends list?
-== 
+== プレイヤー「%s」をフレンドリストから削除してもよろしいですか？
 
 Are you sure that you want to remove the clan '%s' from your friends list?
-== 
+== クラン「%s」をフレンドリストから削除してもよろしいですか？
 
 Add clan
-== 
+== クランを追加
 
 Server filter
-== 
+== サーバーフィルター
 
 Friends
-== 
+== フレンド
 
 [Demo playback]
 Live
@@ -1576,16 +1576,16 @@ Go to Live
 == 
 
 Play the current demo
-== 
+== 現在のデモを再生
 
 Pause the current demo
-== 
+== 現在のデモを一時停止
 
 Stop the current demo
-== 
+== 現在のデモを停止
 
 Go back the specified duration
-== 
+== 指定時間戻る
 
 [Demo player duration]
 %s min.
@@ -1596,152 +1596,152 @@ Go back the specified duration
 == 
 
 Change the skip duration
-== 
+== スキップ時間を変更
 
 Go forward the specified duration
-== 
+== 指定時間進む
 
 Go back one tick
-== 
+== 1ティック戻る
 
 Go forward one tick
-== 
+== 1ティック進む
 
 Go back one marker
-== 
+== 1つ前のマーカーに戻る
 
 Go forward one marker
-== 
+== 1つ次のマーカーへ進む
 
 Slow down the demo
-== 
+== デモをスロー再生
 
 Speed up the demo
-== 
+== デモを高速再生
 
 Mark the beginning of a cut (right click to reset)
-== 
+== カットの開始をマーク（右クリックでリセット）
 
 Mark the end of a cut (right click to reset)
-== 
+== カットの終了をマーク（右クリックでリセット）
 
 Export cut as a separate demo
-== 
+== カットを別デモとしてエクスポート
 
 Close the demo player
-== 
+== デモプレイヤーを閉じる
 
 Toggle keyboard shortcuts
-== 
+== キーボードショートカットを切り替え
 
 Toggle auto camera
-== 
+== 自動カメラを切り替え
 
 Export demo cut
-== 
+== デモカットをエクスポート
 
 Cut interval
-== 
+== カット間隔
 
 Cut length
-== 
+== カットの長さ
 
 Render cut to video
-== 
+== カットをビデオにレンダリング
 
 Please use a different filename
-== 
+== 別のファイル名を使用してください
 
 Loading demo files
-== 
+== デモファイルを読み込み中
 
 All combined
-== 
+== すべて合わせたもの
 
 No demo selected
-== 
+== デモが選択されていません
 
 Folder Link
-== 
+== フォルダーリンク
 
 Created
-== 
+== 作成済み
 
 Netversion
-== 
+== ネットバージョン
 
 Map size
-== 
+== マップサイズ
 
 [Demo details]
 map not included
 == 
 
 Refresh the demo list
-== 
+== デモリストを更新
 
 Open the directory that contains the demo files
-== 
+== デモファイルのあるディレクトリを開く
 
 Open the selected folder
-== 
+== 選択したフォルダーを開く
 
 Play the selected demo
-== 
+== 選択したデモを再生
 
 Are you sure that you want to disconnect and play this demo?
-== 
+== 切断してこのデモを再生してもよろしいですか？
 
 Are you sure that you want to delete the folder '%s'?
-== 
+== フォルダー「%s」を削除してもよろしいですか？
 
 Are you sure that you want to delete the demo '%s'?
-== 
+== デモ「%s」を削除してもよろしいですか？
 
 Delete folder
-== 
+== フォルダーを削除
 
 Unable to delete the demo '%s'
-== 
+== デモ「%s」を削除できません
 
 Unable to delete the folder '%s'. Make sure it's empty first.
-== 
+== フォルダー「%s」を削除できません。空であることを確認してください。
 
 Dummy is not allowed on this server
-== 
+== このサーバーではダミーは許可されていません
 
 Edit touch controls
-== 
+== タッチコントロールを編集
 
 Unsaved changes
-== 
+== 未保存の変更
 
 Save all changes before turning off the editor?
-== 
+== エディタをオフにする前にすべての変更を保存しますか？
 
 Close
-== 
+== 閉じる
 
 Error loading touch controls
-== 
+== タッチコントロール読み込みエラー
 
 Could not load touch controls from file. See local console for details.
-== 
+== タッチコントロールをファイルから読み込めませんでした。詳細はローカルコンソールを参照してください。
 
 Could not load default touch controls from file. See local console for details.
-== 
+== デフォルトのタッチコントロールをファイルから読み込めませんでした。詳細はローカルコンソールを参照してください。
 
 Could not load touch controls from clipboard. See local console for details.
-== 
+== クリップボードからタッチコントロールを読み込めませんでした。詳細はローカルコンソールを参照してください。
 
 https://wiki.ddnet.org/wiki/Touch_controls
-== 
+== https://wiki.ddnet.org/wiki/Touch_controls
 
 Community
-== 
+== コミュニティ
 
 Round %d/%d
-== 
+== ラウンド %d/%d
 
 [Team status]
 forbidden
@@ -1760,7 +1760,7 @@ required
 == 
 
 Teams
-== 
+== チーム
 
 [Team size]
 minimum
@@ -1771,64 +1771,64 @@ maximum
 == 
 
 Loading…
-== 
+== 読み込み中…
 
 Loading ghost files
-== 
+== ゴーストファイルを読み込み中
 
 Ghosts directory
-== 
+== ゴーストディレクトリ
 
 Activate all
-== 
+== すべて有効化
 
 Deactivate all
-== 
+== すべて無効化
 
 Menu opened. Press Esc key again to close menu.
-== 
+== メニューを開きました。閉じるにはもう一度 Esc キーを押してください。
 
 Layout
-== 
+== レイアウト
 
 Visibility
-== 
+== 表示
 
 Behavior
-== 
+== 挙動
 
 Save changes
-== 
+== 変更を保存
 
 Discard changes
-== 
+== 変更を破棄
 
 Delete button
-== 
+== ボタンを削除
 
 Are you sure that you want to delete this button?
-== 
+== このボタンを削除してもよろしいですか？
 
 Duplicate
-== 
+== 複製
 
 Please save your changes before duplicating a button.
-== 
+== ボタンを複製する前に変更を保存してください。
 
 Deselect
-== 
+== 選択解除
 
 You'll lose unsaved changes after deselecting.
-== 
+== 選択解除すると未保存の変更が失われます.
 
 Width
-== 
+== 幅
 
 Height
-== 
+== 高さ
 
 Shape
-== 
+== 形状
 
 [Touch button shape]
 Rectangle
@@ -1836,7 +1836,7 @@ Rectangle
 
 [Touch button shape]
 Circle
-== 
+== 円
 
 [Touch button label type]
 Plain
@@ -1851,7 +1851,7 @@ Icon
 == 
 
 Behavior type
-== 
+== 挙動タイプ
 
 [Touch button behavior]
 Bind
@@ -1866,22 +1866,22 @@ Predefined
 == 
 
 Info
-== 
+== 情報
 
 Command
-== 
+== コマンド
 
 Label
-== 
+== ラベル
 
 Label type
-== 
+== ラベルタイプ
 
 Add command
-== 
+== コマンドを追加
 
 Delete command
-== 
+== コマンドを削除
 
 [Touch button visibility preview]
 Included
@@ -1896,34 +1896,34 @@ Ignore
 == 
 
 Button browser
-== 
+== ボタンブラウザ
 
 You can select buttons directly in the list below, or long press on a touch button on the screen to select it. You can also move and resize buttons by touch.
-== 
+== 下のリストから直接ボタンを選択するか、画面上のタッチボタンを長押しして選択できます。タッチでボタンの移動とリサイズもできます。
 
 New button
-== 
+== 新しいボタン
 
 Select button by touch
-== 
+== タッチでボタンを選択
 
 No buttons match your filter criteria
-== 
+== フィルター条件に一致するボタンはありません
 
 File
-== 
+== ファイル
 
 Buttons
-== 
+== ボタン
 
 Active color
-== 
+== アクティブカラー
 
 Inactive color
-== 
+== 非アクティブカラー
 
 Direct touch input while ingame
-== 
+== ゲーム中の直接タッチ入力
 
 [Direct touch input]
 Disabled
@@ -1950,79 +1950,79 @@ Hook
 == 
 
 Direct touch input while spectating
-== 
+== 観戦中の直接タッチ入力
 
 Preview visibilities
-== 
+== 表示状態をプレビュー
 
 Preview button visibility while the editor is active.
-== 
+== エディタ有効中にボタンの表示をプレビュー。
 
 Show all buttons
-== 
+== すべてのボタンを表示
 
 You can manage your touch controls settings on this page. Only changes that are saved will be available after restarting the client. You can share your touch controls with others by exporting them to the clipboard.\n\nYou can find more detailed information about the touch controls on the DDNet Wiki.
 == 
 
 Open DDNet Wiki
-== 
+== DDNet Wiki を開く
 
 Error saving touch controls
-== 
+== タッチコントロール保存エラー
 
 Could not save touch controls to file. See local console for details.
-== 
+== タッチコントロールをファイルに保存できませんでした。詳細はローカルコンソールを参照してください。
 
 Are you sure that you want to discard the current changes to the touch controls?
-== 
+== タッチコントロールの現在の変更を破棄してもよろしいですか？
 
 Are you sure that you want to reset the touch controls to default?
-== 
+== タッチコントロールをデフォルトにリセットしてもよろしいですか？
 
 Import from clipboard
-== 
+== クリップボードからインポート
 
 Are you sure that you want to import the touch controls from the clipboard? This will overwrite your current touch controls.
-== 
+== クリップボードからタッチコントロールをインポートしてもよろしいですか？現在のタッチコントロールは上書きされます。
 
 Export to clipboard
-== 
+== クリップボードにエクスポート
 
 Save all changes before switching selected button?
-== 
+== 選択ボタンを切り替える前にすべての変更を保存しますか？
 
 Discard
-== 
+== 破棄
 
 No space for button
-== 
+== ボタンのスペースがありません
 
 There is not enough space available for the button. Check its visibilities and size.
-== 
+== ボタン用のスペースが不足しています。表示設定とサイズを確認してください。
 
 Selected button not visible
-== 
+== 選択中のボタンが表示されていません
 
 The selected button is not visible. Do you want to deselect it or edit its visibility?
-== 
+== 選択中のボタンが表示されていません。選択解除しますか、それとも表示設定を編集しますか？
 
 Edit
-== 
+== 編集
 
 Width and height are required to be within the range from %d to %d.
-== 
+== 幅と高さは %d から %d の範囲内である必要があります.
 
 Button position is outside of the screen.
-== 
+== ボタンの位置が画面外にあります。
 
 The selected button is overlapping with other buttons.
-== 
+== 選択中のボタンが他のボタンと重なっています。
 
 Wrong button settings
-== 
+== ボタンの設定が間違っています
 
 There is not enough space available to place another button.
-== 
+== 別のボタンを置くスペースが不足しています.
 
 [Touch button visibilities]
 Ingame
@@ -2101,252 +2101,252 @@ Joystick Hook
 == 
 
 Buttons with this behavior execute console commands like regular key binds.
-== 
+== この挙動のボタンは通常のキーバインドのようにコンソールコマンドを実行します。
 
 Buttons with this behavior cycle between executing one of two or more specified commands.
-== 
+== この挙動のボタンは、指定された2つ以上のコマンドを順に実行します。
 
 Buttons with this behavior execute some predefined actions.
-== 
+== この挙動のボタンは定義済みアクションを実行します。
 
 Opens the ingame menu immediately when released.
-== 
+== 離したときにゲーム内メニューを即座に開きます。
 
 The extra menu button which toggles visibility of buttons with "Extra Menu" visibilities. Also opens the ingame menu on long press.
-== 
+== 「追加メニュー」表示設定を持つボタンの表示を切り替える追加メニューボタンです。長押しでゲーム内メニューも開きます。
 
 Opens the emoticon selector (this does not work with binds).
-== 
+== エモートセレクターを開きます（バインドでは動作しません）。
 
 Opens the spectator menu (this does not work with binds).
-== 
+== 観戦メニューを開きます（バインドでは動作しません）。
 
 Swaps the active action (fire and hook) for direct touch input and virtual joysticks.
-== 
+== 直接タッチ入力とバーチャルジョイスティック用にアクティブアクション（射撃とフック）を切り替えます。
 
 Uses the active action with the current aiming position.
-== 
+== 現在の照準位置でアクティブアクションを使用します.
 
 Virtual joystick which uses the active action.
-== 
+== アクティブアクションを使用するバーチャルジョイスティック。
 
 Virtual joystick which only aims without using an action.
-== 
+== アクションを使わず照準のみを行うバーチャルジョイスティック。
 
 Virtual joystick which only aims and moves the mouse pointer relatively.
-== 
+== 照準とマウスポインターの相対移動のみを行うバーチャルジョイスティック。
 
 Virtual joystick which always uses fire.
-== 
+== 常に射撃するバーチャルジョイスティック。
 
 Virtual joystick which always uses hook.
-== 
+== 常にフックするバーチャルジョイスティック。
 
 Player is ingame, i.e. not spectating.
-== 
+== プレイヤーはゲーム内（観戦中ではない）状態です。
 
 Zoom is allowed on this server.
-== 
+== このサーバーではズームが許可されています。
 
 A vote is currently active.
-== 
+== 投票が進行中です。
 
 Dummy is allowed on this server.
-== 
+== このサーバーではダミーが許可されています。
 
 Dummy is currently connected.
-== 
+== ダミーは現在接続中です。
 
 Player is currently authed in rcon.
-== 
+== プレイヤーは現在 rcon で認証されています。
 
 Demo player is currently active.
-== 
+== デモプレイヤーが現在有効です。
 
 The extra menu with the given number is activated.
-== 
+== 指定番号の追加メニューが有効化されます。
 
 Tee
-== 
+== ティー
 
 Appearance
-== 
+== 外観
 
 Name Plate
-== 
+== ネームプレート
 
 Hook Collisions
-== 
+== フック衝突
 
 Info Messages
-== 
+== 情報メッセージ
 
 Show health, shields and ammo
-== 
+== 体力、シールド、弾薬を表示
 
 Show local time always
-== 
+== 現在時刻を常時表示
 
 Show spectator cursor
-== 
+== 観戦カーソルを表示
 
 Authed name color in scoreboard
-== 
+== スコアボードでの認証済み名の色
 
 Same clan color in scoreboard
-== 
+== スコアボードで同じクラン色を使用
 
 DDRace HUD
-== 
+== DDRace HUD
 
 Show client IDs (scoreboard, chat, spectator)
-== 
+== クライアント ID を表示（スコアボード、チャット、観戦）
 
 Show DDRace HUD
-== 
+== DDRace HUD を表示
 
 Show jumps indicator
-== 
+== ジャンプインジケーターを表示
 
 Show number of spectators
-== 
+== 観戦者数を表示
 
 Show dummy actions
-== 
+== ダミーアクションを表示
 
 Show player position
-== 
+== プレイヤーの位置を表示
 
 Show player speed
-== 
+== プレイヤーの速度を表示
 
 Show player target angle
-== 
+== プレイヤーの目標角度を表示
 
 Show freeze bars
-== 
+== フリーズバーを表示
 
 Opacity of freeze bars inside freeze
-== 
+== フリーズ内フリーズバーの不透明度
 
 Always show chat
-== 
+== チャットを常に表示
 
 Show only chat messages from team members
-== 
+== チームメンバーのチャットメッセージのみ表示
 
 Censor profanity
-== 
+== 不適切な言葉を検閲
 
 Chat font size
-== 
+== チャットフォントサイズ
 
 Chat width
-== 
+== チャット幅
 
 Chat background color
-== 
+== チャット背景色
 
 [Show name plates]
 None
-== 
+== なし
 
 [Show name plates]
 Own
-== 
+== 自分
 
 [Show name plates]
 Others
-== 
+== その他
 
 [Show name plates]
 All
 == 
 
 Name plates offset
-== 
+== ネームプレートのオフセット
 
 Show friend icon in name plates
-== 
+== ネームプレートにフレンドアイコンを表示
 
 Show client IDs in name plates
-== 
+== ネームプレートにクライアント ID を表示
 
 Show client IDs on a separate line
-== 
+== クライアント ID を別行に表示
 
 Client IDs size
-== 
+== クライアント ID のサイズ
 
 Hook Strength
-== 
+== フック強度
 
 Show hook strength icon indicator
-== 
+== フック強度アイコンインジケーターを表示
 
 Show hook strength number indicator
-== 
+== フック強度数値インジケーターを表示
 
 Size of hook strength icon and number indicator
-== 
+== フック強度アイコンと数値インジケーターのサイズ
 
 Key Presses
-== 
+== キー入力
 
 Show players' key presses
-== 
+== プレイヤーのキー入力を表示
 
 [Show players' key presses]
 None
-== 
+== なし
 
 [Show players' key presses]
 Own
-== 
+== 自分
 
 [Show players' key presses]
 Others
-== 
+== その他
 
 [Show players' key presses]
 All
 == 
 
 Size of key press icons
-== 
+== キー入力アイコンのサイズ
 
 Preview player's name plate
-== 
+== プレイヤーのネームプレートをプレビュー
 
 Preview dummy's name plate
-== 
+== ダミーのネームプレートをプレビュー
 
 Hook collision line
-== 
+== フック衝突ライン
 
 Show own player's hook collision line
-== 
+== 自分のフック衝突ラインを表示
 
 Always show own player's hook collision line
-== 
+== 自分のフック衝突ラインを常に表示
 
 Always show other players' hook collision lines
-== 
+== 他のプレイヤーのフック衝突ラインを常に表示
 
 Width of your own hook collision line
-== 
+== 自分のフック衝突ラインの幅
 
 Width of others' hook collision line
-== 
+== 他のプレイヤーのフック衝突ラインの幅
 
 Hook collision line opacity
-== 
+== フック衝突ラインの不透明度
 
 Colors of the hook collision line:
-== 
+== フック衝突ラインの色:
 
 Your movements are not taken into account when calculating the line colors
-== 
+== ラインカラーの計算ではあなたの動きは考慮されません
 
 [Hook collision line color]
 When nothing is hookable
@@ -2365,91 +2365,91 @@ Hook collision line tip
 == 
 
 Preview 'Hook collisions' being pressed
-== 
+== 「フック衝突」の押下をプレビュー
 
 Show finish messages
-== 
+== フィニッシュメッセージを表示
 
 Normal Color
-== 
+== 通常カラー
 
 Highlight Color
-== 
+== ハイライトカラー
 
 Weapons
-== 
+== 武器
 
 Rifle Laser Outline Color
-== 
+== ライフルレーザー輪郭の色
 
 Rifle Laser Inner Color
-== 
+== ライフルレーザー内側の色
 
 Shotgun Laser Outline Color
-== 
+== ショットガンレーザー輪郭の色
 
 Shotgun Laser Inner Color
-== 
+== ショットガンレーザー内側の色
 
 Door Laser Outline Color
-== 
+== ドアレーザー輪郭の色
 
 Door Laser Inner Color
-== 
+== ドアレーザー内側の色
 
 Freeze Laser Outline Color
-== 
+== フリーズレーザー輪郭の色
 
 Freeze Laser Inner Color
-== 
+== フリーズレーザー内側の色
 
 Dragger Outline Color
-== 
+== ドラッガー輪郭の色
 
 Dragger Inner Color
-== 
+== ドラッガー内側の色
 
 Set all to Rifle
-== 
+== すべてライフルに設定
 
 Extras
-== 
+== エクストラ
 
 Loading assets
-== 
+== アセットを読み込み中
 
 Open the directory to add custom assets
-== 
+== カスタムアセットを追加するディレクトリを開く
 
 Scoreboard cursor
 == 
 
 Reset controls
-== 
+== コントロールをリセット
 
 Are you sure that you want to reset the controls to their defaults?
-== 
+== コントロールをデフォルトにリセットしてもよろしいですか？
 
 Mouse
-== 
+== マウス
 
 Controller
-== 
+== コントローラー
 
 Custom
-== 
+== カスタム
 
 Ingame mouse sens.
-== 
+== ゲーム内マウス感度
 
 UI mouse sens.
-== 
+== UI マウス感度
 
 Enable controller
-== 
+== コントローラーを有効化
 
 Ingame controller mode
-== 
+== ゲーム内コントローラーモード
 
 [Ingame controller mode]
 Relative
@@ -2460,59 +2460,59 @@ Absolute
 == 
 
 Ingame controller sens.
-== 
+== ゲーム内コントローラー感度
 
 UI controller sens.
-== 
+== UI コントローラー感度
 
 Controller jitter tolerance
-== 
+== コントローラーのジッター許容度
 
 No controller found. Plug in a controller.
-== 
+== コントローラーが見つかりません。コントローラーを接続してください。
 
 Axis
-== 
+== 軸
 
 Status
-== 
+== ステータス
 
 Aim bind
-== 
+== 照準バインド
 
 Enable ghost
-== 
+== ゴーストを有効化
 
 When you cross the start line, show a ghost tee replicating the movements of your best time
-== 
+== スタートラインを横切ったときに、ベストタイムの動きを再現するゴーストティーを表示
 
 Opacity
-== 
+== 不透明度
 
 Only save improvements
-== 
+== 改善のみを保存
 
 Adjust the opacity of entities belonging to other teams, such as tees and name plates
-== 
+== ティーやネームプレートなど、他のチームのエンティティの不透明度を調整
 
 Show background quads
-== 
+== 背景クアッドを表示
 
 Quads are used for background decoration
-== 
+== クアッドは背景装飾に使用されます
 
 Prediction margin
-== 
+== 予測マージン
 
 Predict events (experimental)
-== 
+== イベントを予測（実験的）
 
 Tries to predict other entities to give a feel of low latency
-== 
+== 他のエンティティを予測して低遅延感を与えます
 
 [AntiPing: predict other players]
 Off
-== 
+== オフ
 
 [AntiPing: predict other players]
 All
@@ -2523,160 +2523,160 @@ Interact
 == 
 
 Always predict frozen players
-== 
+== 凍ったプレイヤーを常に予測
 
 Regular background color
-== 
+== 通常の背景色
 
 Entities background color
-== 
+== エンティティ背景色
 
 Run on join
-== 
+== 参加時に実行
 
 Chat command (e.g. showall 1)
-== 
+== チャットコマンド（例: showall 1）
 
 Unregister protocol and file extensions
-== 
+== プロトコルとファイル拡張子の登録を解除
 
 [Hertz]
 Hz
 == 
 
 Update Rate
-== 
+== 更新レート
 
 Save power by lowering update rate (higher input latency)
-== 
+== 更新レートを下げて電力を節約（入力遅延が増加）
 
 Settings file
-== 
+== 設定ファイル
 
 Open the settings file
-== 
+== 設定ファイルを開く
 
 Saves file
-== 
+== セーブファイル
 
 Open the saves file
-== 
+== セーブファイルを開く
 
 Config directory
-== 
+== 設定ディレクトリ
 
 Open the directory that contains the configuration and user files
-== 
+== 設定とユーザーファイルのあるディレクトリを開く
 
 Open the directory to add custom themes
-== 
+== カスタムテーマを追加するディレクトリを開く
 
 Windowed fullscreen
-== 
+== ウィンドウ全画面
 
 Allows maps to render with more detail
-== 
+== マップをより詳細に描画できるようになります
 
 Show FPS
-== 
+== FPS を表示
 
 Renders your frame rate in the top right
-== 
+== 右上にフレームレートを表示します
 
 Renderer
-== 
+== レンダラー
 
 default
-== 
+== デフォルト
 
 custom
-== 
+== カスタム
 
 Graphics card
-== 
+== グラフィックスカード
 
 auto
-== 
+== 自動
 
 Player info change cooldown
-== 
+== プレイヤー情報変更のクールダウン
 
 No country flags match your filter criteria
-== 
+== フィルター条件に一致する国旗はありません
 
 Download community skins
-== 
+== コミュニティスキンをダウンロード
 
 This skin name cannot be used.
-== 
+== このスキン名は使用できません。
 
 Skin could not be loaded due to an error. Check the local console for details.
-== 
+== エラーのためスキンを読み込めませんでした。詳細はローカルコンソールを参照してください。
 
 Skin could not be found.
-== 
+== スキンが見つかりませんでした。
 
 Create a random skin
-== 
+== ランダムスキンを作成
 
 Choose default eyes when joining a server
-== 
+== サーバー参加時のデフォルトの目を選択
 
 No skins match your filter criteria
-== 
+== フィルター条件に一致するスキンはありません
 
 Open the directory to add custom skins
-== 
+== カスタムスキンを追加するディレクトリを開く
 
 Basic
-== 
+== 基本
 
 Are you sure that you want to delete '%s'?
-== 
+== 「%s」を削除してもよろしいですか？
 
 Delete skin
-== 
+== スキンを削除
 
 Unable to delete skin
-== 
+== スキンを削除できません
 
 Tutorial
-== 
+== チュートリアル
 
 Download
-== 
+== ダウンロード
 
 Loading race demo files
-== 
+== レースデモファイルを読み込み中
 
 [Spectators]
 %d others…
 == 
 
 Super
-== 
+== スーパー
 
 [Team and size]
 %d\n(%d/%d)
 == 
 
 Team %d (%d/%d)
-== 
+== チーム %d（%d/%d）
 
 Unmute
-== 
+== ミュート解除
 
 Mute
-== 
+== ミュート
 
 Unmute emoticons
-== 
+== エモートのミュート解除
 
 Mute emoticons
-== 
+== エモートをミュート
 
 Loading sound files
-== 
+== サウンドファイルを読み込み中
 
 Aim
 == 
@@ -2688,7 +2688,718 @@ Active: Hook
 == 
 
 Moved ingame
-== 
+== ゲーム内に移動
 
 https://wiki.ddnet.org/wiki/Mapping
-== 
+== https://wiki.ddnet.org/wiki/Mapping
+
+%s from %s
+== %s から %s
+
+Add to Frankenstein
+== フランケンシュタインに追加
+
+Added %d missing required slot(s).
+== 不足している必須スロットを %d 件追加しました。
+
+Adds intermediate frames. Requires a known monitor refresh rate. In game, set an FPS limit below it; generation pauses if the limit cannot be reached. In the editor, generation also works without a limit but can reduce source FPS. FPS counts source frames only.
+== 中間フレームを追加します。モニターのリフレッシュレートが既知である必要があります。ゲーム内では、それより低い FPS 制限を設定してください。制限に達できない場合は生成が一時停止します。エディタでは制限なしでも生成できますが、ソース FPS が低下する可能性があります。FPS はソースフレームのみを数えます。
+
+Angel
+== 天使
+
+Applied to %d same-family part(s).
+== 同じファミリーの %d 個のパーツに適用しました。
+
+Apply Changes
+== 変更を適用
+
+Ascend
+== Ascend
+
+Asset with this name already exists.
+== この名前のアセットは既に存在します。
+
+Assets editor
+== アセットエディタ
+
+Audio
+== オーディオ
+
+Blend mode
+== ブレンドモード
+
+Blue
+== 青
+
+Bottom left
+== 左下
+
+Bottom right
+== 右下
+
+Can only drop onto same-size parts.
+== 同じサイズのパーツにのみドロップできます。
+
+Changes: %d
+== 変更: %d
+
+Checkpoint:
+== チェックポイント:
+
+Choose export name first.
+== 先にエクスポート名を選んでください。
+
+Clear
+== クリア
+
+Clear Changes
+== 変更をクリア
+
+Clear custom color
+== カスタムカラーをクリア
+
+Click again to cycle parts (%d options).
+== もう一度クリックしてパーツを切り替え（%d 件の選択肢）。
+
+Click chat lines asking for a spectate
+== 観戦要求のチャット行をクリック
+
+Client prefix
+== クライアントプレフィックス
+
+Clock
+== 時計
+
+Column
+== 列
+
+Compact List
+== コンパクトリスト
+
+Configs
+== 設定
+
+Connect tele tiles with lines
+== テレタイルを線で接続
+
+Copy colors
+== 色をコピー
+
+Copy skin
+== スキンをコピー
+
+Create custom assets from existing packs
+== 既存のパックからカスタムアセットを作成
+
+Credits
+== クレジット
+
+Crimson
+== 深紅
+
+Cubic
+== 三次
+
+Cursor Blur Length
+== カーソルブラー長
+
+Cursor Motion Blur
+== カーソルモーションブラー
+
+Custom color
+== カスタムカラー
+
+Custom color cleared.
+== カスタムカラーをクリアしました。
+
+Custom color enabled for part.
+== パーツのカスタムカラーを有効化しました。
+
+Delete "%s"?
+== 「%s」を削除しますか？
+
+Diagonal
+== 斜め
+
+Done
+== 完了
+
+Donor (drag parts from left)
+== ドナー（左からパーツをドラッグ）
+
+Donor Asset
+== ドナーアセット
+
+Drag & drop .png, .gif files or .zip packs here to upload
+== アップロードするには .png、.gif ファイルまたは .zip パックをここにドロップ
+
+Drag from left to right. Right-click a part for color/reset.
+== 左から右へドラッグ。パーツを右クリックで色/リセット。
+
+Dragon
+== ドラゴン
+
+Drop on right canvas to replace one part.
+== 右キャンバスにドロップしてパーツを置換
+
+Dummy gameskin
+== ダミーゲームスキン
+
+Execute before connect
+== 接続前に実行
+
+Execute on join
+== 参加時に実行
+
+Export
+== エクスポート
+
+Export name contains invalid characters.
+== エクスポート名に無効な文字が含まれています。
+
+Exported to %s
+== %s にエクスポートしました
+
+Failed to load main asset: %s
+== メインアセットの読み込みに失敗: %s
+
+Failed to write PNG export.
+== PNG エクスポートの書き込みに失敗しました。
+
+Fast practice
+== 高速プラクティス
+
+Fast tees leave a soft smear of fading copies behind them
+== 素早いティーは後ろにフェードするコピーの柔らかい残像を残します
+
+File queued - open Settings -> Assets
+== ファイル待機中 - 設定 -> アセットを開いてください
+
+Fix language commands (fix a command typed in a wrong layout)
+== 言語コマンドを修正（間違ったレイアウトで入力されたコマンドを修正）
+
+Frame Generation
+== フレーム生成
+
+Frankenstein (drop parts on right)
+== フランケンシュタイン（右にパーツをドロップ）
+
+Friend prefix
+== フレンドプレフィックス
+
+Friends + war
+== フレンド + ウォー
+
+Friends with prioritized hearts are listed here while they are online. Configure hearts in the TClient tab.
+== 優先ハートを持つフレンドがオンラインの間ここに表示されます。ハートは TClient タブで設定できます。
+
+Fusion
+== Fusion
+
+Game skin
+== ゲームスキン
+
+Halo: Auto
+== ハロー: 自動
+
+Halo: Off
+== ハロー: オフ
+
+Halo: On
+== ハロー: オン
+
+Hide enemy chat (war-list enemies)
+== 敵のチャットを隠す（ウォーリストの敵）
+
+Hook collision overlay (draw over tiles)
+== フック衝突オーバーレイ（タイルの上に描画）
+
+Horizontal
+== 水平
+
+Initializing layers
+== レイヤーを初期化中
+
+Invite to team
+== チームに招待
+
+Join server
+== サーバーに参加
+
+Join team %d
+== チーム %d に参加
+
+Join this player's team
+== このプレイヤーのチームに参加
+
+Leave team
+== チームを離れる
+
+Linear
+== 線形
+
+Main Asset
+== メインアセット
+
+Mode
+== モード
+
+Motion Blur
+== モーションブラー
+
+Motion Blur Dummy
+== ダミーのモーションブラー
+
+Motion Blur Length
+== モーションブラーの長さ
+
+Motion Blur Others
+== 他のプレイヤーのモーションブラー
+
+Motion Blur Self
+== 自分のモーションブラー
+
+Move HUD elements around with the mouse. Press Escape to exit.
+== マウスで HUD 要素を移動します。終了するには Escape を押してください。
+
+Multiply
+== 乗算
+
+Mute all sounds from other players
+== 他のプレイヤーのすべてのサウンドをミュート
+
+Mutes every sound triggered by other players (hooks, jumps, weapons, pain). Your own sounds stay audible.
+== 他のプレイヤーが発したすべてのサウンド（フック、ジャンプ、武器、ダメージ）をミュートします。自分のサウンドは聞こえます。
+
+No assets available for composition.
+== 合成可能なアセットがありません。
+
+No assets found.
+== アセットが見つかりません。
+
+No preview
+== プレビューなし
+
+Note
+== メモ
+
+Notify Message
+== 通知メッセージ
+
+Notify Names
+== 通知名
+
+Only modified
+== 変更済みのみ
+
+Overlay
+== オーバーレイ
+
+Part reset to main asset.
+== パーツをメインアセットにリセットしました。
+
+Part updated.
+== パーツを更新しました。
+
+Prefixes
+== プレフィックス
+
+Preview built with %d skipped slot(s).
+== プレビューを構築しました（%d スロットをスキップ）。
+
+Prioritized Friends (%d)
+== 優先フレンド（%d）
+
+Profiles
+== プロフィール
+
+Radial
+== 放射状
+
+Reconnect
+== 再接続
+
+Red
+== 赤
+
+Reload
+== 再読み込み
+
+Reloaded images.
+== 画像を再読み込みしました。
+
+Reloaded images. %d slot(s) fell back to main asset.
+== 画像を再読み込みしました。%d スロットがメインアセットに戻りました。
+
+Rename
+== 名前を変更
+
+Render gif links in chat
+== チャット内の GIF リンクを描画
+
+Requires a compatible Vulkan renderer.
+== 互換性のある Vulkan レンダラーが必要です。
+
+Reset All
+== すべてリセット
+
+Reset all
+== すべてリセット
+
+Reset part to main
+== パーツをメインにリセット
+
+Reset position
+== 位置をリセット
+
+Reset scale
+== スケールをリセット
+
+Row
+== 行
+
+Same as main
+== メインと同じ
+
+Save asset before closing?
+== 閉じる前にアセットを保存しますか？
+
+Scale
+== スケール
+
+Scroll chat with mouse wheel
+== マウスホイールでチャットをスクロール
+
+Selected candidate %d/%d under cursor.
+== カーソル下の候補 %d/%d を選択中。
+
+Server prefix
+== サーバープレフィックス
+
+Show Grid
+== グリッドを表示
+
+Show in folder
+== フォルダーに表示
+
+Show muted players' messages in console
+== コンソールにミュートしたプレイヤーのメッセージを表示
+
+Smooth
+== スムーズ
+
+Spec prefix
+== 観戦プレフィックス
+
+Starfall
+== スターフォール
+
+Stop practice
+== プラクティスを停止
+
+Style
+== スタイル
+
+Style: Auto
+== スタイル: 自動
+
+TClient
+== TClient
+
+TClient %s is available:
+== TClient %s が利用可能です:
+
+TClient %s is out!
+== TClient %s がリリースされました！
+
+TClient Client updated!
+== TClient クライアントが更新されました！
+
+Tag cursor hitbox
+== タグカーソルヒットボックス
+
+Tag with cursor
+== カーソルでタグ付け
+
+Tater
+== Tater
+
+TeeLike
+== TeeLike
+
+The fast cursor leaves a soft smear of fading copies behind it
+== 素早いカーソルは後ろにフェードするコピーの柔らかい残像を残します
+
+Top left
+== 左上
+
+Top right
+== 右上
+
+Unlock cursor on open chat
+== チャットを開いたときにカーソルのロックを解除
+
+Vertical
+== 垂直
+
+Void
+== ヴォイド
+
+Warlist prefix
+== ウォーリストプレフィックス
+
+Wings: Auto
+== 翼: 自動
+
+Wings: Off
+== 翼: オフ
+
+Wings: On
+== 翼: オン
+
+== オンラインチュートリアルサーバーが見つからないため、ローカルサーバーでプレイしています。\n\n記録はローカルにのみmanual
+== 手動
+
+practice local: %s
+== ローカルプラクティス: %s
+
+preview
+== プレビュー
+
+You have unsaved changes.
+== 保存されていない変更があります。
+
+disabled
+== 無効
+
+Fast (Tater)
+== Fast (Tater)
+
+Fast (JuKKi)
+== Fast (JuKKi)
+
+Meow
+== ニャー
+
+Ancient
+== エンシェント
+
+Next
+== ネクスト
+
+Snow
+== スノー
+
+Salatik
+== サラティク
+
+Nova
+== ノヴァ
+
+Light
+== ライト
+
+Azure
+== アジュール
+
+NovaPilot
+== ノヴァパイロット
+
+Other tees amount
+== 他のティーへの量
+
+Separate hook amount
+== フック量を個別設定
+
+Hook amount
+== フック量
+
+Extra tick for other tees
+== 他のティーに追加ティック
+
+Nova prediction system
+== Nova 予測システム
+
+Interpolation
+== 補間
+
+Catmull-Rom curvature
+== Catmull-Rom 曲率
+
+Reject invalid positions
+== 無効な位置を拒否
+
+Adaptive latency jitter
+== 適応レイテンシジッター
+
+Adaptive jitter
+== 適応ジッター
+
+Apply to other players
+== 他のプレイヤーに適用
+
+Hold Shift to be more precise.
+== Shift を押して精度を上げます。
+
+Dummy is not connected
+== ダミーが接続されていません
+
+Teleport to cursor
+== カーソル位置へテレポート
+
+Teleport dummy to cursor
+== ダミーをカーソル位置へテレポート
+
+Practice
+== プラクティス
+
+not bound
+== 未設定
+
+Show cursor
+== カーソルを表示
+
+Interactive snow
+== インタラクティブな雪
+
+Snow depth
+== 雪の深さ
+
+AI Redactor
+== AI レダクター
+
+Redact outgoing chat messages with AI
+== 送信チャットメッセージを AI で秘匿化する
+
+Messages are sent only after redaction succeeds; failures are not sent.
+== 秘匿化に成功した場合のみメッセージを送信します。失敗した場合は送信されません。
+
+OpenAI-compatible endpoint:
+== OpenAI 互換エンドポイント:
+
+API key:
+== API キー:
+
+Model:
+== モデル:
+
+Redaction instructions (optional):
+== 秘匿化の指示（任意）:
+
+Default privacy redaction prompt
+== デフォルトのプライバシー秘匿プロンプト
+
+AI redactor failed, message not sent: %s
+== AI レダクターで失敗したため、メッセージは送信されませんでした: %s
+
+endpoint is not configured
+== エンドポイントが設定されていません
+
+endpoint URL is too long
+== エンドポイント URL が長すぎます
+
+queue is full
+== キューがいっぱいです
+
+request aborted
+== リクエストが中止されました
+
+request failed
+== リクエストに失敗しました
+
+empty response
+== 空の応答
+
+Autocorrect typos and grammar
+== 誤字と文法を自動修正
+
+AI Map Generator
+== AI マップジェネレーター
+
+Enable AI map generator
+== AI マップジェネレーターを有効化
+
+Map prompt:
+== マップのプロンプト:
+
+Describe the map to generate
+== 生成するマップを説明
+
+Inject into local server after generation
+== 生成後にローカルサーバーへ注入
+
+Generating...
+== 生成中...
+
+Generate map
+== マップを生成
+
+Play generated map
+== 生成されたマップでプレイ
+
+AI map generator endpoint is not configured
+== AI マップジェネレーターのエンドポイントが設定されていません
+
+AI map generator endpoint URL is too long
+== AI マップジェネレーターのエンドポイント URL が長すぎます
+
+Enter a prompt for the map generator
+== マップジェネレーターのプロンプトを入力してください
+
+AI map generator endpoint is invalid
+== AI マップジェネレーターのエンドポイントが無効です
+
+AI Map Chat
+== AI マップチャット
+
+Endpoint
+== エンドポイント
+
+Model
+== モデル
+
+API key
+== API キー
+
+Ask about this map, or drag-select an area and ask for a change there.
+== マップについて聞くか、範囲を選択して変更を頼んでください。
+
+Describe map
+== マップを説明
+
+Improve selection
+== 選択範囲を改善
+
+Ask about this map...
+== このマップについて聞く...
+
+Send
+== 送信
+
+Kill effects (effect when a tee dies by kill bind or death tile)
+== キルエフェクト(キルキーまたはデスタイルで死亡時)
+
+Portal
+== ポータル
+
+Jet strike
+== ジェット攻撃
+
+Black hole
+== ブラックホール
+
+Anvil
+== 金床
+
+Random
+== ランダム
+
+Also show effects for other players' deaths
+== 他のプレイヤーの死亡にも表示
+
+Also trigger on weapon kills (not only kill bind / death tiles)
+== 武器キルでも発動(キルキー/デスタイル以外も)
+
+Death
+== デス

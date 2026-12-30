@@ -84,6 +84,11 @@ generate_shader_file("" "" "frame_generation.vert" "frame_generation.vert.spv")
 generate_shader_file("" "" "frame_generation.frag" "frame_generation.frag.spv")
 generate_shader_file("" "" "frame_generation_motion.frag" "frame_generation_motion.frag.spv")
 
+# xenon bloom (reuses frame_generation.vert)
+generate_shader_file("" "" "xenon_bloom.frag" "xenon_bloom.frag.spv")
+generate_shader_file("" "" "xenon_stretch.frag" "xenon_stretch.frag.spv")
+generate_shader_file("-DTW_MSAA" "" "xenon_stretch.frag" "xenon_stretch_msaa.frag.spv")
+
 # Primitives
 generate_shader_file("" "" "prim.frag" "prim.frag.spv")
 generate_shader_file("" "" "prim.vert" "prim.vert.spv")

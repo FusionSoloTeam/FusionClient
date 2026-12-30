@@ -52,6 +52,16 @@ MACRO_CONFIG_INT(FcAboveBelowWallCheck, fc_above_below_wall_check, 1, 0, 1, CFGF
 
 MACRO_CONFIG_INT(FcChatLog, fc_chat_log, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Save chat messages to chatlog/ and delete logs older than a week")
 
+// ai redactor
+MACRO_CONFIG_INT(FcAiRedactor, fc_ai_redactor, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Redact outgoing chat messages through an OpenAI-compatible AI endpoint before sending them")
+MACRO_CONFIG_STR(FcAiRedactorEndpoint, fc_ai_redactor_endpoint, 256, "", CFGFLAG_CLIENT | CFGFLAG_SAVE, "OpenAI-compatible endpoint URL (base URL or full /chat/completions endpoint)")
+MACRO_CONFIG_STR(FcAiRedactorKey, fc_ai_redactor_key, 256, "", CFGFLAG_CLIENT | CFGFLAG_SAVE, "API key for the AI redactor endpoint (optional, sent as Bearer token)")
+MACRO_CONFIG_STR(FcAiRedactorModel, fc_ai_redactor_model, 128, "gpt-4o-mini", CFGFLAG_CLIENT | CFGFLAG_SAVE, "Model name sent to the AI redactor endpoint")
+MACRO_CONFIG_STR(FcAiRedactorPrompt, fc_ai_redactor_prompt, 512, "", CFGFLAG_CLIENT | CFGFLAG_SAVE, "Custom redaction instructions for the AI redactor (empty = default privacy prompt)")
+MACRO_CONFIG_INT(FcAiRedactorAutocorrect, fc_ai_redactor_autocorrect, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Autocorrect obvious typos and minor grammar mistakes before sending messages")
+MACRO_CONFIG_INT(FcAiRedactorMaxTokens, fc_ai_redactor_max_tokens, 2048, 256, 32768, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Maximum completion tokens (context length, including reasoning) requested from the AI redactor endpoint")
+
+
 MACRO_CONFIG_INT(FcScoreboardGradientTeams, fc_scoreboard_gradient_teams, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Draw scoreboard team blocks and team titles with a gradient")
 MACRO_CONFIG_INT(FcScoreboardSort, fc_scoreboard_sort, 0, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Scoreboard sorting (0 = off, 1 = friends first, 2 = friends first and war last)")
 
@@ -69,6 +79,14 @@ MACRO_CONFIG_COL(FcDeathTrackerColor, fc_death_tracker_color, 0xE8564FFF, CFGFLA
 MACRO_CONFIG_INT(FcKillHold, fc_kill_hold, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Hold the kill bind for fc_kill_hold_ms before killing yourself (releasing early cancels the kill)")
 MACRO_CONFIG_INT(FcKillHoldMs, fc_kill_hold_ms, 500, 0, 5000, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Time in milliseconds the kill bind must be held when fc_kill_hold is enabled")
 
+MACRO_CONFIG_INT(FcKillEffect, fc_kill_effect, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show a visual effect when a tee dies by the kill bind or a death tile")
+MACRO_CONFIG_INT(FcKillEffectStyle, fc_kill_effect_style, 0, 0, 3, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Kill effect style (0 = portal, 1 = jet strike, 2 = anvil, 3 = random each death)")
+MACRO_CONFIG_INT(FcKillEffectOthers, fc_kill_effect_others, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Also show kill effects for other players' deaths")
+MACRO_CONFIG_INT(FcKillEffectAllWeapons, fc_kill_effect_all_weapons, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Also trigger kill effects on weapon kills (off = only kill bind and death tiles)")
+MACRO_CONFIG_INT(FcKillEffectSize, fc_kill_effect_size, 100, 50, 200, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Size of kill effects in percent")
+MACRO_CONFIG_INT(FcKillEffectShake, fc_kill_effect_shake, 35, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Screen shake when a kill effect hits you, 0 to disable")
+MACRO_CONFIG_COL(FcKillEffectColor, fc_kill_effect_color, 0x5CE680, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Portal effect color")
+
 MACRO_CONFIG_STR(FcDummyGameSkin, fc_dummy_gameskin, 50, "", CFGFLAG_CLIENT | CFGFLAG_SAVE, "Gameskin used for your own dummy (empty = same as cl_asset_game)");
 
 MACRO_CONFIG_INT(FcModernUi, fc_modern_ui, 0, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Modern UI variant (0 = classic, 1 = dark, 2 = white)")
@@ -80,7 +98,7 @@ MACRO_CONFIG_INT(FcEditorEnvelopeHelp, fc_editor_envelope_help, 0, 0, 1, CFGFLAG
 MACRO_CONFIG_INT(FcFusionAmount, fc_fusion_amount, 20, 1, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Fusion input: how many milliseconds the tee is predicted ahead")
 MACRO_CONFIG_INT(FcFusionSmoothing, fc_fusion_smoothing, 50, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Fusion input: how slowly the ahead-offset eases in and out (0 = instant, higher = slower)")
 
-MACRO_CONFIG_INT(FcLagSmooth, fc_lag_smooth, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Smooth the own/dummy tee when it teleports after a packet-loss stall instead of snapping to the server position")
+MACRO_CONFIG_INT(FcLagSmooth, fc_lag_smooth, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Smooth the own/dummy tee when it teleports after a packet-loss stall instead of snapping to the server position")
 MACRO_CONFIG_INT(FcLagSmoothStall, fc_lag_smooth_stall, 120, 30, 1000, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Lag smoothing: how long (ms) without a new game tick before a stall is considered to have happened")
 MACRO_CONFIG_INT(FcLagSmoothTime, fc_lag_smooth_time, 250, 50, 1000, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Lag smoothing: how long (ms) to ease the tee from its last shown position to the server position after a stall")
 MACRO_CONFIG_INT(FcLagSmoothThreshold, fc_lag_smooth_threshold, 32, 4, 200, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Lag smoothing: minimum position jump (world units) on stall recovery to treat as a teleport worth smoothing")
@@ -404,3 +422,17 @@ MACRO_CONFIG_COL(FcWeatherSakuraColor, fc_weather_sakura_color, 15905753, CFGFLA
 MACRO_CONFIG_INT(FcWeatherSize, fc_weather_size, 100, 25, 300, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Size of the weather in percent")
 MACRO_CONFIG_COL(FcWeatherSnowColor, fc_weather_snow_color, 255, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Color of the snow")
 MACRO_CONFIG_INT(FcWeatherSnowflakes, fc_weather_snowflakes, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Snow look (0 = dots, 1 = snowflakes)")
+MACRO_CONFIG_INT(FcInteractiveSnow, fc_interactive_snow, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Snow accumulates on tile surfaces; moving tees trample and kick it up (visual only)")
+MACRO_CONFIG_INT(FcInteractiveSnowDepth, fc_interactive_snow_depth, 16, 3, 32, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Maximum depth of accumulated snow on tiles in world units")
+MACRO_CONFIG_INT(FcXenonBloom, fc_xenon_bloom, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Enable Xenon bloom post-processing (Zenteon XenonBloom, Vulkan only)")
+MACRO_CONFIG_INT(FcXenonBloomIntensity, fc_xenon_bloom_intensity, 50, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Xenon bloom intensity (shader INTENSITY, Vulkan only)")
+MACRO_CONFIG_INT(FcXenonBloomWidth, fc_xenon_bloom_width, 100, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Xenon bloom kernel width (shader WIDTH, Vulkan only)")
+MACRO_CONFIG_INT(FcFisheye, fc_fisheye, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Enable fisheye view distortion on the world view (Vulkan only)")
+MACRO_CONFIG_INT(FcFisheyeStrength, fc_fisheye_strength, 60, -100, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Fisheye strength (-100 = pincushion, 100 = strong barrel bulge, Vulkan only)")
+MACRO_CONFIG_INT(FcEventPulses, fc_event_pulses, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Pulse collision tiles when your tee lands on them or crashes into a wall")
+MACRO_CONFIG_INT(FcEventPulseLanding, fc_event_pulse_landing, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Pulse tiles when landing on them")
+MACRO_CONFIG_INT(FcEventPulseWall, fc_event_pulse_wall, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Pulse tiles when crashing into a wall")
+MACRO_CONFIG_INT(FcFrametimeGraph, fc_frametime_graph, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show a frametime graph with average / 1% low / max frame time")
+MACRO_CONFIG_INT(FcPlayerStats, fc_player_stats, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show the per-player activity stats table (freezes, hits, saves, progress, deaths, jumps, times, hooks) as a HUDE module")
+MACRO_CONFIG_INT(FcPlayerStatsColumns, fc_player_stats_columns, 2047, 0, 2047, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Player stats visible columns bitmask (1 frozen, 2 hits, 4 saves, 8 progress, 16 deaths, 32 aleds, 64 jumps, 128 alive time, 256 frozen time, 512 hooks launched, 1024 player hooks)")
+MACRO_CONFIG_INT(FcPlayerStatsMaxRows, fc_player_stats_max_rows, 16, 0, 64, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Player stats maximum rows (0 = all)")

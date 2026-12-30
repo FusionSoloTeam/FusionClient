@@ -132,6 +132,7 @@ public:
 		CMD_RENDER,
 		CMD_RENDER_TEX3D,
 		CMD_RENDER_VIGNETTE_BLUR,
+		CMD_RENDER_XENON_BLOOM,
 
 		// opengl 2.0+ commands (some are just emulated and only exist in opengl 3.3+)
 		CMD_CREATE_BUFFER_OBJECT, // create vbo
@@ -245,6 +246,12 @@ public:
 	{
 		SCommand_RenderVignetteBlur() :
 			SCommand(CMD_RENDER_VIGNETTE_BLUR) {}
+	};
+
+	struct SCommand_RenderXenonBloom : public SCommand
+	{
+		SCommand_RenderXenonBloom() :
+			SCommand(CMD_RENDER_XENON_BLOOM) {}
 	};
 
 	struct SCommand_CreateBufferObject : public SCommand
@@ -917,20 +924,15 @@ class CGraphics_Threaded : public IEngineGraphics
 	void AddVertices(int Count, CCommandBuffer::SVertexTex3DStream *pVertices);
 
 	template<typename TName>
-	void Rotate(const CCommandBuffer::SPoint &Center, TName *pPoints, int NumPoints)
+	void Rotate(const CCommandBuffer::SPoint &Center, TName *pPoints, size_t NumPoints)
 	{
-		float c = std::cos(m_Rotation);
-		float s = std::sin(m_Rotation);
-		float x, y;
-		int i;
-
-		TName *pVertices = pPoints;
-		for(i = 0; i < NumPoints; i++)
+		const float Cos = std::cos(m_Rotation);
+		const float Sin = std::sin(m_Rotation);
+		for(size_t i = 0; i < NumPoints; i++)
 		{
-			x = pVertices[i].m_Pos.x - Center.x;
-			y = pVertices[i].m_Pos.y - Center.y;
-			pVertices[i].m_Pos.x = x * c - y * s + Center.x;
-			pVertices[i].m_Pos.y = x * s + y * c + Center.y;
+			const vec2 Offset = pPoints[i].m_Pos - Center;
+			pPoints[i].m_Pos.x = Offset.x * Cos - Offset.y * Sin + Center.x;
+			pPoints[i].m_Pos.y = Offset.x * Sin + Offset.y * Cos + Center.y;
 		}
 	}
 
@@ -1027,6 +1029,7 @@ public:
 	void Clear(float r, float g, float b, bool ForceClearNow = false) override;
 
 	void VignetteBlur() override;
+	void XenonBloom() override;
 
 	void QuadsBegin() override;
 	void QuadsEnd() override;
@@ -1160,8 +1163,8 @@ public:
 	int CreateQuadContainer(bool AutomaticUpload = true) override;
 	void QuadContainerChangeAutomaticUpload(int ContainerIndex, bool AutomaticUpload) override;
 	void QuadContainerUpload(int ContainerIndex) override;
-	int QuadContainerAddQuads(int ContainerIndex, CQuadItem *pArray, int Num) override;
-	int QuadContainerAddQuads(int ContainerIndex, CFreeformItem *pArray, int Num) override;
+	int QuadContainerAddQuads(int ContainerIndex, const CQuadItem *pArray, int Num) override;
+	int QuadContainerAddQuads(int ContainerIndex, const CFreeformItem *pArray, int Num) override;
 	void QuadContainerReset(int ContainerIndex) override;
 	void DeleteQuadContainer(int &ContainerIndex) override;
 	void RenderQuadContainer(int ContainerIndex, int QuadDrawNum) override;

@@ -142,7 +142,8 @@ bool CInput::OpenJoystick(int JoystickIndex)
 	}
 	if(std::find_if(m_vJoysticks.begin(), m_vJoysticks.end(), [pJoystick](const CJoystick &Joystick) -> bool { return Joystick.m_pDelegate == pJoystick; }) != m_vJoysticks.end())
 	{
-		// Joystick has already been added
+		// joystick has already been added, drop the extra reference from sdl_joystickopen
+		SDL_JoystickClose(pJoystick);
 		return false;
 	}
 	m_vJoysticks.emplace_back(this, m_vJoysticks.size(), pJoystick);
@@ -531,6 +532,8 @@ void CInput::HandleJoystickRemovedEvent(const SDL_JoyDeviceEvent &Event)
 	if(RemovedJoystick != m_vJoysticks.end())
 	{
 		log_info("joystick", "Closed joystick %d '%s'", (*RemovedJoystick).GetIndex(), (*RemovedJoystick).GetName());
+		// note: the sdl_quitsubsystem() in closejoysticks() only runs at shutdown, so a joystick removed mid-session must be closed here explicitly, otherwise every plug/unplug cycle leaks its sdl_joystick allocation until restart.
+		SDL_JoystickClose((*RemovedJoystick).m_pDelegate);
 		auto NextJoystick = m_vJoysticks.erase(RemovedJoystick);
 		// Adjust indices of following joysticks
 		while(NextJoystick != m_vJoysticks.end())

@@ -207,6 +207,7 @@ void CChat::Reset()
 	m_vSmoothCharSpawnTime.clear();
 	m_SmoothDeleteTimer = 0.0f;
 	m_SmoothCaretX = -1.0f;
+	m_SmoothCaretY = -1.0f;
 	m_SmoothSendTime = -1.0f;
 	m_SmoothWasDeleting = false;
 	m_ChatSlide = 0.0f;
@@ -278,6 +279,11 @@ void CChat::ConShowChat(IConsole::IResult *pResult, void *pUserData)
 void CChat::ConEcho(IConsole::IResult *pResult, void *pUserData)
 {
 	((CChat *)pUserData)->Echo(pResult->GetString(0));
+}
+
+void CChat::ConEchoConfig(IConsole::IResult *pResult, void *pUserData)
+{
+	((CChat *)pUserData)->EchoConfig(pResult->GetString(0));
 }
 
 void CChat::ConClearChat(IConsole::IResult *pResult, void *pUserData)
@@ -425,6 +431,21 @@ static bool ChatTranslateLayoutToken(const char *pToken, char *pOut, int OutSize
 	return pOut[0] == '/' && pOut[1] != '\0';
 }
 
+void CChat::EchoConfig(const char *pName)
+{
+	char aBuf[2048];
+	const SConfigVariable *pVariable = GameClient()->ConfigManager()->FindVariable(pName);
+	if(pVariable == nullptr)
+	{
+		str_format(aBuf, sizeof(aBuf), "Invalid config variable: %s", pName);
+	}
+	else
+	{
+		pVariable->SerializeHumanReadable(aBuf, sizeof(aBuf));
+	}
+	Echo(aBuf);
+}
+
 void CChat::OnConsoleInit()
 {
 	Console()->Register("say", "r[message]", CFGFLAG_CLIENT, ConSay, this, "Say in chat");
@@ -432,6 +453,7 @@ void CChat::OnConsoleInit()
 	Console()->Register("chat", "s['team'|'all'] ?r[message]", CFGFLAG_CLIENT, ConChat, this, "Enable chat with all/team mode");
 	Console()->Register("+show_chat", "", CFGFLAG_CLIENT, ConShowChat, this, "Show chat");
 	Console()->Register("echo", "r[message]", CFGFLAG_CLIENT | CFGFLAG_STORE, ConEcho, this, "Echo the text in chat window");
+	Console()->Register("echo_config", "r[config]", CFGFLAG_CLIENT | CFGFLAG_STORE, ConEchoConfig, this, "Echo the config value in chat window");
 	Console()->Register("clear_chat", "", CFGFLAG_CLIENT | CFGFLAG_STORE, ConClearChat, this, "Clear chat messages");
 }
 
@@ -2139,6 +2161,7 @@ void CChat::StartSmoothSend(const char *pText)
 	m_SmoothDeleteTimer = 0.0f;
 	m_SmoothWasDeleting = false;
 	m_SmoothCaretX = -1.0f;
+	m_SmoothCaretY = -1.0f;
 
 	const bool GradientMessages = g_Config.m_FcGradientChat && g_Config.m_FcGradientChatMessages;
 	if(g_Config.m_FcGradientChat && (GradientMessages || g_Config.m_FcGradientChatNicknames))
@@ -2153,7 +2176,7 @@ void CChat::StartSmoothSend(const char *pText)
 	}
 }
 
-void CChat::AddSmoothGhost(int CharIndex, float FontSize, float LineWidth, float Now)
+void CChat::AddSmoothGhost(int CharIndex, float FontSize, float Now, float X, int Line)
 {
 	const int Offset = (int)str_utf8_offset_chars_to_bytes(m_SmoothText.c_str(), CharIndex);
 	if(Offset < 0 || Offset >= (int)m_SmoothText.size())
@@ -2167,12 +2190,13 @@ void CChat::AddSmoothGhost(int CharIndex, float FontSize, float LineWidth, float
 	SSmoothGhost Ghost;
 	mem_copy(Ghost.m_aText, pChar, Length);
 	Ghost.m_aText[Length] = '\0';
-	Ghost.m_X = m_SmoothLastInputX + TextRender()->TextWidth(FontSize, m_SmoothText.c_str(), Offset, LineWidth);
+	Ghost.m_X = m_SmoothLastInputX + X;
+	Ghost.m_Line = Line;
 	Ghost.m_Time = Now;
 	m_vSmoothGhosts.push_back(Ghost);
 }
 
-STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, float LineWidth, float ScrollOffset)
+STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, float LineWidth, float ScrollOffset, vec2 *pCaretPos)
 {
 	const float Now = (float)(time_get() / (double)time_freq());
 	const float FrameTime = std::clamp(Client()->RenderFrameTime(), 0.0f, 0.1f);
@@ -2187,24 +2211,94 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 		m_SmoothText = pActual;
 
 	const float BaseX = pRect->x;
-	const float BaseY = pRect->y - ScrollOffset;
+	// prect already has the scroll offset applied by the caller
+	const float BaseY = pRect->y;
 	m_SmoothLastInputX = BaseX;
 	m_SmoothLastInputY = BaseY;
 
+	// word-wrap layout of the smooth text (mirrors the wrapping ctextcursor does in clineinput::render): per-char positions so long input wraps onto multiple lines and deletions can find the deleted chars real spot
+	struct SWrapPos
+	{
+		float m_X;
+		int m_Line;
+	};
+	std::vector<SWrapPos> vWrap;
+	float WrapEndX = 0.0f;
+	int WrapEndLine = 0;
+	auto BuildWrap = [&]() {
+		vWrap.clear();
+		vWrap.reserve(m_SmoothText.size());
+		float CurX = 0.0f;
+		int CurLine = 0;
+		const char *pCur = m_SmoothText.c_str();
+		auto EmitChar = [&](const char *pCharStart, int CharLen) {
+			const float CharWidth = TextRender()->TextWidth(FontSize, pCharStart, CharLen);
+			if(CurX > 0.0f && CurX + CharWidth > LineWidth)
+			{
+				CurLine++;
+				CurX = 0.0f;
+			}
+			vWrap.push_back({CurX, CurLine});
+			CurX += CharWidth;
+		};
+		while(*pCur != '\0')
+		{
+			const char *pWordEnd = pCur;
+			while(*pWordEnd != '\0' && *pWordEnd != ' ')
+			{
+				const char *pNext = pWordEnd;
+				str_utf8_decode(&pNext);
+				pWordEnd = pNext;
+			}
+			if(pWordEnd > pCur)
+			{
+				const float WordWidth = TextRender()->TextWidth(FontSize, pCur, (int)(pWordEnd - pCur));
+				if(CurX > 0.0f && CurX + WordWidth > LineWidth)
+				{
+					CurLine++;
+					CurX = 0.0f;
+				}
+				while(pCur < pWordEnd)
+				{
+					const char *pCharStart = pCur;
+					str_utf8_decode(&pCur);
+					EmitChar(pCharStart, (int)(pCur - pCharStart));
+				}
+			}
+			while(*pCur == ' ')
+			{
+				const char *pCharStart = pCur;
+				str_utf8_decode(&pCur);
+				EmitChar(pCharStart, (int)(pCur - pCharStart));
+			}
+		}
+		WrapEndX = CurX;
+		WrapEndLine = CurLine;
+	};
+	auto GetWrapPos = [&](int Index) -> SWrapPos {
+		if(Index >= 0 && Index < (int)vWrap.size())
+			return vWrap[Index];
+		return {WrapEndX, WrapEndLine};
+	};
+
 	int ShownChars = (int)str_utf8_offset_bytes_to_chars(m_SmoothText.c_str(), m_SmoothText.size());
+	BuildWrap();
 	if(g_Config.m_FcSmoothChatTyping)
 	{
 		if(ActualChars > ShownChars && strncmp(pActual, m_SmoothText.c_str(), m_SmoothText.size()) == 0)
 		{
 			m_SmoothText = pActual;
 			m_SmoothDeleteTimer = 0.0f;
+			BuildWrap();
 		}
 		else if(ActualChars < ShownChars)
 		{
 			if(ShownChars - ActualChars == 1)
 			{
-				AddSmoothGhost(ActualChars, FontSize, LineWidth, Now);
+				const SWrapPos Pos = GetWrapPos(ActualChars);
+				AddSmoothGhost(ActualChars, FontSize, Now, Pos.m_X, Pos.m_Line);
 				m_SmoothText = pActual;
+				BuildWrap();
 			}
 			else
 			{
@@ -2213,9 +2307,11 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 				if(m_SmoothDeleteTimer >= Step)
 				{
 					m_SmoothDeleteTimer = 0.0f;
-					AddSmoothGhost(ShownChars - 1, FontSize, LineWidth, Now);
+					const SWrapPos Pos = GetWrapPos(ShownChars - 1);
+					AddSmoothGhost(ShownChars - 1, FontSize, Now, Pos.m_X, Pos.m_Line);
 					m_SmoothText.erase(str_utf8_offset_chars_to_bytes(m_SmoothText.c_str(), ShownChars - 1));
 					ShownChars--;
+					BuildWrap();
 				}
 				m_SmoothWasDeleting = ShownChars > ActualChars;
 			}
@@ -2224,6 +2320,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 		{
 			m_SmoothText = pActual;
 			m_SmoothDeleteTimer = 0.0f;
+			BuildWrap();
 		}
 	}
 
@@ -2234,7 +2331,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 		m_vSmoothCharSpawnTime.push_back(Now + 0.03f * (i - OldSpawnCount));
 
 	const float TypingDuration = m_SmoothWasDeleting ? 0.16f : 0.32f;
-	float X = BaseX;
+
 	int CharIndex = 0;
 	for(const char *pCur = m_SmoothText.c_str(); *pCur != '\0'; CharIndex++)
 	{
@@ -2243,7 +2340,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 		const int CharLen = (int)(pCur - pCharStart);
 		if(CharLen <= 0)
 			break;
-		const float CharWidth = TextRender()->TextWidth(FontSize, pCharStart, CharLen, LineWidth);
+		const SWrapPos &Wrap = vWrap[CharIndex];
 
 		float Alpha = 1.0f;
 		float YOffset = 0.0f;
@@ -2259,12 +2356,10 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 
 		TextRender()->TextColor(1.0f, 1.0f, 1.0f, Alpha);
 		CTextCursor CharCursor;
-		CharCursor.SetPosition(vec2(X, BaseY + YOffset));
+		CharCursor.SetPosition(vec2(BaseX + Wrap.m_X, BaseY + Wrap.m_Line * FontSize + YOffset));
 		CharCursor.m_FontSize = FontSize;
 		CharCursor.m_LineWidth = LineWidth;
 		TextRender()->TextEx(&CharCursor, pCharStart, CharLen);
-
-		X += CharWidth;
 	}
 
 	for(size_t i = 0; i < m_vSmoothGhosts.size();)
@@ -2278,7 +2373,7 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 		}
 		TextRender()->TextColor(1.0f, 1.0f, 1.0f, 1.0f - T);
 		CTextCursor GhostCursor;
-		GhostCursor.SetPosition(vec2(Ghost.m_X, BaseY - 4.0f * T));
+		GhostCursor.SetPosition(vec2(Ghost.m_X, BaseY + Ghost.m_Line * FontSize - 4.0f * T));
 		GhostCursor.m_FontSize = FontSize;
 		GhostCursor.m_LineWidth = LineWidth;
 		TextRender()->TextEx(&GhostCursor, Ghost.m_aText);
@@ -2286,23 +2381,42 @@ STextBoundingBox CChat::RenderSmoothInput(const CUIRect *pRect, float FontSize, 
 	}
 	TextRender()->TextColor(1.0f, 1.0f, 1.0f, 1.0f);
 
+	// wrapped caret position (also reported to the caller for scroll logic, since m_input.render is not called on the smooth path)
+	const int CursorChars = (int)str_utf8_offset_bytes_to_chars(pActual, m_Input.GetCursorOffset());
+	const int CaretIndex = std::clamp(CursorChars, 0, ShownChars);
+	vec2 CaretTargetPos;
+	if(vWrap.empty())
+		CaretTargetPos = vec2(BaseX, BaseY);
+	else if(CaretIndex < (int)vWrap.size())
+		CaretTargetPos = vec2(BaseX + vWrap[CaretIndex].m_X, BaseY + vWrap[CaretIndex].m_Line * FontSize);
+	else
+		CaretTargetPos = vec2(BaseX + WrapEndX, BaseY + WrapEndLine * FontSize);
+	if(pCaretPos)
+		*pCaretPos = CaretTargetPos;
+
 	if(g_Config.m_FcSmoothChatCaret && m_Input.IsActive())
 	{
-		const float TargetX = BaseX + TextRender()->TextWidth(FontSize, pActual, (int)m_Input.GetCursorOffset(), LineWidth);
 		if(m_SmoothCaretX < 0.0f)
-			m_SmoothCaretX = TargetX;
+		{
+			m_SmoothCaretX = CaretTargetPos.x;
+			m_SmoothCaretY = CaretTargetPos.y;
+		}
 		else
-			m_SmoothCaretX += (TargetX - m_SmoothCaretX) * std::clamp(FrameTime / 0.14f, 0.0f, 1.0f);
+		{
+			const float Lerp = std::clamp(FrameTime / 0.14f, 0.0f, 1.0f);
+			m_SmoothCaretX += (CaretTargetPos.x - m_SmoothCaretX) * Lerp;
+			m_SmoothCaretY += (CaretTargetPos.y - m_SmoothCaretY) * Lerp;
+		}
 
 		const float CaretWidth = maximum(0.22f, FontSize * 0.055f);
 		const float Radius = CaretWidth * 0.5f;
 		Graphics()->TextureClear();
 		Graphics()->QuadsBegin();
 		Graphics()->SetColor(1.0f, 1.0f, 1.0f, 1.0f);
-		IGraphics::CQuadItem CaretBody(m_SmoothCaretX, BaseY + Radius, CaretWidth, maximum(0.1f, FontSize - CaretWidth));
+		IGraphics::CQuadItem CaretBody(m_SmoothCaretX, m_SmoothCaretY + Radius, CaretWidth, maximum(0.1f, FontSize - CaretWidth));
 		Graphics()->QuadsDrawTL(&CaretBody, 1);
-		Graphics()->DrawCircle(m_SmoothCaretX + Radius, BaseY + Radius, Radius, 12);
-		Graphics()->DrawCircle(m_SmoothCaretX + Radius, BaseY + FontSize - Radius, Radius, 12);
+		Graphics()->DrawCircle(m_SmoothCaretX + Radius, m_SmoothCaretY + Radius, Radius, 12);
+		Graphics()->DrawCircle(m_SmoothCaretX + Radius, m_SmoothCaretY + FontSize - Radius, Radius, 12);
 		Graphics()->QuadsEnd();
 		Graphics()->TextureClear();
 	}
@@ -2393,12 +2507,13 @@ void CChat::OnRender()
 		const bool WasCursorChanged = m_Input.WasCursorChanged();
 		const bool Changed = WasChanged || WasCursorChanged;
 		const bool SmoothChat = g_Config.m_FcSmoothChatTyping || g_Config.m_FcSmoothChatCaret || g_Config.m_FcSmoothChatSend;
-		const STextBoundingBox BoundingBox = SmoothChat ? RenderSmoothInput(&InputCursorRect, InputCursor.m_FontSize, MessageMaxWidth, ScrollOffset) : m_Input.Render(&InputCursorRect, InputCursor.m_FontSize, TEXTALIGN_TL, Changed, MessageMaxWidth, 0.0f);
+		vec2 SmoothCaretPos;
+		const STextBoundingBox BoundingBox = SmoothChat ? RenderSmoothInput(&InputCursorRect, InputCursor.m_FontSize, MessageMaxWidth, ScrollOffset, &SmoothCaretPos) : m_Input.Render(&InputCursorRect, InputCursor.m_FontSize, TEXTALIGN_TL, Changed, MessageMaxWidth, 0.0f);
 
 		Graphics()->ClipDisable();
 
 		// Scroll up or down to keep the caret inside the clipping rect
-		const float CaretPositionY = m_Input.GetCaretPosition().y - ScrollOffsetChange;
+		const float CaretPositionY = (SmoothChat ? SmoothCaretPos.y : m_Input.GetCaretPosition().y) - ScrollOffsetChange;
 		if(CaretPositionY < ClippingRect.y)
 			ScrollOffsetChange -= ClippingRect.y - CaretPositionY;
 		else if(CaretPositionY + InputCursor.m_FontSize > ClippingRect.y + ClippingRect.h)
@@ -2586,11 +2701,7 @@ void CChat::OnRender()
 				float OffsetTeeY = TeeSize / 2.0f;
 				float FullHeightMinusTee = RowHeight - TeeSize;
 
-				const CAnimState *pIdleState = CAnimState::GetIdle();
-				vec2 OffsetToMid;
-				CRenderTools::GetRenderTeeOffsetToRenderedTee(pIdleState, &TeeRenderInfo, OffsetToMid);
-				vec2 TeeRenderPos(x + (RealMsgPaddingX + TeeSize) / 2.0f, y + OffsetTeeY + FullHeightMinusTee / 2.0f + OffsetToMid.y);
-				RenderTools()->RenderTee(pIdleState, &TeeRenderInfo, EMOTE_NORMAL, vec2(1, 0.1f), TeeRenderPos, Blend);
+				RenderTools()->RenderIdleTeeAtCenter(&TeeRenderInfo, vec2(x + (RealMsgPaddingX + TeeSize) / 2.0f, y + OffsetTeeY + FullHeightMinusTee / 2.0f), EMOTE_NORMAL, vec2(1, 0.1f), Blend);
 			}
 
 			const ColorRGBA TextColor = TextRender()->DefaultTextColor().WithMultipliedAlpha(Blend);
@@ -2784,6 +2895,21 @@ void CChat::SendChat(int Team, const char *pLine)
 		return;
 
 	if(GameClient()->m_ChatBinds.OnChatCommand(Team, pLine))
+		return;
+
+	if(GameClient()->m_AiRedactor.ChatDoRedact(Team, pLine))
+	{
+		// reserve the send slot so queued follow-up messages keep their spam spacing while the redactor request is in flight.
+		m_LastChatSend = time();
+		return;
+	}
+
+	SendChatDirect(Team, pLine);
+}
+
+void CChat::SendChatDirect(int Team, const char *pLine)
+{
+	if(*str_utf8_skip_whitespaces(pLine) == '\0')
 		return;
 
 	GameClient()->m_PracticeTags.OnChatCommand(pLine);

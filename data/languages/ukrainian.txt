@@ -959,7 +959,7 @@ Join blue
 == До синіх
 
 Join game
-== Приєднатися
+== Приєднатися до гри
 
 Join red
 == До червоних
@@ -2666,29 +2666,50 @@ Predict events (experimental)
 
 [Direct touch input]
 Relative aim
-== 
+== Відносне прицілювання
 
 [Predefined touch button behaviors]
 Joystick Relative Aim
-== 
+== Відносне прицілювання джойстика
 
 Virtual joystick which only aims and moves the mouse pointer relatively.
-== 
+== Віртуальний джойстик, який лише прицілює та рухнає курсор відносно.
 
 [AntiPing: predict other players]
 Off
-== 
+== Вимкнено
 
 [AntiPing: predict other players]
 All
-== 
+== Усіх
 
 [AntiPing: predict other players]
 Interact
-== 
+== Взаємодії
 
 Always predict frozen players
-== 
+== Завжди передбачати заморожених гравців
 
 No country flags match your filter criteria
-== 
+== Немає прапорів країн, що відповідають вашим критеріям
+
+Hold Shift to be more precise.
+== Утримуйте Shift для більшої точності.
+
+Dummy is not connected
+== Даммі не підключено
+
+Teleport to cursor
+== Телепортуватися до курсора
+
+Teleport dummy to cursor
+== Телепортувати даммі до курсору
+
+Practice
+== Практика
+
+not bound
+== Не прив'язано
+
+Show cursor
+== Показати курсор

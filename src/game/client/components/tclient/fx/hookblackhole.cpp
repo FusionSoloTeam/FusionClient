@@ -1,13 +1,13 @@
 /* Copyright © 2026 BestProject Team */
 #include "hookblackhole.h"
 
+#include "own_tee.h"
+
 #include <base/math.h>
 
 #include <engine/shared/config.h>
 
 #include <game/client/gameclient.h>
-
-#include "own_tee.h"
 
 #include <algorithm>
 #include <cmath>

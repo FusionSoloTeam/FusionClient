@@ -18,6 +18,17 @@ enum
 	INPUT_MODE_CLOUD,
 	INPUT_MODE_FUSION = 7,
 	INPUT_MODE_ASCEND = 8,
+	// merged from nova client (bestclient lineage)
+	INPUT_MODE_MEOW = 9,
+	INPUT_MODE_ANCIENT = 10,
+	INPUT_MODE_NEXT = 11,
+	INPUT_MODE_SNOW = 12,
+	INPUT_MODE_SALATIK = 13,
+	INPUT_MODE_NOVA = 14,
+	INPUT_MODE_JUKKI = 15,
+	INPUT_MODE_LIGHT = 16,
+	INPUT_MODE_AZURE = 17,
+	INPUT_MODE_NOVAPILOT = 18,
 };
 
 	float EffectiveOffsetTicks();
@@ -40,12 +51,28 @@ enum
 	bool FOthers();
 	bool CloudOthers();
 	bool AscendOthers();
+	bool MeowOthers();
+	bool AncientOthers();
+	bool NextOthers();
+	bool SnowOthers();
+	bool SalatikOthers();
+	bool NovaOthers();
+	bool JukkiOthers();
+	bool LightOthers();
+	bool AzureOthers();
+	bool NovapilotOthers();
 	bool AnyOthers();
 	bool ImmediateOthers();
 
 	bool FastInputActive();
 	bool BestMode();
+	bool UsesInterpolation();
 	bool FusionActive();
+
+	// nova client adaptive jitter / latency samples
+	void PushLatencySample(int LatencyMs);
+	float AdaptiveJitterTicks();
+	int SnowHookTicks();
 }
 
 #endif

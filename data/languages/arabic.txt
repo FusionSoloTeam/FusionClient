@@ -2692,3 +2692,24 @@ Moved ingame
 
 https://wiki.ddnet.org/wiki/Mapping
 == 
+
+Hold Shift to be more precise.
+== 
+
+Dummy is not connected
+== 
+
+Teleport to cursor
+== 
+
+Teleport dummy to cursor
+== 
+
+Practice
+== 
+
+not bound
+== 
+
+Show cursor
+== 

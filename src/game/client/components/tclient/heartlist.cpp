@@ -26,7 +26,7 @@ void CHeartList::OnConsoleInit()
 	Console()->Register("update_heart_type", "i[type_index] s[name] i[color] i[prioritized]", CFGFLAG_CLIENT, ConUpsertHeartType, this, "Update or add a specific heart type");
 	Console()->Register("add_heart_entry", "s[type] s[name]", CFGFLAG_CLIENT, ConAddHeartEntry, this, "Adds a specific friend entry");
 
-	Console()->Register("friend", "s[nick] s[heart]", CFGFLAG_CLIENT, ConFriend, this, "Add a friend with a custom heart");
+	Console()->Register("friend", "s[nick] ?s[heart]", CFGFLAG_CLIENT, ConFriend, this, "Add a friend with a custom heart (no heart = normal friend)");
 	Console()->Register("unfriend", "s[nick]", CFGFLAG_CLIENT, ConUnfriend, this, "Remove a friend and their heart");
 }
 
@@ -38,7 +38,13 @@ void CHeartList::ConFriend(IConsole::IResult *pResult, void *pUserData)
 
 	if(str_comp(pName, "") == 0)
 	{
-		pThis->GameClient()->Echo("Usage: .friend <nick> <heart>");
+		pThis->GameClient()->Echo("Usage: .friend <nick> [heart]");
+		return;
+	}
+
+	if(str_comp(pHeart, "") == 0)
+	{
+		pThis->AddNormalFriend(pName);
 		return;
 	}
 
@@ -100,6 +106,24 @@ void CHeartList::ConUpsertHeartType(IConsole::IResult *pResult, void *pUserData)
 	bool Prioritized = pResult->NumArguments() <= 3 || pResult->GetInteger(3) != 0;
 	CHeartList *pThis = static_cast<CHeartList *>(pUserData);
 	pThis->UpsertHeartType(Index, pType, Color, Prioritized);
+}
+
+void CHeartList::AddNormalFriend(const char *pName)
+{
+	if(str_comp(pName, "") == 0)
+		return;
+
+	// plain friend without a heart binding
+	RemoveFriendBinding(pName);
+	IFriends *pFriends = GameClient()->Friends();
+	if(pFriends)
+		pFriends->AddFriend(pName, "");
+	UpdateFriendPlayers();
+	m_NeedsChatRebuild = true;
+
+	char aBuf[128];
+	str_format(aBuf, sizeof(aBuf), "Added friend '%s'", pName);
+	Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "friendlist", aBuf);
 }
 
 void CHeartList::AddFriend(const char *pName, const char *pHeart)
@@ -221,12 +245,14 @@ bool CHeartList::OnChatInput(const char *pMessage)
 
 			if(str_comp(aNick, "") == 0)
 			{
-				GameClient()->Echo("Usage: .friend <nick> <heart>");
+				GameClient()->Echo("Usage: .friend <nick> [heart]");
+			}
+			else if(str_comp(aHeart, "") == 0)
+			{
+				AddNormalFriend(aNick);
 			}
 			else
 			{
-				if(str_comp(aHeart, "") == 0)
-					str_copy(aHeart, "default");
 				AddFriend(aNick, aHeart);
 			}
 			return true;

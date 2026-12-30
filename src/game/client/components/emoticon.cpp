@@ -4,6 +4,7 @@
 
 #include "chat.h"
 
+#include <base/dbg.h>
 #include <base/str.h>
 
 #include <engine/graphics.h>
@@ -28,7 +29,8 @@ namespace
 
 CEmoticon::CEmoticon()
 {
-	CEmoticon::OnReset();
+	m_SelectorMouse = vec2(0.0f, 0.0f);
+	OnReset();
 }
 
 void CEmoticon::ConKeyEmoticon(IConsole::IResult *pResult, void *pUserData)
@@ -64,12 +66,13 @@ void CEmoticon::OnReset()
 	m_Active = false;
 	m_SelectedEmote = -1;
 	m_SelectedEyeEmote = -1;
+	m_TouchState = CUi::CTouchState();
 	m_TouchPressedOutside = false;
 }
 
 void CEmoticon::OnRelease()
 {
-	m_Active = false;
+	OnReset();
 }
 
 bool CEmoticon::OnCursorMove(float x, float y, IInput::ECursorType CursorType)
@@ -155,10 +158,12 @@ void CEmoticon::OnRender()
 		m_WasActive = true;
 	}
 
-	if(GameClient()->m_Snap.m_SpecInfo.m_Active || !GameClient()->m_Snap.m_pLocalCharacter)
+	if(GameClient()->m_Snap.m_SpecInfo.m_Active ||
+		!GameClient()->m_Snap.m_pLocalCharacter ||
+		GameClient()->m_Scoreboard.IsActive())
 	{
-		m_Active = false;
-		m_WasActive = false;
+		OnRelease();
+		return;
 	}
 
 	const CUIRect Screen = *Ui()->Screen();
@@ -277,9 +282,15 @@ void CEmoticon::OnRender()
 	if(LayoutMode == 0)
 	{
 		if(length(m_SelectorMouse) > 110.0f * WheelScale)
-			m_SelectedEmote = aWheelEmotes[(int)PositiveMod(std::round(SelectorAngle / (2.0f * pi) * (float)WheelEmoteCount), (float)WheelEmoteCount)];
+		{
+			const float EmoteAngle = SelectorAngle + pi / (float)WheelEmoteCount;
+			m_SelectedEmote = aWheelEmotes[(int)PositiveMod(std::round(EmoteAngle / (2.0f * pi) * (float)WheelEmoteCount), (float)WheelEmoteCount)];
+		}
 		else if(length(m_SelectorMouse) > 40.0f * WheelScale)
-			m_SelectedEyeEmote = PositiveMod(std::round(SelectorAngle / (2.0f * pi) * (float)NUM_EMOTES), NUM_EMOTES);
+		{
+			const float EyeAngle = SelectorAngle + pi / (float)NUM_EMOTES;
+			m_SelectedEyeEmote = PositiveMod(std::round(EyeAngle / (2.0f * pi) * (float)NUM_EMOTES), NUM_EMOTES);
+		}
 	}
 	else if(LayoutMode == 1)
 	{
@@ -486,6 +497,8 @@ void CEmoticon::EyeEmote(int Emote)
 	case EMOTE_BLINK:
 		str_format(aBuf, sizeof(aBuf), "/emote blink %d", g_Config.m_ClEyeDuration);
 		break;
+	default:
+		dbg_assert_failed("Invalid Emote: %d", Emote);
 	}
 	GameClient()->m_Chat.SendChat(0, aBuf);
 }

@@ -1291,7 +1291,7 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 		Storage()->CreateFolder(aBufFull, IStorage::TYPE_SAVE);
 		Client()->ViewFile(aBuf);
 	}
-	GameClient()->m_Tooltips.DoToolTip(&s_AssetsDirId, &DirectoryButton, Localize("Open the directory to add custom assets"));
+	Ui()->DoToolTip(&s_AssetsDirId, &DirectoryButton, Localize("Open the directory to add custom assets"));
 
 	static CButtonContainer s_AssetsEditorBtnId;
 	if(DoButton_Menu(&s_AssetsEditorBtnId, Localize("Assets editor"), 0, &AssetsEditorButton))
@@ -1299,7 +1299,7 @@ void CMenus::RenderSettingsAssets(CUIRect MainView)
 		m_AssetsEditorState.m_VisualsEditorOpen = true;
 		m_AssetsEditorState.m_FullscreenOpen = true;
 	}
-	GameClient()->m_Tooltips.DoToolTip(&s_AssetsEditorBtnId, &AssetsEditorButton, Localize("Create custom assets from existing packs"));
+	Ui()->DoToolTip(&s_AssetsEditorBtnId, &AssetsEditorButton, Localize("Create custom assets from existing packs"));
 
 	TextRender()->SetFontPreset(EFontPreset::ICON_FONT);
 	TextRender()->SetRenderFlags(ETextRenderFlags::TEXT_RENDER_FLAG_ONLY_ADVANCE_WIDTH | ETextRenderFlags::TEXT_RENDER_FLAG_NO_X_BEARING | ETextRenderFlags::TEXT_RENDER_FLAG_NO_Y_BEARING | ETextRenderFlags::TEXT_RENDER_FLAG_NO_PIXEL_ALIGNMENT | ETextRenderFlags::TEXT_RENDER_FLAG_NO_OVERSIZE);

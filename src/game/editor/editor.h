@@ -205,9 +205,6 @@ public:
 
 		m_BrushColorEnabled = true;
 
-		m_PopupEventActivated = false;
-		m_PopupEventWasActivated = false;
-
 		m_ToolbarPreviewSound = -1;
 
 		m_SelectEntitiesImage = "DDNet";
@@ -354,7 +351,7 @@ public:
 	};
 
 	int m_PopupEventType;
-	int m_PopupEventActivated;
+	int m_PopupEventActivated = false;
 	int m_PopupEventWasActivated;
 	bool m_PopupUnusedTeleportsActivated = false;
 	bool m_ShowHookSpots = false;
@@ -419,6 +416,7 @@ public:
 	bool m_IngameMoved = false;
 
 	int m_ToolbarPreviewSound;
+
 
 	std::vector<std::string> m_vSelectEntitiesFiles;
 	std::string m_SelectEntitiesImage;
@@ -499,7 +497,7 @@ public:
 	// editor_ui.cpp
 	void UpdateTooltip(const void *pId, const CUIRect *pRect, const char *pToolTip);
 	ColorRGBA GetButtonColor(const void *pId, int Checked);
-	
+
 	static bool ModernUiActive();
 	static ColorRGBA ModernPanelBg();
 	static ColorRGBA ModernMenuBarBg();
@@ -635,8 +633,9 @@ public:
 
 	void DoQuadEnvelopes(const CLayerQuads *pLayerQuads);
 	void DoQuadEnvPoint(const CQuad *pQuad, CEnvelope *pEnvelope, int QuadIndex, int PointIndex);
-	void DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int QuadIndex, int v);
-	void UpdateHotQuadPoint(const CLayerQuads *pLayer);
+	void DrawQuadPointHandle(const CQuad *pQuad, int PointIndex, bool Selected);
+	void DoQuadPointInteraction(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int QuadIndex, int PointIndex);
+	void UpdateHotQuadPoint(const CLayerQuads *pLayer, const std::vector<bool> &vQuadSelected);
 
 	void DoSoundSource(int LayerIndex, CSoundSource *pSource, int Index);
 	void UpdateHotSoundSource(const CLayerSounds *pLayer);
@@ -668,7 +667,8 @@ public:
 	void DoToolbarLayers(CUIRect Toolbar);
 	void DoToolbarImages(CUIRect Toolbar);
 	void DoToolbarSounds(CUIRect Toolbar);
-	void DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int Index);
+	void DrawQuadPivotHandle(const CQuad *pQuad, bool Selected);
+	void DoQuadPivotInteraction(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int Index);
 	void PreparePointDrag(const CQuad *pQuad, int QuadIndex, int PointIndex);
 	void DoPointDrag(CQuad *pQuad, int QuadIndex, int PointIndex, ivec2 Offset);
 	EAxis GetDragAxis(ivec2 Offset) const;

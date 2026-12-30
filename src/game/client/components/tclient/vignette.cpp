@@ -76,6 +76,15 @@ void CVignette::EnsureVignetteTexture()
 	}
 }
 
+void CXenonBloom::OnRender()
+{
+	if(!((g_Config.m_FcXenonBloom && g_Config.m_FcXenonBloomIntensity > 0) || g_Config.m_FcFisheye))
+		return;
+	if(Client()->State() != IClient::STATE_ONLINE && Client()->State() != IClient::STATE_DEMOPLAYBACK)
+		return;
+	Graphics()->XenonBloom();
+}
+
 void CVignette::OnRender()
 {
 	if(!g_Config.m_FcVignette)

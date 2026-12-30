@@ -837,48 +837,1901 @@ Remove war clan:
 == 
 
 Show ping colored circle in nameplates
-== 
+== Показывать цветной круг пинга в табличках
 
 Show country flags in nameplates
-== 
+== Показывать флаги стран в табличках
 
 Fake CTF flags
-== 
+== Фейковые флаги CTF
 
 Auto execute
-== 
+== Автовыполнение
 
 [Outlines]
 Width
 == 
 
 Unhook & hook
-== 
+== Отцеп и зацеп
 
 Freeze & deep
-== 
+== Заморозка и глубокая заморозка
 
 Unfreeze & undeep
-== 
+== Разморозка и выход из глубокой
 
 Kill
-== 
+== Убийство
 
 Tele
-== 
+== Телепорт
 
 Time until strokes disappear
-== 
+== Время до исчезновения штрихов
 
 The command is ran in console not chat
-== 
+== Команда выполняется в консоли, а не в чате
 
 _ or ' ' = Space
-== 
+== _ или ' ' = Пробел
 
 Activating mod weapon on %d: %s\n
-== 
+== Активация оружия модератора на %d: %s
 
 [data_version.h]
 You have probably only installed the TClient DDNet.exe which is not supported, please use the entire TClient folder
 == 
+
+3D Sound
+== 3D-звук
+
+3D depth
+== 3D-глубина
+
+Above/Below Player
+== Игрок выше/ниже
+
+
+
+Add Friend
+== Добавить в друзья
+
+Add Heart
+== Добавить сердечко
+
+Air jump ring
+== Кольцо воздушного прыжка
+
+All days
+== Все дни
+
+All edges
+== Все стороны
+
+All logs verified
+== Все журналы проверены
+
+Also before the race starts
+== Также перед стартом гонки
+
+Also mark the deaths of other players
+== Также отмечать смерти других игроков
+
+Also rewrite team chat
+== Также переписывать командный чат
+
+Also when spectating others
+== Также при наблюдении за другими
+
+Also while frozen
+== Также в заморозке
+
+Also while hooking
+== Также во время крюка
+
+Ambient dust
+== Окружающая пыль
+
+Angel
+== Ангел
+
+Animate .gif assets
+== Анимировать .gif-ассеты
+
+Animate game assets
+== Анимировать игровые ассеты
+
+Animate tiles entering the camera
+== Анимировать появление тайлов в кадре
+
+Animated Assets
+== Анимированные ассеты
+
+Animated entries are marked [ANIM] in the Assets list
+== Анимированные элементы отмечены [ANIM] в списке ассетов
+
+Animated glowing gradient on skins
+== Анимированный светящийся градиент на скинах
+
+Animation intensity
+== Интенсивность анимации
+
+Animation mode
+== Режим анимации
+
+Animation speed
+== Скорость анимации
+
+Anti-unspectate in player (confirm inside a tee)
+== Анти-выход из наблюдателя в игроке (подтверждение внутри тезки)
+
+Apply gradient to all rendered text
+== Применять градиент ко всему рендерящемуся тексту
+
+Apply to feet
+== Применять к ногам
+
+Apply to other players
+== Применять к другим игрокам
+
+Ascend Input others
+== Опережение Ascend для других
+
+Aspect Ratio
+== Соотношение сторон
+
+Aura radius
+== Радиус ауры
+
+Aurora
+== Аврора
+
+Automatically translate incoming messages
+== Автоматически переводить входящие сообщения
+
+Automation
+== Автоматизация
+
+Axis
+== Ось
+
+Backend: 
+== Бэкенд: 
+
+Background
+== Фон
+
+Beat pulse
+== Пульс в бит
+
+Best Input others
+== Опережение Best для других
+
+Better Chat
+== Улучшенный чат
+
+Black Frost
+== Чёрный мороз
+
+Black hole
+== Чёрная дыра
+
+Blur zones
+== Размытие зон
+
+Branches
+== Ветви
+
+Breathe while standing still
+== Дышать в покое
+
+Camera
+== Камера
+
+Camera Deadzone
+== Мёртвая зона камеры
+
+Camera Tilt
+== Наклон камеры
+
+Camera drifts with your speed
+== Камера следует за вашей скоростью
+
+Center gap
+== Центральный зазор
+
+Chain verified
+== Цепочка проверена
+
+Changelog
+== Список изменений
+
+Chat Logs
+== Журналы чата
+
+Cinematic Camera
+== Кинематографичная камера
+
+Cinematic strength
+== Сила кинематографичности
+
+Circle
+== Круг
+
+Classic
+== Классический
+
+Client sided timecps
+== Клиентские таймчекпоинты
+
+Collide with other players
+== Сталкиваться с другими игроками
+
+Color prediction time
+== Цветное время предсказания
+
+Color weapons with team colors
+== Окрашивать оружие в цвета команды
+
+Colored frozen tee skins
+== Цветные замороженные скины
+
+Comma-separated names
+== Имена через запятую
+
+Command: .friend <nick> <heart>
+== Команда: .friend <nick> <heart>
+
+Commands (/team, /w) and chatbinds (!sendpos) are never rewritten
+== Команды (/team, /w) и чатбинды (!sendpos) никогда не переписываются
+
+Coord indicator size
+== Размер индикатора координат
+
+Coords
+== Координаты
+
+Coords above nameplate
+== Координаты над табличкой
+
+Count
+== Количество
+
+Crimson
+== Багровый
+
+Cross
+== Крест
+
+Crystal
+== Кристалл
+
+Crystals
+== Кристаллы
+
+Current speed
+== Текущая скорость
+
+Cursor Trail
+== След курсора
+
+Curve
+== Кривая
+
+Custom Clients
+== Пользовательские клиенты
+
+Custom Hooks
+== Пользовательские крюки
+
+Cute Chat (uwu)
+== Милый чат (uwu)
+
+Dark
+== Тёмный
+
+Darken zones
+== Затемнение зон
+
+Date
+== Дата
+
+Deadzone size (0 = off)
+== Размер мёртвой зоны (0 = выкл)
+
+Death tracker
+== Трекер смертей
+
+Detect BestClient users (external server)
+== Определять пользователей BestClient (внешний сервер)
+
+Detect other clients
+== Определять другие клиенты
+
+Diamond
+== Ромб
+
+Direction
+== Направление
+
+Disable above speed (0 = never)
+== Отключать выше скорости (0 = никогда)
+
+Disable hammer particles
+== Отключить частицы молотка
+
+Disable jump particles
+== Отключить частицы прыжка
+
+Discord Rich Presence
+== Discord Rich Presence
+
+Disk
+== Диск
+
+Disk color
+== Цвет диска
+
+Dot
+== Точка
+
+Dragon
+== Дракон
+
+Drift Camera
+== Дрейф камеры
+
+Drift speed
+== Скорость дрейфа
+
+Drifting frost motes
+== Дрейфующие морозные пылинки
+
+Drop a .gif, .mp4, .webm, .mkv, .mov or .avi into assets/skins, then pick it in Settings -> Assets
+== Положите .gif, .mp4, .webm, .mkv, .mov или .avi в assets/skins, затем выберите в Настройки -> Ассеты
+
+Duplicate a random letter
+== Дублировать случайную букву
+
+Duration
+== Длительность
+
+Dust
+== Пыль
+
+Dust color
+== Цвет пыли
+
+Dynamic Camera
+== Динамическая камера
+
+Dynamic Crosshair
+== Динамический прицел
+
+Dynamic crosshair at aim point
+== Динамический прицел в точке прицеливания
+
+Echo in enclosed spaces
+== Эхо в закрытых пространствах
+
+Echo volume
+== Громкость эха
+
+Effect scale
+== Масштаб эффекта
+
+Embers
+== Угольки
+
+Emote Wheel
+== Колесо эмоций
+
+Emote at the end of the message
+== Эмоция в конце сообщения
+
+Emote on inserted words
+== Эмоция у вставленных слов
+
+Emotes (space or comma separated):
+== Эмоции (через пробел или запятую):
+
+Enable
+== Включить
+
+Enable Deleting
+== Разрешить удаление
+
+Enable Xenon bloom (Vulkan only)
+== Включить Xenon bloom (только Vulkan)
+
+Enable cinematic spectate camera
+== Включить кинематографичную камеру наблюдения
+
+Enable cursor trail
+== Включить след курсора
+
+Enable custom vignette
+== Включить свою виньетку
+
+Enable fisheye (Vulkan only, world only)
+== Включить рыбий глаз (только Vulkan, только мир)
+
+Enable interactive pet
+== Включить интерактивного питомца
+
+Enable jelly tee deformation
+== Включить желейную деформацию тезки
+
+Enable player stats table (move/disable in HUDE)
+== Включить таблицу статистики игроков (перемещение/отключение в HUDE)
+
+Enable practice tags
+== Включить тренировочные метки
+
+Enable swap timer
+== Включить таймер свапа
+
+Enable tentacles
+== Включить щупальца
+
+Energy motes
+== Энергетические пылинки
+
+Exponential
+== Экспоненциальный
+
+Eye
+== Глаз
+
+Fade
+== Затухание
+
+Fast Input others
+== Опережение Fast для других
+
+Fetching release notes\xe2\x80\xa6
+== Загрузка списка изменений…
+
+Filled shape (ring, square, diamond, triangle)
+== Залитая фигура (кольцо, квадрат, ромб, треугольник)
+
+Finish Prediction
+== Предсказание финиша
+
+Finish message:
+== Сообщение о финише:
+
+Fire
+== Огонь
+
+Fire color
+== Цвет огня
+
+Fireflies
+== Светлячки
+
+Firefly color
+== Цвет светлячков
+
+Fisheye strength
+== Сила рыбьего глаза
+
+Flesh color
+== Цвет плоти
+
+Flow
+== Поток
+
+Flying Name Plates
+== Летающие таблички
+
+Flying ice shards
+== Летающие ледяные осколки
+
+Flying name plates (kites)
+== Летающие таблички (кайты)
+
+Follow speed
+== Скорость следования
+
+Forks
+== Вилки
+
+Freeze Lightning
+== Ледяная молния
+
+Friend Entries
+== Записи друзей
+
+Friendlist
+== Список друзей
+
+Frost
+== Мороз
+
+Frost color
+== Цвет мороза
+
+Frost nova
+== Морозная нова
+
+Full effect speed
+== Скорость полного эффекта
+
+Full speed at
+== Полная скорость на
+
+Fusion Developer
+== Разработчик Fusion
+
+Fusion Links
+== Ссылки Fusion
+
+Games
+== Игры
+
+Glide during stall
+== Скользить во время зависания
+
+Glitch change interval
+== Интервал смены глитча
+
+Glitched (entities only)
+== Глитч (только сущности)
+
+Glitter
+== Блёстки
+
+Glow
+== Свечение
+
+Glow intensity
+== Интенсивность свечения
+
+Glow strength
+== Сила свечения
+
+Gold color
+== Золотой цвет
+
+Gold glitter
+== Золотые блёстки
+
+Grab gust
+== Порыв захвата
+
+Gradient
+== Градиент
+
+Gradient animate speed
+== Скорость анимации градиента
+
+Gradient bands
+== Полосы градиента
+
+Gradient chat
+== Градиент чата
+
+Gradient color 1
+== Цвет градиента 1
+
+Gradient color 2
+== Цвет градиента 2
+
+Gradient colour 1
+== Цвет градиента 1
+
+Gradient colour 2
+== Цвет градиента 2
+
+Gradient messages
+== Градиент сообщений
+
+Gradient nicknames
+== Градиент ников
+
+Gradient player clan tags
+== Градиент клановых тегов
+
+Gradient player nicknames
+== Градиент ников игроков
+
+Gradient scroll speed
+== Скорость прокрутки градиента
+
+Gradient strength
+== Сила градиента
+
+Gradient team colors
+== Градиент командных цветов
+
+Grow time
+== Время роста
+
+Growth
+== Рост
+
+Halo
+== Нимб
+
+Halo color
+== Цвет нимба
+
+Halo follow speed
+== Скорость следования нимба
+
+Halo size
+== Размер нимба
+
+Hammer slash
+== Удар молота
+
+Heart size
+== Размер сердечка
+
+Hearts
+== Сердечки
+
+Height
+== Высота
+
+Hide default cursor
+== Прятать стандартный курсор
+
+Hide the empty chat input space
+== Прятать пустое место ввода чата
+
+Hide the hook
+== Прятать крюк
+
+Hide the kite line
+== Прятать линию кайта
+
+High DDNet Process Priority
+== Высокий приоритет процесса DDNet
+
+Hitbox color
+== Цвет хитбокса
+
+Hold aura
+== Аура удержания
+
+Hold burst
+== Вспышка удержания
+
+Hold time
+== Время удержания
+
+Hook
+== Крюк
+
+Hook Effects
+== Эффекты крюка
+
+Hook box
+== Бокс крюка
+
+Hook hold
+== Удержание крюка
+
+Hook lasso
+== Лассо крюка
+
+Horizontal
+== Горизонтально
+
+Horizontal offset (1/100 tile):
+== Горизонтальное смещение (1/100 тайла):
+
+Horizontal only
+== Только горизонтально
+
+Horizontal speed
+== Горизонтальная скорость
+
+Hover Notifications
+== Всплывающие уведомления
+
+Ice shards
+== Ледяные осколки
+
+Ice shards flying around your tee
+== Ледяные осколки вокруг вашего тезки
+
+Icons next to name plates
+== Иконки рядом с табличками
+
+Icons on the scoreboard
+== Иконки в таблице счёта
+
+Identify custom clients
+== Определять пользовательские клиенты
+
+Idle Aura
+== Аура простоя
+
+Idle animation speed
+== Скорость анимации простоя
+
+Idle animations on other players
+== Анимации простоя у других игроков
+
+Idle aura style
+== Стиль ауры простоя
+
+Idle delay
+== Задержка простоя
+
+Idle time before animation
+== Время простоя перед анимацией
+
+Ignore own and listed processes
+== Игнорировать свои и указанные процессы
+
+Ignored processes
+== Игнорируемые процессы
+
+Impact flash and sparks
+== Вспышка и искры удара
+
+Insert a pet word
+== Вставлять милое слово
+
+Intensity
+== Интенсивность
+
+Interaction radius
+== Радиус взаимодействия
+
+Interactive Pet
+== Интерактивный питомец
+
+Interpolation
+== Интерполяция
+
+Jelly Tee
+== Желейный тезка
+
+Jelly wobble
+== Желейное покачивание
+
+Jitter
+== Джиттер
+
+Kernel width
+== Ширина ядра
+
+Keystrokes
+== Нажатия клавиш
+
+Kill hold (hold the kill bind instead of pressing it)
+== Удержание убийства (держите бинд убийства вместо нажатия)
+
+LRC file
+== Файл LRC
+
+Lag behind movement
+== Отставание за движением
+
+Laser Glow
+== Свечение лазера
+
+Latency compensation
+== Компенсация задержки
+
+Layout
+== Раскладка
+
+Lead ahead of movement
+== Опережение движения
+
+Leaf color
+== Цвет листьев
+
+Leaves
+== Листья
+
+Legacy log (unsealed)
+== Старый журнал (незапечатанный)
+
+LibreTranslate API key:
+== Ключ API LibreTranslate:
+
+LibreTranslate endpoint:
+== Эндпоинт LibreTranslate:
+
+Lift above player
+== Подъём над игроком
+
+Lightning
+== Молния
+
+Lightning color
+== Цвет молнии
+
+Line thickness
+== Толщина линии
+
+Linear
+== Линейный
+
+Lines on screen
+== Строки на экране
+
+Load textures into system RAM when VRAM is full
+== Загружать текстуры в системную память при полной видеопамяти
+
+Lower Discords Process Priority
+== Понижать приоритет процесса Discord
+
+Lyrics
+== Тексты песен
+
+Lyrics on the map
+== Тексты песен на карте
+
+Magic
+== Магия
+
+Marker duration
+== Длительность маркера
+
+Matter
+== Материя
+
+Max history
+== Макс. история
+
+Max length (0 = hook)
+== Макс. длина (0 = крюк)
+
+Max notifications
+== Макс. уведомлений
+
+Max radius from tee
+== Макс. радиус от тезки
+
+Max rows
+== Макс. строк
+
+Max texture size (0 = off)
+== Макс. размер текстуры (0 = выкл)
+
+Max upload rate
+== Макс. скорость загрузки
+
+Max video frames
+== Макс. кадров видео
+
+Maximum angle
+== Максимальный угол
+
+Maximum markers on map
+== Макс. маркеров на карте
+
+Maximum offset
+== Максимальное смещение
+
+Maximum tags on map
+== Макс. тегов на карте
+
+Measured average
+== Измеренное среднее
+
+Menu scale
+== Масштаб меню
+
+Message (@nick = player name)
+== Сообщение (@nick = имя игрока)
+
+Min radius from tee
+== Мин. радиус от тезки
+
+Mist
+== Туман
+
+Mode
+== Режим
+
+Modern UI animations
+== Анимации современного интерфейса
+
+Modern UI panel opacity
+== Непрозрачность панелей современного интерфейса
+
+Modern UI: 
+== Современный интерфейс: 
+
+Modified at message %d
+== Изменено в сообщении %d
+
+Modified logs: %d
+== Изменённые журналы: %d
+
+Movement direction
+== Направление движения
+
+Movement direction inverted
+== Направление движения инвертировано
+
+Movement drag
+== Сопротивление движения
+
+Movement vector
+== Вектор движения
+
+Mute teammates behind walls
+== Заглушать сокомандников за стенами
+
+News
+== Новости
+
+Nick
+== Ник
+
+No chat logs found yet.
+== Журналы чата ещё не найдены.
+
+No messages match the search.
+== Нет сообщений по запросу.
+
+No release notes available
+== Список изменений недоступен
+
+None
+== Нет
+
+Notification position
+== Позиция уведомлений
+
+Notify on button press
+== Уведомлять при нажатии кнопки
+
+Notify when a player on your list joins
+== Уведомлять, когда игрок из вашего списка заходит
+
+Notify when above player
+== Уведомлять, когда игрок выше
+
+Notify when below player
+== Уведомлять, когда игрок ниже
+
+Notify when moved in spec
+== Уведомлять при перемещении в наблюдателях
+
+Notify when same pos as player
+== Уведомлять при той же позиции, что у игрока
+
+Notify when your player is moved while tabbed out
+== Уведомлять, когда вашего игрока перемещают при свёрнутой игре
+
+Only allowed on listed server types
+== Доступно только на указанных типах серверов
+
+Only show system messages as hover (hide from chat)
+== Показывать системные сообщения только всплывающими (скрыть из чата)
+
+Only smooth players near your view
+== Сглаживать только игроков рядом с видом
+
+Only when no wall between you
+== Только когда нет стены между вами
+
+Opacity
+== Непрозрачность
+
+Open Folder
+== Открыть папку
+
+Optimistic prediction in stable direction
+== Оптимистичное предсказание в стабильном направлении
+
+Optional
+== Необязательно
+
+Outline color
+== Цвет обводки
+
+Outline pulsation (system sound)
+== Пульсация обводки (системный звук)
+
+Outline the tile the cursor is aiming at
+== Обводить тайл под прицелом курсора
+
+Outline thickness
+== Толщина обводки
+
+Outline transparency
+== Прозрачность обводки
+
+Outlined Tile Under Cursor
+== Обводка тайла под курсором
+
+Overlay
+== Наложение
+
+Override Heart
+== Переопределить сердечко
+
+Particle count
+== Количество частиц
+
+Particle density
+== Плотность частиц
+
+Particles
+== Частицы
+
+Performance
+== Производительность
+
+Pet words (space or comma separated):
+== Милые слова (через пробел или запятую):
+
+Placing
+== Расстановка
+
+Placing fall distance
+== Дистанция падения при расстановке
+
+Plain text (no effects)
+== Обычный текст (без эффектов)
+
+Plasma
+== Плазма
+
+Platform color
+== Цвет платформы
+
+Playback speed
+== Скорость воспроизведения
+
+Player Stats
+== Статистика игроков
+
+Player prefixes in the spectate menu
+== Префиксы игроков в меню наблюдения
+
+Position
+== Позиция
+
+Power
+== Сила
+
+Practice tags
+== Тренировочные метки
+
+Predict map lasers
+== Предсказывать лазеры карты
+
+Predict own weapon shots
+== Предсказывать свои выстрелы
+
+Predict solo tiles
+== Предсказывать соло-тайлы
+
+Predict teleport tiles
+== Предсказывать телепорт-тайлы
+
+Predicted total time
+== Предсказанное общее время
+
+Prediction Margin Adjust
+== Подстройка запаса предсказания
+
+Pressed button @num (@type)
+== Нажата кнопка @num (@type)
+
+Pressed key opacity
+== Непрозрачность нажатых клавиш
+
+Preview
+== Предпросмотр
+
+Print message
+== Печатать сообщение
+
+Prism
+== Призма
+
+Pulsation strength
+== Сила пульсации
+
+Pulse color
+== Цвет пульса
+
+Pulse strength
+== Сила пульса
+
+Pulse to music
+== Пульс в такт музыке
+
+RAM limit (0 = off)
+== Лимит RAM (0 = выкл)
+
+Radius
+== Радиус
+
+Rain
+== Дождь
+
+Rain color
+== Цвет дождя
+
+Random tilt
+== Случайный наклон
+
+Raycast 3D sounds
+== 3D-звуки с рейкастом
+
+Rays
+== Лучи
+
+React to bypass (re-apply mute/war/heart on nick)
+== Реагировать на обход (повторно применять мьют/войну/сердечко по нику)
+
+Reaction speed
+== Скорость реакции
+
+Reconverge time
+== Время схождения
+
+Refresh
+== Обновить
+
+Remember instability for longer
+== Дольше помнить нестабильность
+
+Render weapons as the gun sprite
+== Рисовать оружие как спрайт пистолета
+
+Repredict on mid-tick hook direction change (may lag)
+== Перепредсказывать при смене направления крюка внутри тика (возможен лаг)
+
+Response curve
+== Кривая отклика
+
+Reticle
+== Прицел
+
+Rewrite my outgoing messages in a cute style
+== Переписывать мои исходящие сообщения в милом стиле
+
+Ribbon width
+== Ширина ленты
+
+Right-click a player to edit a note
+== Правый клик по игроку для редактирования заметки
+
+Ring
+== Кольцо
+
+Ring effects
+== Эффекты кольца
+
+Rocket Glow
+== Свечение ракеты
+
+Root color
+== Корневой цвет
+
+Rotate based on velocity
+== Вращение по скорости
+
+Rotate speed
+== Скорость вращения
+
+Rotate with speed
+== Вращение со скоростью
+
+Run a console command before connect
+== Выполнять консольную команду перед подключением
+
+Run a console command on join
+== Выполнять консольную команду при входе
+
+Runes
+== Руны
+
+Sakura
+== Сакура
+
+Sakura petal color
+== Цвет лепестков сакуры
+
+Save chat logs
+== Сохранять журналы чата
+
+Save chat to chatlog/ (logs older than a week are deleted)
+== Сохранять чат в chatlog/ (журналы старше недели удаляются)
+
+Scoreboard
+== Таблица счёта
+
+Screen shake
+== Тряска экрана
+
+Search
+== Поиск
+
+Search all days
+== Искать по всем дням
+
+Send /practice for the dummy tee automatically
+== Автоматически отправлять /practice для дамми-тезки
+
+Send /unlock when near finish
+== Отправлять /unlock рядом с финишем
+
+Send a message when you finish
+== Отправлять сообщение при финише
+
+Shape
+== Форма
+
+Shape:
+== Форма:
+
+Shards
+== Осколки
+
+Share my client id (undetectable when off)
+== Делиться своим id клиента (не видно, когда выключено)
+
+Shared positions
+== Общие позиции
+
+Shift consonants
+== Сдвигать согласные
+
+Shift vowels
+== Сдвигать гласные
+
+Shotgun Glow
+== Свечение дробовика
+
+Show CPS (LMB / RMB)
+== Показывать CPS (ЛКМ / ПКМ)
+
+Show Fusion Client in your Discord profile
+== Показывать Fusion Client в вашем профиле Discord
+
+Show VRAM and RAM usage
+== Показывать использование VRAM и RAM
+
+Show an aura around your tee when idle
+== Показывать ауру вокруг тезки в покое
+
+Show checkpoint
+== Показывать чекпоинт
+
+Show dummy position
+== Показывать позицию дамми
+
+Show dummy speed
+== Показывать скорость дамми
+
+Show dummy target angle
+== Показывать целевой угол дамми
+
+Show finish prediction
+== Показывать предсказание финиша
+
+Show friends with this heart in Prioritized Friends
+== Показывать друзей с этим сердечком в Приоритетных друзьях
+
+Show hover notification history while chat is open
+== Показывать историю всплывающих уведомлений при открытом чате
+
+Show keystrokes
+== Показывать нажатия клавиш
+
+Show loaded map textures
+== Показывать загруженные текстуры карты
+
+Show milliseconds
+== Показывать миллисекунды
+
+Show moving tiles in entities
+== Показывать движущиеся тайлы в сущностях
+
+Show my hitbox
+== Показывать мой хитбокс
+
+Show on dummy
+== Показывать на дамми
+
+Show on other players
+== Показывать на других игроках
+
+Show peak prediction time
+== Показывать пиковое время предсказания
+
+Show percent in vote
+== Показывать проценты в голосовании
+
+Show platforms while spectating
+== Показывать платформы при наблюдении
+
+Show positions shared with !sendpos
+== Показывать позиции, отправленные через !sendpos
+
+Show progress percentage
+== Показывать процент прогресса
+
+Show settings icon when a tee is in a menu
+== Показывать значок настроек, когда тезка в меню
+
+Show system messages as hover notifications
+== Показывать системные сообщения как всплывающие уведомления
+
+Show text when moved in spec
+== Показывать текст при перемещении в наблюдателях
+
+Show the icon for your own tee
+== Показывать значок своей тезки
+
+Show the time
+== Показывать время
+
+Show where tees died on the map
+== Показывать места смерти на карте
+
+Show which client other players use
+== Показывать, какой клиент используют другие игроки
+
+Size
+== Размер
+
+Skin Gradient
+== Градиент скина
+
+Skin: eptrnanami
+== Скин: eptrnanami
+
+Slime
+== Слизь
+
+Smaller hud (angle,checkpoint)
+== Компактный HUD (угол, чекпоинт)
+
+Smoke
+== Дым
+
+Smooth
+== Плавный
+
+Smooth camera flight after respawn
+== Плавный перелёт камеры после респауна
+
+Smooth camera flight after teleport
+== Плавный перелёт камеры после телепорта
+
+Smooth camera flight on /spec and /pause
+== Плавный перелёт камеры при /spec и /pause
+
+Smooth caret
+== Плавная каретка
+
+Smooth lag teleports
+== Сглаживать лаг-телепорты
+
+Smooth send
+== Плавная отправка
+
+Smooth typing
+== Плавный ввод
+
+Smoothing
+== Сглаживание
+
+Smoothness
+== Плавность
+
+Snow
+== Снег
+
+Snow color
+== Цвет снега
+
+Snowfall
+== Снегопад
+
+Snowflakes
+== Снежинки
+
+Soft sign after a final consonant
+== Мягкий знак после финальной согласной
+
+Sort players
+== Сортировать игроков
+
+Sparkles
+== Блёстки
+
+Sparks
+== Искры
+
+Speech bubbles and expressions
+== Речевые пузыри и эмоции
+
+Speed for max angle
+== Скорость для максимального угла
+
+Speed for max offset
+== Скорость для максимального смещения
+
+Speed source
+== Источник скорости
+
+Spell color
+== Цвет заклинания
+
+Spin
+== Вращение
+
+Spin speed
+== Скорость вращения
+
+Square
+== Квадрат
+
+Stall detect
+== Определение зависания
+
+Standstill offset
+== Смещение в покое
+
+Static
+== Статичный
+
+Static color
+== Статичный цвет
+
+Strength
+== Сила
+
+Stutter the first letter
+== Заикание на первой букве
+
+Style
+== Стиль
+
+Style the hook rope
+== Стилизовать трос крюка
+
+Sub-Tick aiming
+== Прицеливание внутри тика
+
+Suckers
+== Присоски
+
+Swap Timer
+== Таймер свапа
+
+Swap timer on left side
+== Таймер свапа слева
+
+Take a screenshot when you finish
+== Делать скриншот при финише
+
+Target speed
+== Целевая скорость
+
+Tee Breathing
+== Дыхание тезки
+
+Tee Hitbox
+== Хитбокс тезки
+
+Teleport threshold
+== Порог телепорта
+
+Tentacle
+== Щупальце
+
+Tentacles
+== Щупальца
+
+Test pattern
+== Тестовый паттерн
+
+Text size
+== Размер текста
+
+Thickness
+== Толщина
+
+This chat log is empty.
+== Этот журнал чата пуст.
+
+Tile Animations
+== Анимации тайлов
+
+Tilt the view with your speed
+== Наклонять вид со скоростью
+
+Time mode
+== Режим времени
+
+Time remaining
+== Оставшееся время
+
+Timing offset
+== Смещение времени
+
+Tip color
+== Цвет наконечника
+
+Trail color
+== Цвет следа
+
+Trail mode
+== Режим следа
+
+Translate
+== Перевод
+
+Translate incoming to:
+== Переводить входящие на:
+
+Translate outgoing to:
+== Переводить исходящие на:
+
+Translate your outgoing messages
+== Переводить ваши исходящие сообщения
+
+Triangle
+== Треугольник
+
+Type
+== Тип
+
+Type !sendpos in chat to share your position
+== Введите !sendpos в чат, чтобы поделиться позицией
+
+Type to search all days.
+== Введите для поиска по всем дням.
+
+Unreadable log file
+== Нечитаемый файл журнала
+
+Use tee colors
+== Использовать цвета тезки
+
+VRAM limit (0 = off)
+== Лимит VRAM (0 = выкл)
+
+Version
+== Версия
+
+Vertical
+== Вертикально
+
+Vertical only
+== Только вертикально
+
+Video alpha key
+== Ключ прозрачности видео
+
+Vignette
+== Виньетка
+
+Void
+== Пустота
+
+Volume through one wall
+== Громкость сквозь одну стену
+
+Wall arcs
+== Дуги у стен
+
+Weapon animation trail
+== След анимации оружия
+
+Weapon idle animations
+== Анимации оружия в покое
+
+Weather
+== Погода
+
+Whirlwind
+== Вихрь
+
+White
+== Белый
+
+Wind color
+== Цвет ветра
+
+Wind opacity
+== Непрозрачность ветра
+
+Wing scale
+== Масштаб крыльев
+
+Wing style: 
+== Стиль крыльев: 
+
+Wings
+== Крылья
+
+Wings height
+== Высота крыльев
+
+Writhing
+== Извивание
+
+X
+== X
+
+Xenon Bloom
+== Xenon Bloom
+
+Zone color
+== Цвет зоны
+
+Zoom based on your speed
+== Зум по вашей скорости
+
+Zoom in with speed
+== Зум внутрь со скоростью
+
+Zoom out limit (0 = off)
+== Лимит зум-аута (0 = выкл)
+
+Zoom out so the screen stays covered
+== Зум-аут, чтобы экран оставался закрыт
+
+Zoom out with speed
+== Зум наружу со скоростью
+
+game / hud / particles / emoticons / extras / entities
+== игра / hud / частицы / эмоции / экстра / сущности
+
+Unhook & hook 
+== Отцеп и зацеп
+
+Frozen
+== Заморозки
+
+Hits
+== Удары
+
+Deaths
+== Смерти
+
+Aleds
+== Аледы
+
+Jumps
+== Прыжки
+
+Alive
+== Жив
+
+Frz time
+== Время зам.
+
+Hooks
+== Крюки
+
+P. hooks
+== Крюки по игрокам
+
+Player
+== Игрок
+
+Shaders
+== Шейдеры
+
+Show frametime graph
+== Показывать график времени кадра
+
+Tile impact pulses
+== Пульс тайлов при ударе
+
+Pulse tiles on landing
+== Пульс тайлов при приземлении
+
+Pulse tiles on wall crash
+== Пульс тайлов при ударе о стену
+
+Fast (Tater)
+== Форсаж (Tater)
+
+Fast (JuKKi)
+== Форсаж (JuKKi)
+
+Meow
+== Мяу
+
+Ancient
+== Древний
+
+Next
+== Next
+
+Salatik
+== Салатик
+
+Nova
+== Nova
+
+Light
+== Лёгкий
+
+Azure
+== Лазурь
+
+NovaPilot
+== NovaPilot
+
+Other tees amount
+== Другим тезкам, мс
+
+Separate hook amount
+== Отдельная величина крюка
+
+Hook amount
+== Величина крюка
+
+Extra tick for other tees
+== Доп. тик для других тезок
+
+Nova prediction system
+== Система предсказания Nova
+
+Catmull-Rom curvature
+== Кривизна Catmull-Rom
+
+Reject invalid positions
+== Отклонять неверные позиции
+
+Adaptive latency jitter
+== Адаптивный джиттер задержки
+
+Adaptive jitter
+== Адаптивный джиттер
+
+Interactive snow
+== Интерактивный снег
+
+Snow depth
+== Глубина снега
+
+AI Redactor
+== ИИ-редактор
+
+Redact outgoing chat messages with AI
+== Скрывать личные данные в исходящих сообщениях с помощью ИИ
+
+Messages are sent only after redaction succeeds; failures are not sent.
+== Сообщения отправляются только после успешного скрытия данных; при ошибке они не отправляются.
+
+OpenAI-compatible endpoint:
+== Совместимый с OpenAI эндпоинт:
+
+API key:
+== Ключ API:
+
+Model:
+== Модель:
+
+Redaction instructions (optional):
+== Инструкции по скрытию данных (необязательно):
+
+Default privacy redaction prompt
+== Стандартный запрос на скрытие личных данных
+
+AI redactor failed, message not sent: %s
+== ИИ-редактор не смог обработать сообщение, оно не отправлено: %s
+
+endpoint is not configured
+== эндпоинт не настроен
+
+endpoint URL is too long
+== URL эндпоинта слишком длинный
+
+queue is full
+== очередь переполнена
+
+request aborted
+== запрос отменён
+
+request failed
+== запрос не выполнен
+
+empty response
+== пустой ответ
+
+Autocorrect typos and grammar
+== Автоисправление опечаток и грамматики
+
+AI Map Generator
+== ИИ-генератор карт
+
+Enable AI map generator
+== Включить ИИ-генератор карт
+
+Map prompt:
+== Запрос для карты:
+
+Describe the map to generate
+== Опишите карту для генерации
+
+Inject into local server after generation
+== Запускать сгенерированную карту на локальном сервере
+
+Generating...
+== Генерация...
+
+Generate map
+== Сгенерировать карту
+
+Play generated map
+== Играть на сгенерированной карте
+
+AI map generator endpoint is not configured
+== Эндпоинт ИИ-генератора карт не настроен
+
+AI map generator endpoint URL is too long
+== URL эндпоинта ИИ-генератора карт слишком длинный
+
+Enter a prompt for the map generator
+== Введите запрос для генератора карт
+
+AI map generator endpoint is invalid
+== Недопустимый эндпоинт ИИ-генератора карт
+
+AI Map Chat
+== ИИ-чат карт
+
+Endpoint
+== Эндпоинт
+
+Model
+== Модель
+
+API key
+== Ключ API
+
+Clear
+== Очистить
+
+Ask about this map, or drag-select an area and ask for a change there.
+== Спросите о карте или выделите область и попросите изменить её.
+
+Describe map
+== Описать карту
+
+Improve selection
+== Улучшить выделение
+
+Ask about this map...
+== Спросить об этой карте...
+
+Send
+== Отправить
+
+Kill effects (effect when a tee dies by kill bind or death tile)
+== Эффекты смерти (при убийстве клавишей или на тайле смерти)
+
+Portal
+== Портал
+
+Jet strike
+== Реактивный удар
+
+Anvil
+== Наковальня
+
+Also show effects for other players' deaths
+== Показывать эффекты и для смертей других игроков
+
+Also trigger on weapon kills (not only kill bind / death tiles)
+== Срабатывать и от оружейных убийств (не только клавиша убийства / тайлы смерти)
+
+Death
+== Смерть

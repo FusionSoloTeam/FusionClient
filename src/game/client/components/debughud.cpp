@@ -16,8 +16,51 @@ static constexpr int64_t GRAPH_MAX_VALUES = 128;
 
 CDebugHud::CDebugHud() :
 	m_RampGraph(GRAPH_MAX_VALUES, 2, false),
-	m_ZoomedInGraph(GRAPH_MAX_VALUES, 2, false)
+	m_ZoomedInGraph(GRAPH_MAX_VALUES, 2, false),
+	m_FrameGraph(1024, 1, true)
 {
+	m_FrameGraph.Init(0.0f, 0.0f);
+}
+
+void CDebugHud::RenderFrametimeGraph()
+{
+	if(!g_Config.m_FcFrametimeGraph)
+		return;
+
+	const float FrameMs = Client()->RenderFrameTime() * 1000.0f;
+	const ColorRGBA Color = FrameMs < 12.0f ? ColorRGBA(0.35f, 1.0f, 0.45f, 0.85f) : (FrameMs < 20.0f ? ColorRGBA(1.0f, 0.85f, 0.35f, 0.85f) : ColorRGBA(1.0f, 0.4f, 0.35f, 0.9f));
+	m_FrameGraph.Add(FrameMs, Color);
+	m_aFrameTimes[m_FrameTimeIndex] = FrameMs;
+	m_FrameTimeIndex = (m_FrameTimeIndex + 1) % (int)(sizeof(m_aFrameTimes) / sizeof(m_aFrameTimes[0]));
+	m_FrameTimeCount = std::min(m_FrameTimeCount + 1, (int)(sizeof(m_aFrameTimes) / sizeof(m_aFrameTimes[0])));
+
+	float aSorted[240];
+	for(int i = 0; i < m_FrameTimeCount; i++)
+		aSorted[i] = m_aFrameTimes[i];
+	std::sort(aSorted, aSorted + m_FrameTimeCount, [](float A, float B) { return A > B; });
+	float Sum = 0.0f;
+	for(int i = 0; i < m_FrameTimeCount; i++)
+		Sum += aSorted[i];
+	const float AvgMs = m_FrameTimeCount > 0 ? Sum / m_FrameTimeCount : 0.0f;
+	const int WorstCount = std::max(1, m_FrameTimeCount / 100);
+	float WorstSum = 0.0f;
+	for(int i = 0; i < WorstCount; i++)
+		WorstSum += aSorted[i];
+	const float Low1PctMs = WorstSum / WorstCount;
+	const float MaxMs = m_FrameTimeCount > 0 ? aSorted[0] : 0.0f;
+
+	const float Height = 300.0f;
+	const float Width = Height * Graphics()->ScreenAspect();
+	Graphics()->MapScreenToSize(Width, Height);
+
+	m_FrameGraph.Scale(4 * time_freq());
+	m_FrameGraph.Render(Graphics(), TextRender(), 10.0f, Height - 80.0f, 230.0f, 52.0f, "Frame time (ms)");
+	char aBuf[128];
+	const float AvgFps = AvgMs > 0.0f ? 1000.0f / AvgMs : 0.0f;
+	const float LowFps = Low1PctMs > 0.0f ? 1000.0f / Low1PctMs : 0.0f;
+	str_format(aBuf, sizeof(aBuf), "avg %.1f FPS (%.2f ms) | 1%% low %.0f FPS | max %.1f ms", AvgFps, AvgMs, LowFps, MaxMs);
+	TextRender()->TextColor(TextRender()->DefaultTextColor());
+	TextRender()->Text(10.0f, Height - 12.0f, 5.0f, aBuf);
 }
 
 void CDebugHud::RenderNetCorrections()
@@ -267,4 +310,7 @@ void CDebugHud::OnRender()
 	RenderTuning();
 	RenderNetCorrections();
 	RenderHint();
+	RenderFrametimeGraph();
+	if(g_Config.m_FcFrametimeGraph)
+		Ui()->MapScreen();
 }

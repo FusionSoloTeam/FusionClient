@@ -100,6 +100,7 @@ public:
 	void OnConsoleInit() override;
 
 	void AddFriend(const char *pName, const char *pHeart);
+	void AddNormalFriend(const char *pName);
 	void RemoveFriend(const char *pName);
 	void RemoveFriendBinding(const char *pName);
 

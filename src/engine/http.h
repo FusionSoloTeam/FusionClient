@@ -64,6 +64,8 @@ public:
 	void SkipByFileTime(bool SkipByFileTime) { m_SkipByFileTime = SkipByFileTime; }
 	void IpResolve(IPRESOLVE IpResolve) { m_IpResolve = IpResolve; }
 	void InsecureSsl(bool InsecureSsl) { m_InsecureSsl = InsecureSsl; }
+	// allows plain http for this request even when http_allow_insecure is off. only set this for endpoints explicitly configured and trusted by the user.
+	void AllowHttp(bool AllowHttp = true) { m_AllowHttp = AllowHttp; }
 	void FailOnErrorStatus(bool FailOnErrorStatus) { m_FailOnErrorStatus = FailOnErrorStatus; }
 	// Download to memory only. Get the result via `Result*`.
 	void WriteToMemory();
@@ -153,6 +155,7 @@ protected:
 	bool m_SkipByFileTime = true;
 	IPRESOLVE m_IpResolve = IPRESOLVE::WHATEVER;
 	bool m_InsecureSsl = false;
+	bool m_AllowHttp = false;
 	bool m_FailOnErrorStatus = true;
 	bool m_ValidateBeforeOverwrite = false;
 	std::optional<SHA256_DIGEST> m_ExpectedSha256 = std::nullopt;

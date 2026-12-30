@@ -90,6 +90,7 @@ class CScoreboard : public CComponent
 		CButtonContainer m_InviteAction;
 
 		CButtonContainer m_SpectateButton;
+		CButtonContainer m_JoinTeamButton;
 		CButtonContainer m_HaloAction;
 		CButtonContainer m_WingsAction;
 		CButtonContainer m_WingStyleAction;
@@ -119,7 +120,9 @@ class CScoreboard : public CComponent
 	{
 	public:
 		char m_PlayerButtonId;
+		char m_TimeTooltipId;
 		char m_SpectatorSecondLineButtonId;
+		char m_aTimeTooltip[32];
 
 		CCachedText m_Score;
 		CCachedText m_ScoreMillis;

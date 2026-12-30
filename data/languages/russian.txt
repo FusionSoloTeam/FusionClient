@@ -14,7 +14,7 @@
 == Осталось %i секунд
 
 %s wins!
-== %s победил!
+== %s победил(а)!
 
 Abort
 == Отмена
@@ -29,7 +29,7 @@ All
 == Все
 
 Are you sure that you want to quit?
-== Вы действительно желаете выйти?
+== Вы действительно хотите выйти?
 
 Automatically record demos
 == Записывать демо
@@ -239,7 +239,7 @@ No servers match your filter criteria
 == Нет серверов, подходящих под ваш фильтр
 
 Ok
-== ОК
+== Ок
 
 Parent Folder
 == Родительский каталог
@@ -2683,29 +2683,746 @@ Predict events (experimental)
 
 [Direct touch input]
 Relative aim
-== 
+== Относительное прицеливание
 
 [Predefined touch button behaviors]
 Joystick Relative Aim
-== 
+== Относительное прицеливание на джойстике
 
 Virtual joystick which only aims and moves the mouse pointer relatively.
-== 
+== Виртуальный джойстик, который только целится и относительно двигает указатель мыши.
 
 [AntiPing: predict other players]
 Off
-== 
+== Выкл
 
 [AntiPing: predict other players]
 All
-== 
+== Все
 
 [AntiPing: predict other players]
 Interact
-== 
+== Взаимодействие
 
 Always predict frozen players
-== 
+== Всегда предсказывать игроков во фризе
 
 No country flags match your filter criteria
-== 
+== Нет флагов стран, соответствующих фильтру
+
+%s from %s
+== %s от %s
+
+Add to Frankenstein
+== Добавить в Франкенштейна
+
+Added %d missing required slot(s).
+== Добавлено %d недостающих обязательных слотов.
+
+Angel
+== Ангел
+
+Applied to %d same-family part(s).
+== Применено к %d частям того же семейства.
+
+Apply Changes
+== Применить изменения
+
+Ascend
+== Ascend
+
+Asset with this name already exists.
+== Ассет с таким именем уже существует.
+
+Assets editor
+== Редактор ассетов
+
+Audio
+== Аудио
+
+Blend mode
+== Режим смешивания
+
+Blue
+== Синий
+
+Bottom left
+== Внизу слева
+
+Bottom right
+== Внизу справа
+
+Can only drop onto same-size parts.
+== Можно перетаскивать только на части того же размера.
+
+Changes: %d
+== Изменения: %d
+
+Checkpoint:
+== Чекпоинт:
+
+Choose export name first.
+== Сначала выберите имя экспорта.
+
+Circle
+== Круг
+
+Clear
+== Очистить
+
+Clear Changes
+== Сбросить изменения
+
+Clear custom color
+== Сбросить пользовательский цвет
+
+Click again to cycle parts (%d options).
+== Нажмите ещё раз, чтобы перебрать части (%d вариантов).
+
+Click chat lines asking for a spectate
+== Кликайте строки чата с просьбой о наблюдении
+
+Client prefix
+== Префикс клиента
+
+Clock
+== Часы
+
+Column
+== Колонка
+
+Compact List
+== Компактный список
+
+Configs
+== Конфиги
+
+Connect tele tiles with lines
+== Соединять теле-тайлы линиями
+
+Copy colors
+== Копировать цвета
+
+Copy skin
+== Копировать скин
+
+Create custom assets from existing packs
+== Создавать свои ассеты из существующих наборов
+
+Credits
+== Авторы
+
+Crimson
+== Багровый
+
+Cubic
+== Кубический
+
+Cursor Blur Length
+== Длина размытия курсора
+
+Cursor Motion Blur
+== Размытие движения курсора
+
+Custom color
+== Свой цвет
+
+Custom color cleared.
+== Свой цвет сброшен.
+
+Custom color enabled for part.
+== Свой цвет включён для части.
+
+Delete "%s"?
+== Удалить «%s»?
+
+Diagonal
+== По диагонали
+
+Done
+== Готово
+
+Donor (drag parts from left)
+== Донор (перетаскивайте части слева)
+
+Donor Asset
+== Ассет-донор
+
+Drag & drop .png, .gif files or .zip packs here to upload
+== Перетащите сюда файлы .png, .gif или .zip-наборы для загрузки
+
+Drag from left to right. Right-click a part for color/reset.
+== Тяните слева направо. Правый клик по части — цвет/сброс.
+
+Dragon
+== Дракон
+
+Drop on right canvas to replace one part.
+== Отпустите на правом холсте, чтобы заменить одну часть.
+
+Dummy gameskin
+== Игровой скин дамми
+
+Enabled
+== Включено
+
+Execute before connect
+== Выполнять перед подключением
+
+Execute on join
+== Выполнять при входе
+
+Export
+== Экспорт
+
+Export name contains invalid characters.
+== Имя экспорта содержит недопустимые символы.
+
+Exported to %s
+== Экспортировано в %s
+
+Failed to load main asset: %s
+== Не удалось загрузить основной ассет: %s
+
+Failed to write PNG export.
+== Не удалось записать PNG-экспорт.
+
+Fast practice
+== Быстрая практика
+
+Fast tees leave a soft smear of fading copies behind them
+== Быстрые тезки оставляют мягкий след из затухающих копий
+
+File queued - open Settings -> Assets
+== Файл в очереди — откройте Настройки -> Ассеты
+
+Fix language commands (fix a command typed in a wrong layout)
+== Исправлять команды при неверной раскладке
+
+Frankenstein (drop parts on right)
+== Франкенштейн (отпускайте части справа)
+
+Friend prefix
+== Префикс друга
+
+Friends + war
+== Друзья + война
+
+Friends with prioritized hearts are listed here while they are online. Configure hearts in the TClient tab.
+== Здесь перечислены друзья с приоритетными сердечками, пока они онлайн. Настраивайте сердечки во вкладке TClient.
+
+Fusion
+== Fusion
+
+Game skin
+== Игровой скин
+
+Halo: Auto
+== Нимб: Авто
+
+Halo: Off
+== Нимб: Выкл
+
+Halo: On
+== Нимб: Вкл
+
+Hide enemy chat (war-list enemies)
+== Прятать чат врагов (из списка войны)
+
+Hook collision overlay (draw over tiles)
+== Наложение столкновений крюка (рисовать поверх тайлов)
+
+Horizontal
+== Горизонтально
+
+Initializing layers
+== Инициализация слоёв
+
+Invite to team
+== Пригласить в команду
+
+Join server
+== Зайти на сервер
+
+Join team %d
+== Вступить в команду %d
+
+Join this player's team
+== Вступить в команду этого игрока
+
+Leave team
+== Покинуть команду
+
+Linear
+== Линейный
+
+Main Asset
+== Основной ассет
+
+Mode
+== Режим
+
+Motion Blur
+== Размытие движения
+
+Motion Blur Dummy
+== Размытие движения дамми
+
+Motion Blur Length
+== Длина размытия движения
+
+Motion Blur Others
+== Размытие движения других
+
+Motion Blur Self
+== Размытие движения себя
+
+Move HUD elements around with the mouse. Press Escape to exit.
+== Перетаскивайте элементы HUD мышью. Нажмите Escape для выхода.
+
+Multiply
+== Умножение
+
+Mute all sounds from other players
+== Заглушать все звуки других игроков
+
+Mutes every sound triggered by other players (hooks, jumps, weapons, pain). Your own sounds stay audible.
+== Заглушает каждый звук от других игроков (крюки, прыжки, оружие, боль). Ваши собственные звуки остаются слышны.
+
+No assets available for composition.
+== Нет ассетов для композиции.
+
+No assets found.
+== Ассеты не найдены.
+
+No preview
+== Нет предпросмотра
+
+None
+== Нет
+
+Note
+== Заметка
+
+Notify Message
+== Сообщение уведомления
+
+Notify Names
+== Имена уведомлений
+
+Only modified
+== Только изменённые
+
+Others
+== Другие
+
+Overlay
+== Наложение
+
+Own
+== Свой
+
+Part reset to main asset.
+== Часть сброшена к основному ассету.
+
+Part updated.
+== Часть обновлена.
+
+Prefixes
+== Префиксы
+
+Preview built with %d skipped slot(s).
+== Предпросмотр собран с %d пропущенными слотами.
+
+Prioritized Friends (%d)
+== Приоритетные друзья (%d)
+
+Profiles
+== Профили
+
+Radial
+== Радиальный
+
+Reconnect
+== Переподключиться
+
+Red
+== Красный
+
+Reload
+== Перезагрузить
+
+Reloaded images.
+== Изображения перезагружены.
+
+Reloaded images. %d slot(s) fell back to main asset.
+== Изображения перезагружены. %d слот(ов) вернулись к основному ассету.
+
+Rename
+== Переименовать
+
+Render gif links in chat
+== Показывать gif-ссылки в чате
+
+Reset All
+== Сбросить всё
+
+Reset all
+== Сбросить всё
+
+Reset part to main
+== Сбросить часть к основному
+
+Reset position
+== Сбросить позицию
+
+Reset scale
+== Сбросить масштаб
+
+Row
+== Строка
+
+Same as main
+== Как в основном
+
+Save asset before closing?
+== Сохранить ассет перед закрытием?
+
+Scale
+== Масштаб
+
+Scroll chat with mouse wheel
+== Прокручивать чат колесом мыши
+
+Selected candidate %d/%d under cursor.
+== Выбран кандидат %d/%d под курсором.
+
+Server prefix
+== Префикс сервера
+
+Show Grid
+== Показывать сетку
+
+Show in folder
+== Показать в папке
+
+Show muted players' messages in console
+== Показывать сообщения заглушённых игроков в консоли
+
+Smooth
+== Плавный
+
+Spec prefix
+== Префикс наблюдателя
+
+Starfall
+== Звездопад
+
+Stop practice
+== Остановить практику
+
+Style
+== Стиль
+
+Style: Auto
+== Стиль: Авто
+
+TClient
+== TClient
+
+TClient %s is available:
+== Доступен TClient %s:
+
+TClient %s is out!
+== Вышел TClient %s!
+
+TClient Client updated!
+== Клиент TClient обновлён!
+
+Tag cursor hitbox
+== Хитбокс курсора-метки
+
+Tag with cursor
+== Метка курсором
+
+Tater
+== Tater
+
+TeeLike
+== TeeLike
+
+The fast cursor leaves a soft smear of fading copies behind it
+== Быстрый курсор оставляет мягкий след из затухающих копий
+
+Top left
+== Сверху слева
+
+Top right
+== Сверху справа
+
+Unlock cursor on open chat
+== Разблокировать курсор при открытом чате
+
+Vertical
+== Вертикально
+
+Void
+== Пустота
+
+Warlist prefix
+== Префикс списка войны
+
+Wings: Auto
+== Крылья: Авто
+
+Wings: Off
+== Крылья: Выкл
+
+Wings: On
+== Крылья: Вкл
+
+== Вы играете на локальном сервере, потому что онлайн-сервер обучения не найден.\n\nВаша запись будет сохранена только manual
+== вручную
+
+practice local: %s
+== локальная практика: %s
+
+preview
+== предпросмотр
+
+You have unsaved changes.
+== У вас есть несохранённые изменения.
+
+disabled
+== отключено
+
+Fast (Tater)
+== Форсаж (Tater)
+
+Fast (JuKKi)
+== Форсаж (JuKKi)
+
+Meow
+== Мяу
+
+Ancient
+== Древний
+
+Next
+== Next
+
+Snow
+== Снег
+
+Salatik
+== Салатик
+
+Nova
+== Nova
+
+Light
+== Лёгкий
+
+Azure
+== Лазурь
+
+NovaPilot
+== NovaPilot
+
+Other tees amount
+== Другим тезкам, мс
+
+Separate hook amount
+== Отдельная величина крюка
+
+Hook amount
+== Величина крюка
+
+Extra tick for other tees
+== Доп. тик для других тезок
+
+Nova prediction system
+== Система предсказания Nova
+
+Interpolation
+== Интерполяция
+
+Catmull-Rom curvature
+== Кривизна Catmull-Rom
+
+Reject invalid positions
+== Отклонять неверные позиции
+
+Adaptive latency jitter
+== Адаптивный джиттер задержки
+
+Adaptive jitter
+== Адаптивный джиттер
+
+Apply to other players
+== Применять к другим игрокам
+
+Hold Shift to be more precise.
+== Зажмите Shift для большей точности.
+
+Dummy is not connected
+== Дамми не подключён
+
+Teleport to cursor
+== Телепортация к курсору
+
+Teleport dummy to cursor
+== Телепортация дамми к курсору
+
+Practice
+== Режим практики
+
+not bound
+== Не назначено
+
+Show cursor
+== Показать курсор
+
+Interactive snow
+== Интерактивный снег
+
+Snow depth
+== Глубина снега
+
+AI Redactor
+== ИИ-редактор
+
+Redact outgoing chat messages with AI
+== Скрывать личные данные в исходящих сообщениях с помощью ИИ
+
+Messages are sent only after redaction succeeds; failures are not sent.
+== Сообщения отправляются только после успешного скрытия данных; при ошибке они не отправляются.
+
+OpenAI-compatible endpoint:
+== Совместимый с OpenAI эндпоинт:
+
+API key:
+== Ключ API:
+
+Model:
+== Модель:
+
+Redaction instructions (optional):
+== Инструкции по скрытию данных (необязательно):
+
+Default privacy redaction prompt
+== Стандартный запрос на скрытие личных данных
+
+AI redactor failed, message not sent: %s
+== ИИ-редактор не смог обработать сообщение, оно не отправлено: %s
+
+endpoint is not configured
+== эндпоинт не настроен
+
+endpoint URL is too long
+== URL эндпоинта слишком длинный
+
+queue is full
+== очередь переполнена
+
+request aborted
+== запрос отменён
+
+request failed
+== запрос не выполнен
+
+empty response
+== пустой ответ
+
+Autocorrect typos and grammar
+== Автоисправление опечаток и грамматики
+
+AI Map Generator
+== ИИ-генератор карт
+
+Enable AI map generator
+== Включить ИИ-генератор карт
+
+Map prompt:
+== Запрос для карты:
+
+Describe the map to generate
+== Опишите карту для генерации
+
+Inject into local server after generation
+== Запускать сгенерированную карту на локальном сервере
+
+Generating...
+== Генерация...
+
+Generate map
+== Сгенерировать карту
+
+Play generated map
+== Играть на сгенерированной карте
+
+AI map generator endpoint is not configured
+== Эндпоинт ИИ-генератора карт не настроен
+
+AI map generator endpoint URL is too long
+== URL эндпоинта ИИ-генератора карт слишком длинный
+
+Enter a prompt for the map generator
+== Введите запрос для генератора карт
+
+AI map generator endpoint is invalid
+== Недопустимый эндпоинт ИИ-генератора карт
+
+AI Map Chat
+== ИИ-чат карт
+
+Endpoint
+== Эндпоинт
+
+Model
+== Модель
+
+API key
+== Ключ API
+
+Ask about this map, or drag-select an area and ask for a change there.
+== Спросите о карте или выделите область и попросите изменить её.
+
+Describe map
+== Описать карту
+
+Improve selection
+== Улучшить выделение
+
+Ask about this map...
+== Спросить об этой карте...
+
+Send
+== Отправить
+
+Kill effects (effect when a tee dies by kill bind or death tile)
+== Эффекты смерти (при убийстве клавишей или на тайле смерти)
+
+Portal
+== Портал
+
+Jet strike
+== Реактивный удар
+
+Black hole
+== Чёрная дыра
+
+Anvil
+== Наковальня
+
+Random
+== Случайно
+
+Also show effects for other players' deaths
+== Показывать эффекты и для смертей других игроков
+
+Also trigger on weapon kills (not only kill bind / death tiles)
+== Срабатывать и от оружейных убийств (не только клавиша убийства / тайлы смерти)
+
+Death
+== Смерть

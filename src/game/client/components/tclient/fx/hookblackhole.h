@@ -1,6 +1,10 @@
 /* Copyright © 2026 BestProject Team */
 #ifndef GAME_CLIENT_COMPONENTS_HOOKBLACKHOLE_H
 #define GAME_CLIENT_COMPONENTS_HOOKBLACKHOLE_H
+#include "fgf_glow.h"
+#include "hookgrip.h"
+#include "own_tee.h"
+
 #include <base/color.h>
 #include <base/vmath.h>
 
@@ -8,9 +12,6 @@
 #include <engine/shared/protocol.h>
 
 #include <game/client/component.h>
-#include "fgf_glow.h"
-#include "own_tee.h"
-#include "hookgrip.h"
 
 class CHookBlackHole : public CComponent
 {

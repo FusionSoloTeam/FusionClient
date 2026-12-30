@@ -25,7 +25,6 @@ CMapLayers::CMapLayers(ERenderType Type, bool OnlineOnly)
 	// static parameters for ingame rendering
 	m_Params.m_RenderType = m_Type;
 	m_Params.m_RenderInvalidTiles = false;
-	m_Params.m_TileAndQuadBuffering = true;
 	m_Params.m_RenderTileBorder = true;
 }
 
@@ -59,7 +58,15 @@ void CMapLayers::OnMapLoad()
 
 	m_EnvEvaluator = CEnvelopeState(m_pLayers->Map(), m_OnlineOnly);
 	m_EnvEvaluator.OnInterfacesInit(GameClient());
-	m_MapRenderer.Load(m_Type, m_pLayers, m_pImages, &m_EnvEvaluator, ProgressBarCallback);
+	m_MapRenderer.Load(m_Type, m_pLayers, m_pImages, &m_EnvEvaluator, ProgressBarCallback, true);
+}
+
+void CMapLayers::OnStateChange(int NewState, int OldState)
+{
+	if(NewState < IClient::STATE_ONLINE && m_pLayers == Layers())
+	{
+		m_MapRenderer.Clear();
+	}
 }
 
 void CMapLayers::OnRender()
@@ -71,6 +78,7 @@ void CMapLayers::OnRender()
 	if(m_Type == ERenderType::RENDERTYPE_BACKGROUND && GameClient()->m_Background.ReplacesMapBackground())
 		return;
 
+	m_EnvEvaluator.Update();
 	// dynamic parameters for ingame rendering
 	m_Params.m_EntityOverlayVal = m_Type == RENDERTYPE_FULL_DESIGN ? 0 : g_Config.m_ClOverlayEntities;
 	m_Params.m_Center = GetCurCamera()->m_Center;

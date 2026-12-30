@@ -54,7 +54,6 @@ public:
 	float m_Zoom;
 	bool m_RenderText;
 	bool m_RenderInvalidTiles;
-	bool m_TileAndQuadBuffering;
 	bool m_RenderTileBorder;
 	bool m_DebugRenderGroupClips;
 	bool m_DebugRenderQuadClips;
@@ -66,7 +65,7 @@ class CRenderLayer : public CRenderComponent
 {
 public:
 	CRenderLayer(int GroupId, int LayerId, int Flags);
-	virtual void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional);
+	virtual void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional, bool TileAndQuadBuffering);
 
 	virtual void Init() = 0;
 	virtual void Render(const CRenderLayerParams &Params) = 0;
@@ -88,6 +87,7 @@ protected:
 	virtual IGraphics::CTextureHandle GetTexture() const = 0;
 	virtual void InitCallback() const;
 
+	bool m_TileAndQuadBuffering = true;
 	class IMap *m_pMap = nullptr;
 	IMapImages *m_pMapImages = nullptr;
 	std::shared_ptr<CEnvelopeManager> m_pEnvelopeManager;
@@ -98,7 +98,7 @@ protected:
 class CRenderLayerGroup : public CRenderLayer
 {
 public:
-	CRenderLayerGroup(int GroupId, CMapItemGroup *pGroup);
+	CRenderLayerGroup(int GroupId, const CMapItemGroup *pGroup);
 	~CRenderLayerGroup() override = default;
 	void Init() override;
 	void Render(const CRenderLayerParams &Params) override;
@@ -106,29 +106,29 @@ public:
 	bool IsValid() const override { return m_pGroup != nullptr; }
 	bool IsGroup() const override { return true; }
 	void Unload() override {}
-	void InitCallback() const override;
 
 protected:
+	void InitCallback() const override;
 	IGraphics::CTextureHandle GetTexture() const override
 	{
 		return IGraphics::CTextureHandle();
 	}
 
-	CMapItemGroup *m_pGroup;
+	const CMapItemGroup *m_pGroup;
 };
 
 class CRenderLayerTile : public CRenderLayer
 {
 public:
-	CRenderLayerTile(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerTile(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	~CRenderLayerTile() override = default;
 	void Render(const CRenderLayerParams &Params) override;
 	bool DoRender(const CRenderLayerParams &Params) override;
 	void Init() override;
-	void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional) override;
+	void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional, bool TileAndQuadBuffering) override;
 
 	virtual int GetDataIndex() const;
-	bool IsValid() const override { return GetRawData() != nullptr; }
+	bool IsValid() const override;
 	void Unload() override;
 	float GetTileAnimationProgress(const CMapItemLayerTilemap *pLayerTilemap, int x, int y) const override;
 
@@ -141,7 +141,8 @@ protected:
 	virtual void InitTileData();
 	virtual void GetTileData(unsigned char *pIndex, unsigned char *pFlags, int *pAngleRotate, unsigned int x, unsigned int y, int CurOverlay) const;
 	IGraphics::CTextureHandle GetTexture() const override { return m_TextureHandle; }
-	CTile *m_pTiles;
+	virtual bool IsDesignLayer() const { return true; }
+	const CTile *m_pTiles = nullptr;
 
 private:
 	IGraphics::CTextureHandle m_TextureHandle;
@@ -232,7 +233,7 @@ protected:
 	void RenderKillTileBorder(const ColorRGBA &Color);
 
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualTiles;
-	CMapItemLayerTilemap *m_pLayerTilemap;
+	const CMapItemLayerTilemap *m_pLayerTilemap;
 	ColorRGBA m_Color;
 	std::vector<int64_t> m_vTileAnimationStarts;
 	std::optional<std::array<int, 4>> m_PreviousAnimationBounds;
@@ -241,8 +242,8 @@ protected:
 class CRenderLayerQuads : public CRenderLayer
 {
 public:
-	CRenderLayerQuads(int GroupId, int LayerId, int Flags, CMapItemLayerQuads *pLayerQuads);
-	void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional) override;
+	CRenderLayerQuads(int GroupId, int LayerId, int Flags, const CMapItemLayerQuads *pLayerQuads);
+	void OnInit(IGraphics *pGraphics, ITextRender *pTextRender, CRenderMap *pRenderMap, std::shared_ptr<CEnvelopeManager> &pEnvelopeManager, IMap *pMap, IMapImages *pMapImages, std::optional<FCallbackLayerInit> &CallbackLayerInitOptional, bool TileAndQuadBuffering) override;
 	void Init() override;
 	bool IsValid() const override { return m_pLayerQuads->m_NumQuads > 0 && m_pQuads; }
 	void Render(const CRenderLayerParams &Params) override;
@@ -266,7 +267,7 @@ protected:
 	void RenderQuadLayer(float Alpha, const CRenderLayerParams &Params);
 
 	std::optional<CRenderLayerQuads::CQuadLayerVisuals> m_VisualQuad;
-	CMapItemLayerQuads *m_pLayerQuads;
+	const CMapItemLayerQuads *m_pLayerQuads;
 
 	class CQuadCluster
 	{
@@ -287,7 +288,7 @@ protected:
 	bool CalculateQuadClipping(const CQuadCluster &QuadCluster, float aQuadOffsetMin[2], float aQuadOffsetMax[2]) const;
 
 	std::vector<CQuadCluster> m_vQuadClusters;
-	CQuad *m_pQuads;
+	const CQuad *m_pQuads = nullptr;
 
 private:
 	IGraphics::CTextureHandle m_TextureHandle;
@@ -296,7 +297,7 @@ private:
 class CRenderLayerEntityBase : public CRenderLayerTile
 {
 public:
-	CRenderLayerEntityBase(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntityBase(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	~CRenderLayerEntityBase() override = default;
 	bool DoRender(const CRenderLayerParams &Params) override;
 
@@ -304,12 +305,13 @@ protected:
 	bool IsEntityLayer() const override { return true; }
 	ColorRGBA GetRenderColor(const CRenderLayerParams &Params) const override { return ColorRGBA(1.0f, 1.0f, 1.0f, Params.m_EntityOverlayVal / 100.0f); }
 	IGraphics::CTextureHandle GetTexture() const override;
+	bool IsDesignLayer() const override { return false; }
 };
 
 class CRenderLayerEntityGame final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntityGame(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntityGame(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	void Init() override;
 
 protected:
@@ -324,20 +326,25 @@ private:
 class CRenderLayerEntityFront final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntityFront(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntityFront(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	int GetDataIndex() const override;
+	void Init() override;
+
+protected:
+	void RenderTileLayerNoTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 };
 
 class CRenderLayerEntityTele final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntityTele(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntityTele(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	int GetDataIndex() const override;
+	bool IsValid() const override;
 	void Init() override;
-	void InitTileData() override;
 	void Unload() override;
 
 protected:
+	void InitTileData() override;
 	void RenderTileLayerWithTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderTileLayerNoTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderAnimatedTileLayerOverlays(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
@@ -349,19 +356,20 @@ private:
 
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualTeleNumbers;
 	std::vector<IGraphics::CLineItem> m_vTeleLinks;
-	CTeleTile *m_pTeleTiles;
+	const CTeleTile *m_pTeleTiles = nullptr;
 };
 
 class CRenderLayerEntitySpeedup final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntitySpeedup(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntitySpeedup(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	int GetDataIndex() const override;
+	bool IsValid() const override;
 	void Init() override;
-	void InitTileData() override;
 	void Unload() override;
 
 protected:
+	void InitTileData() override;
 	void RenderTileLayerWithTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderTileLayerNoTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderAnimatedTileLayerOverlays(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
@@ -371,19 +379,20 @@ protected:
 private:
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualForce;
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualMaxSpeed;
-	CSpeedupTile *m_pSpeedupTiles;
+	const CSpeedupTile *m_pSpeedupTiles = nullptr;
 };
 
 class CRenderLayerEntitySwitch final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntitySwitch(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntitySwitch(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	int GetDataIndex() const override;
+	bool IsValid() const override;
 	void Init() override;
-	void InitTileData() override;
 	void Unload() override;
 
 protected:
+	void InitTileData() override;
 	void RenderTileLayerWithTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderTileLayerNoTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void RenderAnimatedTileLayerOverlays(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
@@ -393,24 +402,25 @@ protected:
 private:
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualSwitchNumberTop;
 	std::optional<CRenderLayerTile::CTileLayerVisuals> m_VisualSwitchNumberBottom;
-	CSwitchTile *m_pSwitchTiles;
+	const CSwitchTile *m_pSwitchTiles = nullptr;
 };
 
 class CRenderLayerEntityTune final : public CRenderLayerEntityBase
 {
 public:
-	CRenderLayerEntityTune(int GroupId, int LayerId, int Flags, CMapItemLayerTilemap *pLayerTilemap);
+	CRenderLayerEntityTune(int GroupId, int LayerId, int Flags, const CMapItemLayerTilemap *pLayerTilemap);
 	int GetDataIndex() const override;
+	bool IsValid() const override;
 	void Init() override;
-	void InitTileData() override;
 
 protected:
+	void InitTileData() override;
 	void RenderTileLayerNoTileBuffer(const ColorRGBA &Color, const CRenderLayerParams &Params) override;
 	void GetTileData(unsigned char *pIndex, unsigned char *pFlags, int *pAngleRotate, unsigned int x, unsigned int y, int CurOverlay) const override;
 	IGraphics::CTextureHandle GetTexture() const override;
 
 private:
-	CTuneTile *m_pTuneTiles;
+	const CTuneTile *m_pTuneTiles = nullptr;
 	mutable CTuneColorMapper m_TuneColorMapper;
 };
 #endif

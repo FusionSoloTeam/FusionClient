@@ -24,4 +24,12 @@ public:
 	void OnShutdown() override;
 };
 
+// fires the xenon bloom command after the world (including outlines) has rendered but before hud/chat/menus, so bloom only affects the game view.
+class CXenonBloom : public CComponent
+{
+public:
+	int Sizeof() const override { return sizeof(*this); }
+	void OnRender() override;
+};
+
 #endif

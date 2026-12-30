@@ -92,6 +92,7 @@ class CChat : public CComponent
 	{
 		char m_aText[8];
 		float m_X;
+		int m_Line;
 		float m_Time;
 	};
 
@@ -100,6 +101,7 @@ class CChat : public CComponent
 	std::string m_SmoothText;
 	float m_SmoothDeleteTimer = 0.0f;
 	float m_SmoothCaretX = -1.0f;
+	float m_SmoothCaretY = -1.0f;
 	float m_SmoothSlotScale = 1.0f;
 	float m_SmoothSendTime = -1.0f;
 	float m_SmoothSendX = -1.0f;
@@ -202,6 +204,7 @@ class CChat : public CComponent
 	static void ConChat(IConsole::IResult *pResult, void *pUserData);
 	static void ConShowChat(IConsole::IResult *pResult, void *pUserData);
 	static void ConEcho(IConsole::IResult *pResult, void *pUserData);
+	static void ConEchoConfig(IConsole::IResult *pResult, void *pUserData);
 	static void ConClearChat(IConsole::IResult *pResult, void *pUserData);
 
 	static void ConchainChatOld(IConsole::IResult *pResult, void *pUserData, IConsole::FCommandCallback pfnCallback, void *pCallbackUserData);
@@ -233,6 +236,7 @@ public:
 	void RegisterCommand(const char *pName, const char *pParams, const char *pHelpText);
 	void UnregisterCommand(const char *pName);
 	void Echo(const char *pString);
+	void EchoConfig(const char *pName);
 
 	void OnWindowResize() override;
 	void OnConsoleInit() override;
@@ -261,11 +265,10 @@ public:
 
 	// ----- send functions -----
 
-	// Sends a chat message to the server.
-	//
-	// @param Team MODE_ALL=0 MODE_TEAM=1
-	// @param pLine the chat message
+	// sends a chat message to the server, running it through the ai redactor first when enabled. @param Team mode_all=0 mode_team=1 @param pLine the chat message
 	void SendChat(int Team, const char *pLine);
+	// sends a chat message directly, bypassing the ai redactor. used once the redactor has approved the message and for internal client expansions.
+	void SendChatDirect(int Team, const char *pLine);
 	void SendChatToConn(int Conn, int Team, const char *pLine);
 
 	// Sends a chat message to the server.
@@ -278,8 +281,8 @@ public:
 	void SendChatQueued(const char *pLine);
 
 	void StartSmoothSend(const char *pText);
-	void AddSmoothGhost(int CharIndex, float FontSize, float LineWidth, float Now);
-	STextBoundingBox RenderSmoothInput(const CUIRect *pRect, float FontSize, float LineWidth, float ScrollOffset);
+	void AddSmoothGhost(int CharIndex, float FontSize, float Now, float X, int Line);
+	STextBoundingBox RenderSmoothInput(const CUIRect *pRect, float FontSize, float LineWidth, float ScrollOffset, vec2 *pCaretPos = nullptr);
 
 	bool GetLayoutFixCommand(char *pOut, int OutSize) const;
 	const char *FindCommandByPrefix(const char *pName) const;

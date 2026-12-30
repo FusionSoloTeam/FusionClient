@@ -65,7 +65,7 @@ void CMenus::RenderSettingsSound(CUIRect MainView)
 	MainView.HSplitTop(20.0f, &Button, &MainView);
 	if(DoButton_CheckBox(&g_Config.m_TcMuteOthersSounds, Localize("Mute all sounds from other players"), g_Config.m_TcMuteOthersSounds, &Button))
 		g_Config.m_TcMuteOthersSounds ^= 1;
-	GameClient()->m_Tooltips.DoToolTip(&g_Config.m_TcMuteOthersSounds, &Button, Localize("Mutes every sound triggered by other players (hooks, jumps, weapons, pain). Your own sounds stay audible."));
+	Ui()->DoToolTip(&g_Config.m_TcMuteOthersSounds, &Button, Localize("Mutes every sound triggered by other players (hooks, jumps, weapons, pain). Your own sounds stay audible."));
 
 	// volume slider
 	{

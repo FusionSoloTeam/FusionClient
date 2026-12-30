@@ -604,16 +604,16 @@ void CEditor::DoToolbarLayers(CUIRect ToolBar)
 		// undo/redo group
 		ToolbarTop.VSplitLeft(25.0f, &Button, &ToolbarTop);
 		static int s_UndoButton = 0;
-		if(DoButton_FontIcon(&s_UndoButton, FontIcon::UNDO, Map()->m_EditorHistory.CanUndo() - 1, &Button, BUTTONFLAG_LEFT, "[Ctrl+Z] Undo the last action.", IGraphics::CORNER_L))
+		if(DoButton_FontIcon(&s_UndoButton, FontIcon::UNDO, m_QuickActionUndo.Disabled() ? -1 : 0, &Button, BUTTONFLAG_LEFT, m_QuickActionUndo.Description(), IGraphics::CORNER_L))
 		{
-			Map()->m_EditorHistory.Undo();
+			m_QuickActionUndo.Call();
 		}
 
 		ToolbarTop.VSplitLeft(25.0f, &Button, &ToolbarTop);
 		static int s_RedoButton = 0;
-		if(DoButton_FontIcon(&s_RedoButton, FontIcon::REDO, Map()->m_EditorHistory.CanRedo() - 1, &Button, BUTTONFLAG_LEFT, "[Ctrl+Y] Redo the last action.", IGraphics::CORNER_R))
+		if(DoButton_FontIcon(&s_RedoButton, FontIcon::REDO, m_QuickActionRedo.Disabled() ? -1 : 0, &Button, BUTTONFLAG_LEFT, m_QuickActionRedo.Description(), IGraphics::CORNER_R))
 		{
-			Map()->m_EditorHistory.Redo();
+			m_QuickActionRedo.Call();
 		}
 
 		ToolbarTop.VSplitLeft(5.0f, nullptr, &ToolbarTop);
@@ -912,14 +912,6 @@ void CEditor::DoToolbarSounds(CUIRect ToolBar)
 	}
 }
 
-static void Rotate(const CPoint *pCenter, CPoint *pPoint, float Rotation)
-{
-	int x = pPoint->x - pCenter->x;
-	int y = pPoint->y - pCenter->y;
-	pPoint->x = (int)(x * std::cos(Rotation) - y * std::sin(Rotation) + pCenter->x);
-	pPoint->y = (int)(x * std::sin(Rotation) + y * std::cos(Rotation) + pCenter->y);
-}
-
 void CEditor::DoSoundSource(int LayerIndex, CSoundSource *pSource, int Index)
 {
 	static ESoundSourceOp s_Operation = ESoundSourceOp::NONE;
@@ -1161,6 +1153,7 @@ void CEditor::ComputePointAlignments(const std::shared_ptr<CLayerQuads> &pLayer,
 		auto *pCurrentQuad = &pLayer->m_vQuads[i];
 		CPoint Min = pCurrentQuad->m_aPoints[0];
 		CPoint Max = pCurrentQuad->m_aPoints[0];
+		const bool QuadSelected = Map()->IsQuadSelected(i);
 
 		for(int v = 0; v < 5; v++)
 		{
@@ -1183,7 +1176,7 @@ void CEditor::ComputePointAlignments(const std::shared_ptr<CLayerQuads> &pLayer,
 				continue;
 
 			// Don't check alignment with other selected points
-			bool IsCurrentPointSelected = Map()->IsQuadSelected(i) && (Map()->IsQuadCornerSelected(v) || (v == PointIndex && PointIndex == 4));
+			bool IsCurrentPointSelected = QuadSelected && (Map()->IsQuadCornerSelected(v) || (v == PointIndex && PointIndex == 4));
 			if(IsCurrentPointSelected)
 				continue;
 
@@ -1191,7 +1184,7 @@ void CEditor::ComputePointAlignments(const std::shared_ptr<CLayerQuads> &pLayer,
 		}
 
 		// Don't check alignment with center of selected quads
-		if(!Map()->IsQuadSelected(i))
+		if(!QuadSelected)
 		{
 			CPoint Center = (Min + Max) / 2.0f;
 			CheckAlignment(&Center);
@@ -1220,7 +1213,7 @@ void CEditor::ComputePointsAlignments(const std::shared_ptr<CLayerQuads> &pLayer
 		{
 			for(int m = 0; m < 4; m++)
 			{
-				if(Map()->IsQuadPointSelected(Selected, m))
+				if(Map()->IsQuadCornerSelected(m))
 				{
 					ComputePointAlignments(pLayer, pQuad, Selected, m, Offset, vAllAlignments, true);
 				}
@@ -1506,7 +1499,60 @@ static CColor AverageColor(const std::vector<CQuad *> &vpQuads)
 	return Average / std::size(CQuad{}.m_aColors) / vpQuads.size();
 }
 
-void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int Index)
+void CEditor::DrawQuadPivotHandle(const CQuad *pQuad, bool Selected)
+{
+	const void *pId = &pQuad->m_aPoints[4]; // use pivot addr as id
+	const vec2 Center = vec2(fx2f(pQuad->m_aPoints[4].x), fx2f(pQuad->m_aPoints[4].y));
+
+	// draw selection background
+	if(Selected)
+	{
+		Graphics()->SetColor(0, 0, 0, 1);
+		IGraphics::CQuadItem QuadItem(Center.x, Center.y, 7.0f * MapView()->MouseWorldScale(), 7.0f * MapView()->MouseWorldScale());
+		Graphics()->QuadsDraw(&QuadItem, 1);
+	}
+
+	if(Ui()->CheckActiveItem(pId) || Ui()->HotItem() == pId)
+	{
+		Graphics()->SetColor(1, 1, 1, 1);
+	}
+	else
+	{
+		Graphics()->SetColor(Selected ? ColorRGBA(1.0f, 0.0f, 1.0f, 1.0f) : ColorRGBA(0.0f, 1.0f, 0.0f, 1.0f));
+	}
+
+	IGraphics::CQuadItem QuadItem(Center.x, Center.y, 5.0f * MapView()->MouseWorldScale(), 5.0f * MapView()->MouseWorldScale());
+	Graphics()->QuadsDraw(&QuadItem, 1);
+}
+
+void CEditor::DrawQuadPointHandle(const CQuad *pQuad, int PointIndex, bool Selected)
+{
+	const void *pId = &pQuad->m_aPoints[PointIndex];
+	const vec2 Center = vec2(fx2f(pQuad->m_aPoints[PointIndex].x), fx2f(pQuad->m_aPoints[PointIndex].y));
+	const bool PointSelected = Selected && Map()->IsQuadCornerSelected(PointIndex);
+
+	// draw selection background
+	if(PointSelected)
+	{
+		Graphics()->SetColor(0, 0, 0, 1);
+		IGraphics::CQuadItem QuadItem(Center.x, Center.y, 7.0f * MapView()->MouseWorldScale(), 7.0f * MapView()->MouseWorldScale());
+		Graphics()->QuadsDraw(&QuadItem, 1);
+	}
+
+	if(Ui()->CheckActiveItem(pId) || Ui()->HotItem() == pId)
+	{
+		Graphics()->SetColor(1, 1, 1, 1);
+	}
+	else
+	{
+		Graphics()->SetColor(PointSelected ? ColorRGBA(0.0f, 1.0f, 1.0f, 1.0f) : ColorRGBA(1.0f, 0.0f, 0.0f, 1.0f));
+	}
+
+	IGraphics::CQuadItem QuadItem(Center.x, Center.y, 5.0f * MapView()->MouseWorldScale(), 5.0f * MapView()->MouseWorldScale());
+	Graphics()->QuadsDraw(&QuadItem, 1);
+}
+
+void CEditor::DoQuadPivotInteraction(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int Index)
 {
 	enum
 	{
@@ -1532,9 +1578,6 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 	static ivec2 s_LastOffset; // Last offset, stored as static so we can use it to draw every frame
 
 	// get pivot
-	float CenterX = fx2f(pQuad->m_aPoints[4].x);
-	float CenterY = fx2f(pQuad->m_aPoints[4].y);
-
 	const bool IgnoreGrid = Input()->AltIsPressed();
 
 	auto &&GetDragOffset = [&]() -> ivec2 {
@@ -1545,14 +1588,6 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 		}
 		return ivec2(f2fx(Pos.x) - s_OriginalPosition.x, f2fx(Pos.y) - s_OriginalPosition.y);
 	};
-
-	// draw selection background
-	if(Map()->IsQuadSelected(Index))
-	{
-		Graphics()->SetColor(0, 0, 0, 1);
-		IGraphics::CQuadItem QuadItem(CenterX, CenterY, 7.0f * MapView()->MouseWorldScale(), 7.0f * MapView()->MouseWorldScale());
-		Graphics()->QuadsDraw(&QuadItem, 1);
-	}
 
 	if(Ui()->CheckActiveItem(pId))
 	{
@@ -1641,8 +1676,8 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 					for(int v = 0; v < 4; v++)
 					{
 						pCurrentQuad->m_aPoints[v] = s_vvRotatePoints[i][v];
-						Rotate(&pCurrentQuad->m_aPoints[4], &pCurrentQuad->m_aPoints[v], s_RotateAngle);
 					}
+					RotatePoints(pCurrentQuad->m_aPoints[4], pCurrentQuad->m_aPoints, 4, s_RotateAngle);
 				}
 
 				s_RotateAngle += Ui()->MouseDeltaX() * (Input()->ShiftIsPressed() ? 0.0001f : 0.002f);
@@ -1750,8 +1785,6 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 				s_PivotAlignments.clear();
 			}
 		}
-
-		Graphics()->SetColor(1, 1, 1, 1);
 	}
 	else if(Input()->KeyPress(KEY_R) && !Map()->m_vSelectedQuads.empty() && m_Dialog == DIALOG_NONE && CLineInput::GetActiveInput() == nullptr && !Ui()->IsPopupOpen())
 	{
@@ -1777,7 +1810,6 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 	{
 		m_pUiGotContext = pId;
 
-		Graphics()->SetColor(1, 1, 1, 1);
 		str_copy(m_aTooltip, "Left mouse button to move. Hold shift to move pivot. Hold alt to ignore grid. Shift+right click to delete.");
 
 		if(Ui()->MouseButton(0))
@@ -1809,26 +1841,12 @@ void CEditor::DoQuad(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer,
 			}
 		}
 	}
-	else
-		Graphics()->SetColor(0, 1, 0, 1);
-
-	IGraphics::CQuadItem QuadItem(CenterX, CenterY, 5.0f * MapView()->MouseWorldScale(), 5.0f * MapView()->MouseWorldScale());
-	Graphics()->QuadsDraw(&QuadItem, 1);
 }
 
-void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int QuadIndex, int V)
+void CEditor::DoQuadPointInteraction(int LayerIndex, const std::shared_ptr<CLayerQuads> &pLayer, CQuad *pQuad, int QuadIndex, int PointIndex)
 {
-	const void *pId = &pQuad->m_aPoints[V];
-	const vec2 Center = vec2(fx2f(pQuad->m_aPoints[V].x), fx2f(pQuad->m_aPoints[V].y));
+	const void *pId = &pQuad->m_aPoints[PointIndex];
 	const bool IgnoreGrid = Input()->AltIsPressed();
-
-	// draw selection background
-	if(Map()->IsQuadPointSelected(QuadIndex, V))
-	{
-		Graphics()->SetColor(0, 0, 0, 1);
-		IGraphics::CQuadItem QuadItem(Center.x, Center.y, 7.0f * MapView()->MouseWorldScale(), 7.0f * MapView()->MouseWorldScale());
-		Graphics()->QuadsDraw(&QuadItem, 1);
-	}
 
 	enum
 	{
@@ -1862,8 +1880,8 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 			{
 				if(distance_squared(s_MouseStart, Ui()->MousePos()) > 20.0f)
 				{
-					if(!Map()->IsQuadPointSelected(QuadIndex, V))
-						Map()->SelectQuadPoint(QuadIndex, V);
+					if(!Map()->IsQuadPointSelected(QuadIndex, PointIndex))
+						Map()->SelectQuadPoint(QuadIndex, PointIndex);
 
 					if(Input()->ShiftIsPressed())
 					{
@@ -1874,11 +1892,11 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 					{
 						s_Operation = OP_MOVEPOINT;
 						// Save original positions before moving
-						s_OriginalPoint = pQuad->m_aPoints[V];
+						s_OriginalPoint = pQuad->m_aPoints[PointIndex];
 						for(int Selected : Map()->m_vSelectedQuads)
 						{
 							for(int m = 0; m < 4; m++)
-								if(Map()->IsQuadPointSelected(Selected, m))
+								if(Map()->IsQuadCornerSelected(m))
 									PreparePointDrag(&pLayer->m_vQuads[Selected], Selected, m);
 						}
 					}
@@ -1899,7 +1917,7 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 				{
 					for(int m = 0; m < 4; m++)
 					{
-						if(Map()->IsQuadPointSelected(Selected, m))
+						if(Map()->IsQuadCornerSelected(m))
 						{
 							DoPointDrag(&pLayer->m_vQuads[Selected], Selected, m, s_LastOffset);
 						}
@@ -1919,7 +1937,7 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 					CQuad *pSelectedQuad = &pLayer->m_vQuads[Selected];
 					for(int m = 0; m < 4; m++)
 					{
-						if(Map()->IsQuadPointSelected(Selected, m))
+						if(Map()->IsQuadCornerSelected(m))
 						{
 							// 0,2;1,3 - line x
 							// 0,1;2,3 - line y
@@ -1942,7 +1960,7 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 
 			// Axis
 			EAxis Axis = GetDragAxis(s_LastOffset);
-			DrawAxis(Axis, s_OriginalPoint, pQuad->m_aPoints[V]);
+			DrawAxis(Axis, s_OriginalPoint, pQuad->m_aPoints[PointIndex]);
 
 			// Alignments
 			DrawPointAlignments(s_Alignments, s_LastOffset);
@@ -1960,7 +1978,7 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 						Map()->SelectQuad(QuadIndex);
 
 					m_PointPopupContext.m_pEditor = this;
-					m_PointPopupContext.m_SelectedQuadPoint = V;
+					m_PointPopupContext.m_SelectedQuadPoint = PointIndex;
 					m_PointPopupContext.m_SelectedQuadIndex = Map()->FindSelectedQuadIndex(QuadIndex);
 					dbg_assert(m_PointPopupContext.m_SelectedQuadIndex >= 0, "Selected quad index not found for quad point popup");
 					Ui()->DoPopupMenu(&m_PointPopupContext, Ui()->MouseX(), Ui()->MouseY(), 120, 75, &m_PointPopupContext, PopupPoint);
@@ -1975,9 +1993,9 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 				if(s_Operation == OP_SELECT)
 				{
 					if(Input()->ShiftIsPressed())
-						Map()->ToggleSelectQuadPoint(QuadIndex, V);
+						Map()->ToggleSelectQuadPoint(QuadIndex, PointIndex);
 					else
-						Map()->SelectQuadPoint(QuadIndex, V);
+						Map()->SelectQuadPoint(QuadIndex, PointIndex);
 				}
 
 				if(s_Operation == OP_MOVEPOINT)
@@ -1993,14 +2011,11 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 				Ui()->SetActiveItem(nullptr);
 			}
 		}
-
-		Graphics()->SetColor(1, 1, 1, 1);
 	}
 	else if(Ui()->HotItem() == pId)
 	{
 		m_pUiGotContext = pId;
 
-		Graphics()->SetColor(1, 1, 1, 1);
 		str_copy(m_aTooltip, "Left mouse button to move. Hold shift to move the texture. Hold alt to ignore grid.");
 
 		if(Ui()->MouseButton(0))
@@ -2016,15 +2031,10 @@ void CEditor::DoQuadPoint(int LayerIndex, const std::shared_ptr<CLayerQuads> &pL
 
 			Ui()->SetActiveItem(pId);
 
-			if(!Map()->IsQuadPointSelected(QuadIndex, V))
-				Map()->SelectQuadPoint(QuadIndex, V);
+			if(!Map()->IsQuadPointSelected(QuadIndex, PointIndex))
+				Map()->SelectQuadPoint(QuadIndex, PointIndex);
 		}
 	}
-	else
-		Graphics()->SetColor(1, 0, 0, 1);
-
-	IGraphics::CQuadItem QuadItem(Center.x, Center.y, 5.0f * MapView()->MouseWorldScale(), 5.0f * MapView()->MouseWorldScale());
-	Graphics()->QuadsDraw(&QuadItem, 1);
 }
 
 void CEditor::DoQuadEnvelopes(const CLayerQuads *pLayerQuads)
@@ -2135,7 +2145,11 @@ void CEditor::DoQuadEnvelopes(const CLayerQuads *pLayerQuads)
 			const vec2 Offset = vec2(fx2f(EnvPoint.m_aValues[0]), fx2f(EnvPoint.m_aValues[1]));
 			const float Rotation = fx2f(EnvPoint.m_aValues[2]) / 180.0f * pi;
 
-			const float Alpha = (Map()->m_SelectedQuadEnvelope == pQuad->m_PosEnv && Map()->IsEnvPointSelected(PointIndex)) ? 0.65f : 0.35f;
+			const float Alpha =
+				((Map()->m_SelectedQuadEnvelope == pQuad->m_PosEnv && Map()->m_SelectedQuadEnvelopePoint == (int)PointIndex) ||
+					(m_EnvelopeEditor.IsPointOperationActive() && Map()->m_SelectedEnvelope == pQuad->m_PosEnv && Map()->IsEnvPointSelected(PointIndex))) ?
+					0.65f :
+					0.35f;
 			Graphics()->SetColor4(
 				ColorRGBA(pQuad->m_aColors[0].r, pQuad->m_aColors[0].g, pQuad->m_aColors[0].b, pQuad->m_aColors[0].a).Multiply(1.0f / 255.0f).WithMultipliedAlpha(Alpha),
 				ColorRGBA(pQuad->m_aColors[1].r, pQuad->m_aColors[1].g, pQuad->m_aColors[1].b, pQuad->m_aColors[1].a).Multiply(1.0f / 255.0f).WithMultipliedAlpha(Alpha),
@@ -2144,19 +2158,17 @@ void CEditor::DoQuadEnvelopes(const CLayerQuads *pLayerQuads)
 
 			const CPoint *pPoints;
 			CPoint aRotated[4];
-			if(Rotation != 0.0f)
-			{
-				std::copy_n(pQuad->m_aPoints, std::size(aRotated), aRotated);
-				for(auto &Point : aRotated)
-				{
-					Rotate(&pQuad->m_aPoints[4], &Point, Rotation);
-				}
-				pPoints = aRotated;
-			}
-			else
+			if(Rotation == 0.0f)
 			{
 				pPoints = pQuad->m_aPoints;
 			}
+			else
+			{
+				std::copy_n(pQuad->m_aPoints, std::size(aRotated), aRotated);
+				RotatePoints(pQuad->m_aPoints[4], aRotated, std::size(aRotated), Rotation);
+				pPoints = aRotated;
+			}
+
 			Graphics()->QuadsSetSubsetFree(
 				fx2f(pQuad->m_aTexcoords[0].x), fx2f(pQuad->m_aTexcoords[0].y),
 				fx2f(pQuad->m_aTexcoords[1].x), fx2f(pQuad->m_aTexcoords[1].y),
@@ -2217,6 +2229,13 @@ void CEditor::DoQuadEnvPoint(const CQuad *pQuad, CEnvelope *pEnvelope, int QuadI
 			Ui()->DisableMouseLock();
 			m_QuadEnvelopePointOperation = EQuadEnvelopePointOperation::NONE;
 			Ui()->SetActiveItem(nullptr);
+			Map()->m_SelectedQuadEnvelope = -1;
+			Map()->m_SelectedQuadEnvelopePoint = -1;
+		}
+		else
+		{
+			Map()->m_SelectedQuadEnvelope = pQuad->m_PosEnv;
+			Map()->m_SelectedQuadEnvelopePoint = PointIndex;
 		}
 
 		Graphics()->SetColor(ColorRGBA(1.0f, 1.0f, 1.0f, 1.0f));
@@ -2238,14 +2257,14 @@ void CEditor::DoQuadEnvPoint(const CQuad *pQuad, CEnvelope *pEnvelope, int QuadI
 				m_QuadEnvelopePointOperation = EQuadEnvelopePointOperation::MOVE;
 			}
 			Map()->SelectQuad(QuadIndex);
-			Map()->SelectEnvPoint(PointIndex);
 			Map()->m_SelectedQuadEnvelope = pQuad->m_PosEnv;
+			Map()->m_SelectedQuadEnvelopePoint = PointIndex;
 			Ui()->SetActiveItem(pPoint);
 		}
 		else
 		{
-			Map()->DeselectEnvPoints();
 			Map()->m_SelectedQuadEnvelope = -1;
+			Map()->m_SelectedQuadEnvelopePoint = -1;
 		}
 	}
 	else
@@ -2616,19 +2635,23 @@ void RenderShapePreview(CEditor *pEditor, const CUIRect &View, CEditorMap *pMap)
 	pEditor->Ui()->ClipDisable();
 }
 
-void CEditor::UpdateHotQuadPoint(const CLayerQuads *pLayer)
+void CEditor::UpdateHotQuadPoint(const CLayerQuads *pLayer, const std::vector<bool> &vQuadSelected)
 {
 	const vec2 MouseWorld = MapView()->MouseWorldPos();
+	const float Scale = MapView()->MouseWorldScale();
 
 	float MinDist = 500.0f;
 	const void *pMinPointId = nullptr;
+	bool MinSelected = false;
 
-	const auto UpdateMinimum = [&](vec2 Position, const void *pId) {
-		const float CurrDist = distance_squared(Position, MouseWorld) / (MapView()->MouseWorldScale() * MapView()->MouseWorldScale());
-		if(CurrDist < MinDist)
+	const auto UpdateMinimum = [&](vec2 Position, const void *pId, bool Selected) {
+		const float CurrDist = distance_squared(Position, MouseWorld) / (Scale * Scale);
+		// prefer points of selected quads when they overlap exactly.
+		if(CurrDist < MinDist || (CurrDist == MinDist && Selected && !MinSelected))
 		{
 			MinDist = CurrDist;
 			pMinPointId = pId;
+			MinSelected = Selected;
 			return true;
 		}
 		return false;
@@ -2636,6 +2659,9 @@ void CEditor::UpdateHotQuadPoint(const CLayerQuads *pLayer)
 
 	for(const CQuad &Quad : pLayer->m_vQuads)
 	{
+		const size_t QuadIndex = &Quad - pLayer->m_vQuads.data();
+		const bool QuadSelected = QuadIndex < vQuadSelected.size() && vQuadSelected[QuadIndex];
+
 		if(m_ShowEnvelopePreview &&
 			m_ActiveEnvelopePreview != EEnvelopePreview::NONE &&
 			Quad.m_PosEnv >= 0 &&
@@ -2644,16 +2670,16 @@ void CEditor::UpdateHotQuadPoint(const CLayerQuads *pLayer)
 			for(const auto &EnvPoint : Map()->m_vpEnvelopes[Quad.m_PosEnv]->m_vPoints)
 			{
 				const vec2 Position = vec2(fx2f(Quad.m_aPoints[4].x) + fx2f(EnvPoint.m_aValues[0]), fx2f(Quad.m_aPoints[4].y) + fx2f(EnvPoint.m_aValues[1]));
-				if(UpdateMinimum(Position, &EnvPoint) && Ui()->ActiveItem() == nullptr)
+				if(UpdateMinimum(Position, &EnvPoint, QuadSelected) && Ui()->ActiveItem() == nullptr)
 				{
-					Map()->m_CurrentQuadIndex = &Quad - pLayer->m_vQuads.data();
+					Map()->m_CurrentQuadIndex = (int)QuadIndex;
 				}
 			}
 		}
 
 		for(const auto &Point : Quad.m_aPoints)
 		{
-			UpdateMinimum(vec2(fx2f(Point.x), fx2f(Point.y)), &Point);
+			UpdateMinimum(vec2(fx2f(Point.x), fx2f(Point.y)), &Point, QuadSelected);
 		}
 	}
 
@@ -4101,8 +4127,7 @@ static std::vector<ivec2> ComputeOutlineCells(CEditorMap *pMap, int StartX, int 
 	for(int r = 0; r <= MAX_ANCHOR_RADIUS && WallX < 0; r++)
 	{
 		int BestDist = -1;
-		auto CheckWall = [&](int x, int y)
-		{
+		auto CheckWall = [&](int x, int y) {
 			if(!IsFillWall(pMap, x, y, true, true))
 				return;
 			const int dx = x - StartX, dy = y - StartY;
@@ -4135,8 +4160,7 @@ static std::vector<ivec2> ComputeOutlineCells(CEditorMap *pMap, int StartX, int 
 
 	int SeedX = -1, SeedY = -1;
 	int SeedDist = -1;
-	auto CheckSeed = [&](int x, int y)
-	{
+	auto CheckSeed = [&](int x, int y) {
 		if(IsFillWall(pMap, x, y, true, true))
 			return;
 		const int dx = x - StartX, dy = y - StartY;
@@ -4164,8 +4188,7 @@ static std::vector<ivec2> ComputeOutlineCells(CEditorMap *pMap, int StartX, int 
 		for(int r = 0; r <= MAX_ANCHOR_RADIUS && SeedX < 0; r++)
 		{
 			int BestDist = -1;
-			auto CheckFree = [&](int x, int y)
-			{
+			auto CheckFree = [&](int x, int y) {
 				if(IsFillWall(pMap, x, y, true, true))
 					return;
 				const int dx = x - StartX, dy = y - StartY;
@@ -4644,6 +4667,8 @@ void CEditor::RenderMenubar(CUIRect MenuBar)
 		Ui()->DoPopupMenu(&s_PopupMenuSettingsId, SettingsButton.x, SettingsButton.y + SettingsButton.h - 1.0f, 280.0f, 148.0f, this, PopupMenuSettings, PopupProperties);
 	}
 
+	MenuBar.VSplitLeft(5.0f, nullptr, &MenuBar);
+
 	CUIRect Info, Help, Close;
 	MenuBar.VSplitLeft(5.0f, nullptr, &MenuBar);
 	MenuBar.VSplitRight(15.0f, &MenuBar, &Close);
@@ -4721,7 +4746,7 @@ void CEditor::Render()
 	if(m_GuiActive)
 	{
 		View.HSplitTop(16.0f, &MenuBar, &View);
-		View.HSplitTop(ModernUiActive() ? 70.0f : 53.0f, &ToolBar, &View);
+		View.HSplitTop(70.0f, &ToolBar, &View);
 		View.VSplitLeft(m_ToolBoxWidth, &ToolBox, &View);
 
 		View.HSplitBottom(16.0f, &View, &StatusBar);
@@ -4947,7 +4972,6 @@ void CEditor::Render()
 		constexpr float PopupHeight = 150.0f;
 		Ui()->DoPopupMenu(&s_PopupEventId, Width / 2.0f - PopupWidth / 2.0f, Height / 2.0f - PopupHeight / 2.0f, PopupWidth, PopupHeight, this, PopupEvent);
 		m_PopupEventActivated = false;
-		m_PopupEventWasActivated = true;
 	}
 
 	if(m_PopupUnusedTeleportsActivated)
@@ -5629,9 +5653,6 @@ void CEditor::Init()
 	m_pStorage = Kernel()->RequestInterface<IStorage>();
 	m_pSound = Kernel()->RequestInterface<ISound>();
 	m_UI.Init(Kernel());
-	m_UI.SetPopupMenuClosedCallback([this]() {
-		m_PopupEventWasActivated = false;
-	});
 	m_UI.SetDispatchInputCallback([this](const IInput::CEvent &Event) {
 		OnInput(Event);
 	});

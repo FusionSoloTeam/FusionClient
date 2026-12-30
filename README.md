@@ -1,6 +1,6 @@
 # Fusion Client
 
-**Fusion Client 2.3** - a feature-packed DDNet client built on TClient 10.9.0 and DDNet 20.1.
+**Fusion Client 2.3** - a feature-packed DDNet client built on TClient 10.9.0 and DDNet 20.3.
 
 [Discord](https://discord.gg/V2shbmtqG7) - [GitHub](https://github.com/FusionSoloTeam/FusionClient)
 
@@ -28,6 +28,7 @@ Fusion features live in **Settings - Fusion** and **Settings - TClient**, plus t
 - **Improved anti-ping** - negative buffer, stable-direction optimism, uncertainty scale, interaction-radius-only mode, and smooth prediction margin.
 - **Lag smoothing** (`fc_lag_smooth*`) - glide smoothly after packet-loss stalls instead of snapping, with stall threshold, ease time, minimum jump and extrapolate-while-frozen options.
 - **Kill hold** (`fc_kill_hold`, `fc_kill_hold_ms`) - holding a `kill` bind only kills after the hold time; releasing early cancels it.
+- **Kill effects** (`fc_kill_effect*`) - when a tee dies by the kill bind or a death tile, a visual effect plays at the death: green portal (plus an exit portal at your spawn), jet strike (jet flies in, boom), falling anvil, or random each death. Optional other players / weapon kills, size, shake and color.
 - **Mouse and aim misc** - limit mouse to screen, scale max mouse distance, hammer rotates with cursor, cursor scale, and allow any resolution (`tc_allow_any_res`).
 
 ### Camera

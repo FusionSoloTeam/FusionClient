@@ -62,6 +62,7 @@
 #include "components/menu_background.h"
 #include "components/menus.h"
 #include "components/motd.h"
+#include "components/multiview.h"
 #include "components/nameplates.h"
 #include "components/particles.h"
 #include "components/players.h"
@@ -77,6 +78,7 @@
 #include "components/tclient/bindwheel.h"
 #include "components/tclient/chatbinds.h"
 #include "components/tclient/death_tracker.h"
+#include "components/tclient/kill_effects.h"
 #include "components/tclient/gradient.h"
 #include "components/tclient/custom_communities.h"
 #include "components/tclient/mod.h"
@@ -88,6 +90,7 @@
 #include "components/tclient/outlines.h"
 #include "components/tclient/platform_render.h"
 #include "components/tclient/above_below_player.h"
+#include "components/tclient/ai_redactor.h"
 #include "components/tclient/black_frost.h"
 #include "components/tclient/casino.h"
 #include "components/tclient/celestial_aura.h"
@@ -102,6 +105,9 @@
 #include "components/tclient/tclient.h"
 #include "components/tclient/trails.h"
 #include "components/tclient/translate.h"
+#include "components/tclient/event_pulses.h"
+#include "components/tclient/interactive_snow.h"
+#include "components/tclient/player_stats.h"
 #include "components/tclient/vignette.h"
 #include "components/tclient/react_bypass.h"
 #include "components/tclient/warlist.h"
@@ -116,7 +122,6 @@
 #include "components/tclient/hover_notification.h"
 #include "components/tclient/fast_practice.h"
 #include "components/tclient/gif_chat.h"
-#include "components/tooltips.h"
 #include "components/touch_controls.h"
 #include "components/voting.h"
 
@@ -223,6 +228,10 @@ public:
 	CFlow m_Flow;
 	CHud m_Hud;
 	CVignette m_Vignette;
+	CXenonBloom m_XenonBloom;
+	CPlayerStats m_PlayerStats;
+	CEventPulses m_EventPulses;
+	CInteractiveSnow m_InteractiveSnow;
 	CHudEditor m_HudEditor;
 	CImportantAlert m_ImportantAlert;
 	CDebugHud m_DebugHud;
@@ -237,6 +246,7 @@ public:
 	CTouchControls m_TouchControls;
 	CVoting m_Voting;
 	CSpectator m_Spectator;
+	CMultiView m_MultiView;
 
 	CPlayers m_Players;
 	CNamePlates m_NamePlates;
@@ -253,9 +263,6 @@ public:
 
 	CRaceDemo m_RaceDemo;
 	CGhost m_Ghost;
-
-	CTooltips m_Tooltips;
-
 	CLocalServer m_LocalServer;
 
 	CVcAnimatedAssets m_AnimatedAssets;
@@ -270,6 +277,7 @@ public:
 	CHoverNotification m_HoverNotification;
 	CAfkAura m_AFKAura;
 	CTranslate m_Translate;
+	CAiRedactor m_AiRedactor;
 	CPet m_Pet;
 	CCelestialAura m_CelestialAura;
 	CBlackFrost m_BlackFrost;
@@ -306,6 +314,7 @@ public:
 	CWeaponIdle m_WeaponIdle;
 	CFgfWeather m_FgfWeather;
 	CLightning m_Lightning;
+	CKillEffects m_KillEffects;
 	CHookWind m_HookWind;
 	CHookBlackHole m_HookBlackHole;
 	CHookMagic m_HookMagic;
@@ -1118,15 +1127,6 @@ public:
 	void UpdateLagStall();
 	vec2 LagSmoothPos(int ClientId, vec2 TargetPos, const CCharacterCore *pCore);
 
-	int m_MultiViewTeam;
-	float m_MultiViewPersonalZoom;
-	bool m_MultiViewShowHud;
-	bool m_MultiViewActivated;
-	bool m_aMultiViewId[MAX_CLIENTS];
-
-	void ResetMultiView();
-	int FindFirstMultiViewId();
-	void CleanMultiViewId(int ClientId);
 	int m_MapBestTimeSeconds;
 	int m_MapBestTimeMillis;
 	char m_aMapDescription[512];
@@ -1186,29 +1186,6 @@ private:
 	float m_LastDeadzone;
 	float m_LastFollowFactor;
 	bool m_LastDummyConnected;
-
-	bool InitMultiView(int Team);
-	void HandleMultiView();
-	bool IsMultiViewIdSet();
-	void CleanMultiViewIds();
-	float CalculateMultiViewMultiplier(vec2 TargetPos);
-	float CalculateMultiViewZoom(vec2 MinPos, vec2 MaxPos, float Vel);
-	float MapValue(float MaxValue, float MinValue, float MaxRange, float MinRange, float Value);
-
-	struct SMultiView
-	{
-		bool m_Solo;
-		bool m_IsInit;
-		bool m_Teleported;
-		bool m_aVanish[MAX_CLIENTS];
-		vec2 m_OldPos;
-		int m_OldPersonalZoom;
-		float m_SecondChance;
-		float m_OldCameraDistance;
-		float m_aLastFreeze[MAX_CLIENTS];
-	};
-
-	SMultiView m_MultiView;
 
 	void OnSaveCodeNetMessage(const CNetMsg_Sv_SaveCode *pMsg);
 	void StoreSave(const char *pTeamMembers, const char *pGeneratedCode) const;

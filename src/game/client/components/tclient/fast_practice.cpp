@@ -104,7 +104,8 @@ namespace
 	void CollectTrackedProjectiles(CGameWorld &World, int LocalClientId, int DummyClientId, std::vector<STrackedProjectile> &vOut)
 	{
 		vOut.clear();
-		for(auto *pProj = (CProjectile *)World.FindFirst(CGameWorld::ENTTYPE_PROJECTILE); pProj; pProj = (CProjectile *)pProj->TypeNext())
+		CGameWorld::CEntityIterator Iterator(&World, CGameWorld::ENTTYPE_PROJECTILE);
+		while(CProjectile *pProj = static_cast<CProjectile *>(Iterator.Next()))
 		{
 			const CProjectileData Data = pProj->GetData();
 			if(!IsTrackedExplosive(Data, LocalClientId, DummyClientId))
@@ -509,7 +510,8 @@ bool CFastPractice::HasPracticePickup(vec2 Pos, int Type, int Subtype)
 {
 	if(!Active())
 		return false;
-	for(auto *pPickup = (CPickup *)m_PracticePrevWorld.FindFirst(CGameWorld::ENTTYPE_PICKUP); pPickup; pPickup = (CPickup *)pPickup->NextEntity())
+	CGameWorld::CEntityIterator Iterator(&m_PracticePrevWorld, CGameWorld::ENTTYPE_PICKUP);
+	while(CPickup *pPickup = static_cast<CPickup *>(Iterator.Next()))
 	{
 		if(pPickup->Type() == Type && pPickup->Subtype() == Subtype && distance(pPickup->GetPos(), Pos) < 17.0f)
 			return true;
@@ -677,7 +679,8 @@ void CFastPractice::SpawnMapPickups(CGameWorld &World) const
 	for(const SMapPickup &Pickup : m_vMapPickups)
 	{
 		bool Exists = false;
-		for(auto *pPickup = (CPickup *)World.FindFirst(CGameWorld::ENTTYPE_PICKUP); pPickup; pPickup = (CPickup *)pPickup->NextEntity())
+		CGameWorld::CEntityIterator Iterator(&World, CGameWorld::ENTTYPE_PICKUP);
+		while(CPickup *pPickup = static_cast<CPickup *>(Iterator.Next()))
 		{
 			if(pPickup->Type() == Pickup.m_Type && pPickup->Subtype() == Pickup.m_Subtype && distance(pPickup->GetPos(), Pickup.m_Pos) < 17.0f)
 			{
@@ -733,28 +736,37 @@ void CFastPractice::RenderMapDoors()
 
 void CFastPractice::PrunePracticeWorld(CGameWorld &World) const
 {
-	for(CCharacter *pChar = (CCharacter *)World.FindFirst(CGameWorld::ENTTYPE_CHARACTER), *pCharNext = nullptr; pChar; pChar = pCharNext)
 	{
-		pCharNext = (CCharacter *)pChar->TypeNext();
-		const int ClientId = pChar->GetCid();
-		if(ClientId != m_EnableLocalClientId && ClientId != m_EnableDummyClientId)
-			pChar->Destroy();
+		CGameWorld::CEntityIterator Iterator(&World, CGameWorld::ENTTYPE_CHARACTER);
+		Iterator.AllowEntityRemoval();
+		while(CCharacter *pChar = static_cast<CCharacter *>(Iterator.Next()))
+		{
+			const int ClientId = pChar->GetCid();
+			if(ClientId != m_EnableLocalClientId && ClientId != m_EnableDummyClientId)
+				pChar->Destroy();
+		}
 	}
 
-	for(CProjectile *pProj = (CProjectile *)World.FindFirst(CGameWorld::ENTTYPE_PROJECTILE), *pProjNext = nullptr; pProj; pProj = pProjNext)
 	{
-		pProjNext = (CProjectile *)pProj->TypeNext();
-		const int Owner = pProj->GetOwner();
-		if(Owner >= 0 && Owner != m_EnableLocalClientId && Owner != m_EnableDummyClientId)
-			pProj->Destroy();
+		CGameWorld::CEntityIterator Iterator(&World, CGameWorld::ENTTYPE_PROJECTILE);
+		Iterator.AllowEntityRemoval();
+		while(CProjectile *pProj = static_cast<CProjectile *>(Iterator.Next()))
+		{
+			const int Owner = pProj->GetOwner();
+			if(Owner >= 0 && Owner != m_EnableLocalClientId && Owner != m_EnableDummyClientId)
+				pProj->Destroy();
+		}
 	}
 
-	for(CLaser *pLaser = (CLaser *)World.FindFirst(CGameWorld::ENTTYPE_LASER), *pLaserNext = nullptr; pLaser; pLaser = pLaserNext)
 	{
-		pLaserNext = (CLaser *)pLaser->TypeNext();
-		const int Owner = pLaser->GetOwner();
-		if(Owner >= 0 && Owner != m_EnableLocalClientId && Owner != m_EnableDummyClientId)
-			pLaser->Destroy();
+		CGameWorld::CEntityIterator Iterator(&World, CGameWorld::ENTTYPE_LASER);
+		Iterator.AllowEntityRemoval();
+		while(CLaser *pLaser = static_cast<CLaser *>(Iterator.Next()))
+		{
+			const int Owner = pLaser->GetOwner();
+			if(Owner >= 0 && Owner != m_EnableLocalClientId && Owner != m_EnableDummyClientId)
+				pLaser->Destroy();
+		}
 	}
 }
 
@@ -1988,13 +2000,15 @@ void CFastPractice::TickPracticeWorld()
 
 		if(Tick == FinalTickRegular)
 		{
-			for(auto *pPrevProj = (CProjectile *)m_PracticePrevWorld.FindFirst(CGameWorld::ENTTYPE_PROJECTILE); pPrevProj; pPrevProj = (CProjectile *)pPrevProj->TypeNext())
+			CGameWorld::CEntityIterator PrevIterator(&m_PracticePrevWorld, CGameWorld::ENTTYPE_PROJECTILE);
+			while(CProjectile *pPrevProj = static_cast<CProjectile *>(PrevIterator.Next()))
 			{
 				if(pPrevProj->m_DestroyTick >= 0)
 					continue;
 				const CProjectileData PrevData = pPrevProj->GetData();
 				bool Found = false;
-				for(auto *pCurProj = (CProjectile *)m_PracticeWorld.FindFirst(CGameWorld::ENTTYPE_PROJECTILE); pCurProj; pCurProj = (CProjectile *)pCurProj->TypeNext())
+				CGameWorld::CEntityIterator CurIterator(&m_PracticeWorld, CGameWorld::ENTTYPE_PROJECTILE);
+				while(CProjectile *pCurProj = static_cast<CProjectile *>(CurIterator.Next()))
 				{
 					const CProjectileData CurData = pCurProj->GetData();
 					if(SameProjectile(

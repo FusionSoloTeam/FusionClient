@@ -89,32 +89,14 @@ int net_addr_comp_noport(const NETADDR *a, const NETADDR *b);
  */
 void net_addr_str(const NETADDR *addr, char *string, int max_length, bool add_port);
 
-/**
- * Turns url string into a network address struct.
- * The url format is tw-0.6+udp://{ipaddr}[:{port}]
- * ipaddr: can be ipv4 or ipv6
- * port: is a optional internet protocol port
- *
- * This format is used for parsing the master server, be careful before changing it.
- *
- * Examples:
- *   tw-0.6+udp://127.0.0.1
- *   tw-0.6+udp://127.0.0.1:8303
- *
- * @ingroup Network-Address
- *
- * @param addr Address to fill in.
- * @param string String to parse.
- * @param host_buf Pointer to a buffer to write the host to.
- *                 It will include the port if one is included in the URL.
- *                 It can also be set to `nullptr` then it will be ignored.
- * @param host_buf_size Size of the host buffer or 0 if no host_buf pointer is given.
- *
- * @return `0` on success.
- * @return `> 0` if the input wasn't a valid DDNet URL,
- * @return `< 0` if the input is a valid DDNet URL but the host part was not a valid IPv4/IPv6 address
- */
+/** turns url string into a network address struct. the url format is {scheme}://{ipaddr}[:{port}] scheme: one of tw-0.6+udp, tw-0.7+udp, ddnet-20+ws and ddnet-20+wss ipaddr: can be ipv4 or ipv6 port: is a optional internet protocol port this format is used for parsing the master server, be careful before changing it. examples: tw-0.6+udp://127.0.0.1 tw-0.6+udp://127.0.0.1:8303 ddnet-20+ws://127.0.0.1:8303 ddnet-20+wss://127.0.0.1:8303 @ingroup Network-Address @param addr address to fill in. @param string string to parse. @param host_buf pointer to a buffer to write the host to. it will include the port if one is included in the url. it can also be set to `nullptr` then it will be ignored. @param host_buf_size size of the host buffer or 0 if no host_buf pointer is given. @return `0` on success. @return `> 0` if the input wasnt a valid ddnet url, @return `< 0` if the input is a valid ddnet url but the host part was not a valid ipv4/ipv6 address @remark the network types of the scheme are set in `addr->type`, e.g. `nettype_websocket_ipv4` for `ddnet-20+ws://` with an ipv4 address. they are also set when the host part is not an ipv4/ipv6 address, in which case both `nettype_websocket_ipv4` and `nettype_websocket_ipv6` are set for websocket schemes, as the address family is only known after resolving the hostname. use `net_addr_from_url_lookup` to resolve hostnames. */
 int net_addr_from_url(NETADDR *addr, const char *string, char *host_buf, size_t host_buf_size);
+
+/** turns a url or a plain address string into a network address struct, resolving hostnames. @ingroup Network-Address @param addr address to fill in. @param string url (see `net_addr_from_url`) or plain address to parse, either of which may contain a hostname instead of an ip address. @param types the types of ip that should be returned, see `net_host_lookup`. @return `true` on success. @remark the network types of the url scheme are applied to the resolved address, so the result can be used with `net_udp_send` etc. without further conversion. @remark strings with an unsupported url scheme are rejected instead of being resolved as hostnames. */
+bool net_addr_from_url_lookup(NETADDR *addr, const char *string, int types);
+
+/** turns a network address into a representative string with the url scheme of its type. addresses without a specific scheme, i.e. 0.6 addresses using udp, are formatted like `net_addr_str` does, for backward compatibility. @ingroup Network-Address @param addr address to turn into a string. @param string buffer to fill with the string, should be at least `netaddr_url_maxstrsize` bytes. @param max_length maximum size of the string. @param add_port whether to add the port to the string. @remark the string will always be null-terminated. */
+void net_addr_url_str(const NETADDR *addr, char *string, int max_length, bool add_port);
 
 /**
  * Checks if an address is local.
@@ -139,18 +121,16 @@ bool net_addr_is_local(const NETADDR *addr);
  */
 int net_addr_from_str(NETADDR *addr, const char *string);
 
-/**
- * Looks up the IP of a hostname.
- *
- * @ingroup Network-Address
- *
- * @param hostname Host name to look up.
- * @param addr The output address to write to.
- * @param types The type of IP that should be returned.
- *
- * @return `0` on success.
- */
+/** looks up the ip of a hostname. @ingroup Network-Address @param hostname host name to look up. @param addr the output address to write to. @param types the type of ip that should be returned. @return `0` on success. @remark the websocket types are ignored, as websockets are determined by the url scheme and not by the hostname. use `net_addr_from_url_lookup` to resolve websocket urls. */
 int net_host_lookup(const char *hostname, NETADDR *addr, int types);
+
+#if defined(CONF_PLATFORM_EMSCRIPTEN)
+/** selects whether websockets are opened as `wss` or `ws`. @ingroup Network-General @param secure whether to use `wss`. @remark emscripten tunnels all traffic through websockets, whose scheme is a single global setting instead of a per-socket one, so this affects all connections that are established afterwards. */
+void net_websocket_set_secure(bool secure);
+
+/** returns the default websocket scheme, which is determined by the protocol of the page, see `other/emscripten/index.html`. @ingroup Network-General @return whether `wss` is the default. */
+bool net_websocket_secure_default();
+#endif
 
 /**
  * Initializes network functionality.
@@ -249,15 +229,7 @@ int net_socket_read_wait(NETSOCKET sock, std::chrono::nanoseconds nanoseconds);
  * @ingroup Network
  */
 
-/**
- * Creates a UDP socket and binds it to a port.
- *
- * @ingroup Network-UDP
- *
- * @param bindaddr Address to bind the socket to.
- *
- * @return On success it returns an handle to the socket. On failure it returns `nullptr`.
- */
+/** creates a udp socket and binds it to a port. in case a port is already in use on any of the protocol families, the whole bind operation fails. otherwise, if binding at least one protocol family succeeds, the operation is treated as a success: the host may not support all protocol families. @ingroup Network-UDP @param bindaddr address to bind the socket to. @return on success it returns an handle to the socket. on failure it returns `nullptr`. */
 NETSOCKET net_udp_create(NETADDR bindaddr);
 
 /**
@@ -316,15 +288,7 @@ void net_udp_close(NETSOCKET sock);
  * @ingroup Network
  */
 
-/**
- * Creates a TCP socket.
- *
- * @ingroup Network-TCP
- *
- * @param bindaddr Address to bind the socket to.
- *
- * @return On success it returns an handle to the socket. On failure it returns `nullptr`.
- */
+/** creates a tcp socket. in case a port is already in use on any of the protocol families, the whole bind operation fails. otherwise, if binding at least one protocol family succeeds, the operation is treated as a success: the host may not support all protocol families. @ingroup Network-TCP @param bindaddr address to bind the socket to. @return on success it returns an handle to the socket. on failure it returns `nullptr`. */
 NETSOCKET net_tcp_create(NETADDR bindaddr);
 
 /**
