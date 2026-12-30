@@ -19,6 +19,10 @@ namespace
 {
 	constexpr float TEE_HALF = 28.0f;
 	constexpr float COL_WIDTH = 32.0f / INTERACTIVE_SNOW_COLS;
+	// render-side smoothing: repeated [1,2,1] blur passes over global columns (1px each)
+	constexpr int SNOW_SMOOTH_PASSES = 6;
+	constexpr int SNOW_PACKED_PASSES = 3;
+	constexpr int SNOW_SMOOTH_RADIUS = SNOW_SMOOTH_PASSES;
 	// exponential refill towards full depth while it keeps snowing
 	constexpr float REFILL_RATE = 0.07f;
 	// compacted/icy snow slowly relaxes back to fluffy snow
@@ -466,25 +470,78 @@ void CInteractiveSnow::OnRender()
 		constexpr int NUM_CELLS = 4;
 		Graphics()->TextureSet(m_SnowTexture);
 		Graphics()->QuadsBegin();
+
+		// blur heights over global columns incl. zero outside patches, so steps flatten and patch ends feather down to the tile surface
+		const int G0 = TileX0 * INTERACTIVE_SNOW_COLS - SNOW_SMOOTH_RADIUS;
+		const int G1 = (TileX1 + 1) * INTERACTIVE_SNOW_COLS - 1 + SNOW_SMOOTH_RADIUS;
+		const int NumCols = G1 - G0 + 1;
+		std::vector<float> aHeight(NumCols), aHeightTmp(NumCols), aPacked(NumCols), aPackedTmp(NumCols);
+		auto BlurPasses = [](std::vector<float> &Values, std::vector<float> &Tmp, int Passes) {
+			for(int Pass = 0; Pass < Passes; Pass++)
+			{
+				for(size_t i = 0; i < Values.size(); i++)
+				{
+					const float Left = Values[i > 0 ? i - 1 : i];
+					const float Right = Values[i + 1 < Values.size() ? i + 1 : i];
+					Tmp[i] = (Left + 2.0f * Values[i] + Right) * 0.25f;
+				}
+				Values.swap(Tmp);
+			}
+		};
+
 		for(int TileY = TileY0; TileY <= TileY1; TileY++)
 		{
-			for(int TileX = TileX0; TileX <= TileX1; TileX++)
+			std::fill(aHeight.begin(), aHeight.end(), 0.0f);
+			std::fill(aPacked.begin(), aPacked.end(), 0.0f);
+			const int Gx0 = FloorDiv(G0, INTERACTIVE_SNOW_COLS);
+			const int Gx1 = FloorDiv(G1, INTERACTIVE_SNOW_COLS);
+			for(int TileX = Gx0; TileX <= Gx1; TileX++)
 			{
 				const auto It = m_aTiles.find(TileKey(TileX, TileY));
 				if(It == m_aTiles.end())
 					continue;
 				const SSnowTile &Tile = It->second;
-				const int BaseCell = std::min(NUM_CELLS - 1, (int)(TileHash(TileX, TileY, 3) * NUM_CELLS));
-
 				for(int Col = 0; Col < INTERACTIVE_SNOW_COLS; Col++)
 				{
-					const float Height = Tile.m_aHeight[Col];
-					const float Packed = Tile.m_aPacked[Col];
-					const float RenderHeight = Height * MaxDepth * BaseShape(TileX, TileY, Col);
+					const int Idx = TileX * INTERACTIVE_SNOW_COLS + Col - G0;
+					if(Idx < 0 || Idx >= NumCols)
+						continue; // halo tile columns outside the sampled range
+					aHeight[Idx] = Tile.m_aHeight[Col] * MaxDepth * BaseShape(TileX, TileY, Col);
+					aPacked[Idx] = Tile.m_aPacked[Col];
+				}
+			}
+			BlurPasses(aHeight, aHeightTmp, SNOW_SMOOTH_PASSES);
+			BlurPasses(aPacked, aPackedTmp, SNOW_PACKED_PASSES);
+
+			for(int TileX = TileX0; TileX <= TileX1; TileX++)
+			{
+				// only draw on tiles that actually have snow, so the blur feather cannot overhang into the air next to the surface tile
+				if(m_aTiles.find(TileKey(TileX, TileY)) == m_aTiles.end())
+					continue;
+				const bool LeftSnow = m_aTiles.find(TileKey(TileX - 1, TileY)) != m_aTiles.end();
+				const bool RightSnow = m_aTiles.find(TileKey(TileX + 1, TileY)) != m_aTiles.end();
+				const int BaseCell = std::min(NUM_CELLS - 1, (int)(TileHash(TileX, TileY, 3) * NUM_CELLS));
+				const float YBase = TileY * 32.0f;
+				for(int Col = 0; Col < INTERACTIVE_SNOW_COLS; Col++)
+				{
+					const int Idx = TileX * INTERACTIVE_SNOW_COLS + Col - G0;
+					// taper inside the edge tile when the neighbouring tile has no snow, so the layer ends flush at the edge
+					float Taper = 1.0f;
+					if(!LeftSnow)
+					{
+						const float T = std::clamp((Col + 1) / (float)(SNOW_SMOOTH_RADIUS + 1), 0.0f, 1.0f);
+						Taper *= T * T * (3.0f - 2.0f * T);
+					}
+					if(!RightSnow)
+					{
+						const float T = std::clamp((INTERACTIVE_SNOW_COLS - Col) / (float)(SNOW_SMOOTH_RADIUS + 1), 0.0f, 1.0f);
+						Taper *= T * T * (3.0f - 2.0f * T);
+					}
+					const float RenderHeight = aHeight[Idx] * Taper;
 					if(RenderHeight < 0.6f)
 						continue;
 
-					const float Icy = Packed * 0.7f;
+					const float Icy = aPacked[Idx] * 0.7f;
 					const float R = mix(SnowColor.r, 0.55f, Icy);
 					const float G = mix(SnowColor.g, 0.70f, Icy);
 					const float B = mix(SnowColor.b, 0.90f, Icy);
@@ -493,7 +550,7 @@ void CInteractiveSnow::OnRender()
 					const float U0 = (BaseCell + (float)Col / INTERACTIVE_SNOW_COLS) / NUM_CELLS;
 					const float U1 = (BaseCell + (float)(Col + 1) / INTERACTIVE_SNOW_COLS) / NUM_CELLS;
 					Graphics()->QuadsSetSubset(U0, 0.0f, U1, 1.0f);
-					IGraphics::CQuadItem Quad(TileX * 32.0f + Col * COL_WIDTH, TileY * 32.0f - RenderHeight, COL_WIDTH, RenderHeight);
+					IGraphics::CQuadItem Quad(TileX * 32.0f + Col * COL_WIDTH, YBase - RenderHeight, COL_WIDTH, RenderHeight);
 					Graphics()->QuadsDrawTL(&Quad, 1);
 				}
 			}

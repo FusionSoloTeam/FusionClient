@@ -3118,6 +3118,8 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 		DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_FcChatLog, TCLocalize("Save chat to chatlog/ (logs older than a week are deleted)"), &g_Config.m_FcChatLog, &Column, LineSize);
 
 		Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
+		// finalize before the nested cute chat section pushes its own box, otherwise back() would resize the wrong box
+		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 		if(SectionEnabled(true, pSettingsSearch, {"cute chat", "uwu", "kawaii", "pet word", "soft sign", "cute", "stutter"}))
 		{
 			Column.HSplitTop(MarginBetweenSections, nullptr, &Column);
@@ -3166,8 +3168,6 @@ void CMenus::RenderTClientSettingsPage(CUIRect MainView, bool FusionPage)
 			Column.HSplitTop(MarginExtraSmall, nullptr, &Column);
 			s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 		}
-
-		s_SectionBoxes.back().h = Column.y - s_SectionBoxes.back().y;
 	}
 
 	if(SectionEnabled(true, pSettingsSearch, {"ai", "redactor", "redact", "privacy", "openai", "endpoint", "chat", "context", "tokens", "length"}))

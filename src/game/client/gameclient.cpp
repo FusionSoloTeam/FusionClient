@@ -163,10 +163,10 @@ void CGameClient::OnConsoleInit()
 					      &m_Casino, // Fusion
 					      &m_TeeTentacles, // Fusion (before m_Players so the arms emerge from under the tee)
 					      &m_Players,
-					      &m_EventPulses, // fusion
 						  &m_MovingTilesBackground, // TClient
 						  &m_FastPractice,
 						  &m_MapLayersForeground,
+					      &m_EventPulses, // fusion (above foreground tiles, otherwise the game layer covers the offset ghost copy)
 						  &m_CursorTrailForeground, // TClient
 						  &m_MovingTilesForeground, // TClient
 					      &m_InteractiveSnow, // fusion (above foreground tiles)

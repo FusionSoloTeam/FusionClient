@@ -31,7 +31,7 @@ extern const char *GIT_SHORTREV_HASH;
 
 #define FUSION_NAME "Fusion Client"
 #ifndef FUSION_VERSION
-#define FUSION_VERSION "2.4"
+#define FUSION_VERSION "2.4.1"
 #endif
 
 #endif

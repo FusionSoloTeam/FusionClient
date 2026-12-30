@@ -506,13 +506,8 @@ CUIRect CPlayerStats::GetHudEditorRect() const
 		{
 			if(!ColumnVisible(Column))
 				continue;
+			// mirror rendertable::measure: column width from the header and the actual formatted values
 			float ColW = TextRender()->TextWidth(FontSize, "000");
-			if(Column == COLUMN_TIME_ALIVE || Column == COLUMN_TIME_FROZEN)
-			{
-				char aBuf[16];
-				FormatTime(aBuf, sizeof(aBuf), 3599 * (int64_t)TickSpeed, TickSpeed);
-				ColW = std::max(ColW, TextRender()->TextWidth(FontSize, aBuf));
-			}
 			if(s_aHeaderIsIcon[Column])
 			{
 				TextRender()->SetFontPreset(EFontPreset::ICON_FONT);
@@ -521,6 +516,22 @@ CUIRect CPlayerStats::GetHudEditorRect() const
 			}
 			else
 				ColW = std::max(ColW, TextRender()->TextWidth(FontSize, ColumnHeader(Column)));
+			for(int i = 0; i < Num; i++)
+			{
+				char aBuf[32];
+				if(Column == COLUMN_TIME_ALIVE || Column == COLUMN_TIME_FROZEN)
+					FormatTime(aBuf, sizeof(aBuf), aLines[i].m_aValue[Column], TickSpeed);
+				else if(Column == COLUMN_PROGRESS)
+				{
+					if(aLines[i].m_aValue[Column] < 0)
+						str_copy(aBuf, "--", sizeof(aBuf));
+					else
+						str_format(aBuf, sizeof(aBuf), "%d%%", aLines[i].m_aValue[Column]);
+				}
+				else
+					str_format(aBuf, sizeof(aBuf), "%d", aLines[i].m_aValue[Column]);
+				ColW = std::max(ColW, TextRender()->TextWidth(FontSize, aBuf));
+			}
 			Width += 5.0f * MeasureScale + ColW;
 		}
 		return Width + 6.0f * MeasureScale;
@@ -533,8 +544,11 @@ CUIRect CPlayerStats::GetHudEditorRect() const
 	}
 	const float FontSize = 6.0f * Scale;
 	const float Height = 5.0f * Scale + (FontSize + 3.0f * Scale) * (Num + 1);
+	// rendertable clamps the position so the table stays on screen
+	const float X = std::clamp(Layout.m_X, 0.0f, std::max(0.0f, HudWidth - Width));
+	const float Y = std::clamp(Layout.m_Y, 0.0f, std::max(0.0f, HudHeight - Height));
 	Ui()->MapScreen();
-	return CUIRect{Layout.m_X, Layout.m_Y, Width, Height};
+	return CUIRect{X, Y, Width, Height};
 }
 
 void CPlayerStats::OnRender()

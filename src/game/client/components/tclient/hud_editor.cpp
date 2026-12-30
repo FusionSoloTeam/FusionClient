@@ -529,8 +529,20 @@ CHudEditor::SModuleVisual CHudEditor::GetModuleVisual(HudLayout::EModule Module)
 	const float Width = HudWidth();
 	const float Height = HudHeight();
 
+	// measure text under the hud canvas mapping (same as actual hud rendering), regardless of the current screen mapping (e.g. ui during hit tests)
+	const CScreenRect PrevScreen = Graphics()->GetScreen();
+	Graphics()->MapScreenToSize(Width, Height);
+
 	switch(Module)
 	{
+	case HudLayout::MODULE_SCORE:
+		Visual.m_Rect = GameClient()->m_Hud.GetScoreHudEditorRect();
+		Visual.m_Rounding = 5.0f;
+		break;
+	case HudLayout::MODULE_GAME_TIMER:
+		Visual.m_Rect = GameClient()->m_Hud.GetGameTimerHudEditorRect();
+		Visual.m_Rounding = 5.0f;
+		break;
 	case HudLayout::MODULE_MOVEMENT_INFO:
 		Visual.m_Rect = GameClient()->m_Hud.GetMovementInformationHudEditorRect();
 		Visual.m_Rounding = 5.0f;
@@ -620,6 +632,7 @@ CHudEditor::SModuleVisual CHudEditor::GetModuleVisual(HudLayout::EModule Module)
 	Visual.m_Rounding = std::clamp(Visual.m_Rounding, 2.0f, 12.0f);
 	Visual.m_Rect = ClampToBounds(Visual.m_Rect, Width, Height);
 	Visual.m_Corners = HudLayout::BackgroundCorners(IGraphics::CORNER_ALL, Visual.m_Rect.x, Visual.m_Rect.y, Visual.m_Rect.w, Visual.m_Rect.h, Width, Height);
+	Graphics()->MapScreen(PrevScreen);
 	return Visual;
 }
 

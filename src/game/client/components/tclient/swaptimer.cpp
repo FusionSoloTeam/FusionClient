@@ -218,9 +218,7 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_SWAP_TIMER, HudWidth, HudHeight);
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-	constexpr float BaseFontSize = 4.0f;
-	constexpr float MinFontSize = 5.0f;
-	const float MaxLabelWidth = HudWidth / 4.0f;
+	constexpr float FontSize = 4.0f; // matches onrender label font size
 
 	float MaxTextW = 0.0f;
 	for(const auto &Entry : m_vSwapList)
@@ -239,13 +237,7 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 		else
 			str_format(aBuf, sizeof(aBuf), "%s → %s. Exp %d", GameClient()->m_aClients[Entry.m_FromClientId].m_aName, GameClient()->m_aClients[Entry.m_ToClientId].m_aName, ExpTime);
 
-		float FontSize = std::max(BaseFontSize, MinFontSize);
-		float TextW = TextRender()->TextWidth(FontSize, aBuf);
-		while(TextW > MaxLabelWidth + 0.001f && FontSize > MinFontSize)
-		{
-			FontSize -= 1.0f;
-			TextW = TextRender()->TextWidth(FontSize, aBuf);
-		}
+		const float TextW = TextRender()->TextWidth(FontSize, aBuf);
 		MaxTextW = maximum(MaxTextW, TextW);
 	}
 	if(MaxTextW <= 0.0f)
@@ -256,9 +248,9 @@ CUIRect CSwapTimer::GetHudEditorRect() const
 
 	const int Count = (int)m_vSwapList.size();
 	const float BoxW = MaxTextW * Scale;
-	const float BoxH = (7.0f * Count - 1.0f) * Scale;
+	const float BoxH = 6.0f * Count * Scale; // onrender stacks 6-unit lines anchored at layout.m_y
 	const float BoxX = g_Config.m_FcEnableSwapTimerOnLeftSide ? Layout.m_X : Layout.m_X + (HudWidth / 4.0f) * Scale - BoxW;
-	const float BoxY = Layout.m_Y - (Count - 1) * Scale;
+	const float BoxY = Layout.m_Y;
 	CUIRect BoxRect = {BoxX, BoxY, BoxW, BoxH};
 	return BoxRect;
 }

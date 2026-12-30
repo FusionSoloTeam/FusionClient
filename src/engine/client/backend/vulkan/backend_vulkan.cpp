@@ -7968,6 +7968,9 @@ public:
 		Info.renderArea = Rect;
 		vkCmdBeginRenderPass(CommandBuffer, &Info, VK_SUBPASS_CONTENTS_INLINE);
 		vkCmdBindPipeline(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, Pipeline);
+		// invalidate the pipeline cache: this direct bind bypasses bindpipeline, so the next regular draw reusing the previously bound pipeline would skip the bind and run with this pass pipeline bound
+		for(auto &LastPipe : m_vLastPipeline)
+			LastPipe = VK_NULL_HANDLE;
 		const VkViewport Viewport{0.0f, 0.0f, (float)Extent.width, (float)Extent.height, 0.0f, 1.0f};
 		vkCmdSetViewport(CommandBuffer, 0, 1, &Viewport);
 		vkCmdSetScissor(CommandBuffer, 0, 1, &Rect);

@@ -1875,6 +1875,8 @@ void CHud::RenderKeystrokes()
 		TextRender()->Text(Key + Gap + (Key - W1) / 2.0f, CpsY, CpsFontSize, aCpsRmb, -1.0f);
 		TextRender()->TextColor(TextRender()->DefaultTextColor());
 	}
+
+	Graphics()->MapScreen(0.0f, 0.0f, m_Width, m_Height);
 }
 
 CUIRect CHud::GetKeystrokesHudEditorRect() const
@@ -2173,6 +2175,8 @@ void CHud::RenderFinishPrediction()
 		Graphics()->DrawRect(0.0f, 0.0f, BoxW, BoxH, Back, HudLayout::BackgroundCorners(IGraphics::CORNER_ALL, Layout.m_X, Layout.m_Y, BoxW * Scale, BoxH * Scale, m_Width, m_Height), 5.0f);
 	}
 	TextRender()->Text(2.0f, 2.0f, FontSize, aBuf, -1.0f);
+
+	Graphics()->MapScreen(0.0f, 0.0f, m_Width, m_Height);
 }
 
 CUIRect CHud::GetFinishPredictionHudEditorRect() const
@@ -2203,7 +2207,7 @@ CUIRect CHud::GetLastNotifyHudEditorRect() const
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
 	const float FontSize = (float)g_Config.m_TcNotifyWhenLastSize;
 	const float TextW = TextRender()->TextWidth(FontSize, g_Config.m_TcNotifyWhenLastText);
-	CUIRect Rect = {Layout.m_X, Layout.m_Y, TextW * Scale, FontSize * 1.4f * Scale};
+	CUIRect Rect = {Layout.m_X, Layout.m_Y, TextW * Scale, FontSize * Scale};
 	return Rect;
 }
 
@@ -2213,10 +2217,82 @@ CUIRect CHud::GetVoteHudEditorRect() const
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_VOTE, HudWidth, HudLayout::CANVAS_HEIGHT);
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
 	const bool Mini = g_Config.m_TcMiniVoteHud > 0;
-	const float BoxW = Mini ? 35.0f : 60.0f;
-	const float BoxH = Mini ? 17.5f : 19.0f;
-	CUIRect Rect = {Layout.m_X, Layout.m_Y, BoxW * Scale, BoxH * Scale};
-	return Rect;
+	const float ViewW = Mini ? 70.0f : 120.0f;
+	const float ViewH = Mini ? 35.0f : 38.0f;
+	// voting renders in ui pixel coords with mapscreen(-2x/s, 60-2y/s, ...) and the view at (0, 60); convert that extent to hud canvas coords
+	const float UiToHud = HudLayout::CANVAS_HEIGHT / maximum(Ui()->Screen()->h, 1.0f);
+	return {Layout.m_X * 2.0f * UiToHud, Layout.m_Y * 2.0f * UiToHud, ViewW * Scale * UiToHud, ViewH * Scale * UiToHud};
+}
+
+CUIRect CHud::GetScoreHudEditorRect() const
+{
+	if(!g_Config.m_ClShowhudScore || !GameClient()->m_Snap.m_pGameInfoObj || (GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_GAMEOVER))
+	{
+		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
+		return EmptyRect;
+	}
+
+	const auto Layout = HudLayout::Get(HudLayout::MODULE_SCORE, m_Width, m_Height);
+	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
+	const float ScoreRight = Layout.m_X + 100.0f * Scale;
+
+	if(GameClient()->IsTeamPlay() && GameClient()->m_Snap.m_pGameDataObj)
+	{
+		char aScoreTeam[2][16];
+		str_format(aScoreTeam[TEAM_RED], sizeof(aScoreTeam[TEAM_RED]), "%d", GameClient()->m_Snap.m_pGameDataObj->m_TeamscoreRed);
+		str_format(aScoreTeam[TEAM_BLUE], sizeof(aScoreTeam[TEAM_BLUE]), "%d", GameClient()->m_Snap.m_pGameDataObj->m_TeamscoreBlue);
+		const float ScoreWidthMax = std::max({TextRender()->TextWidth(14.0f, aScoreTeam[TEAM_RED], -1, -1.0f), TextRender()->TextWidth(14.0f, aScoreTeam[TEAM_BLUE], -1, -1.0f), TextRender()->TextWidth(14.0f, "100", -1, -1.0f)});
+		const float ImageSize = (GameClient()->m_Snap.m_pGameInfoObj->m_GameFlags & GAMEFLAG_FLAGS) ? 16.0f : 3.0f;
+		const float ContentW = ScoreWidthMax + ImageSize + 2 * 3.0f;
+		return {ScoreRight - ContentW * Scale, Layout.m_Y, ContentW * Scale, 38.0f * Scale};
+	}
+
+	const float ScoreWidthMax = std::max({m_aScoreInfo[0].m_ScoreTextWidth, m_aScoreInfo[1].m_ScoreTextWidth, TextRender()->TextWidth(14.0f, "10", -1, -1.0f)});
+	const float ContentW = ScoreWidthMax + 16.0f + 2 * 3.0f + 16.0f;
+	float Left = ScoreRight - ContentW * Scale;
+	for(int t = 0; t < 2; t++)
+	{
+		if(m_aScoreInfo[t].m_aPlayerNameText[0] != 0)
+		{
+			// names are drawn left-aligned ending at the box edge, extending past it for long names
+			const float NameW = TextRender()->TextWidth(8.0f, m_aScoreInfo[t].m_aPlayerNameText, -1, -1.0f);
+			const float NameLeftLocal = std::min(m_Width - NameW - 1.0f, m_Width - ContentW);
+			Left = std::min(Left, ScoreRight - (m_Width - NameLeftLocal) * Scale);
+		}
+	}
+	return {Left, Layout.m_Y, ScoreRight - Left, 46.0f * Scale};
+}
+
+CUIRect CHud::GetGameTimerHudEditorRect() const
+{
+	if(!g_Config.m_ClShowhudTimer || !GameClient()->m_Snap.m_pGameInfoObj || (GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_SUDDENDEATH))
+	{
+		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
+		return EmptyRect;
+	}
+
+	int Time = 0;
+	if(GameClient()->m_Snap.m_pGameInfoObj->m_TimeLimit && (GameClient()->m_Snap.m_pGameInfoObj->m_WarmupTimer <= 0))
+	{
+		Time = GameClient()->m_Snap.m_pGameInfoObj->m_TimeLimit * 60 - ((Client()->GameTick(g_Config.m_ClDummy) - GameClient()->m_Snap.m_pGameInfoObj->m_RoundStartTick) / Client()->GameTickSpeed());
+		if(GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_GAMEOVER)
+			Time = 0;
+	}
+	else if(GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_RACETIME)
+	{
+		Time = (Client()->GameTick(g_Config.m_ClDummy) + GameClient()->m_Snap.m_pGameInfoObj->m_WarmupTimer) / Client()->GameTickSpeed();
+	}
+	else
+	{
+		Time = (Client()->GameTick(g_Config.m_ClDummy) - GameClient()->m_Snap.m_pGameInfoObj->m_RoundStartTick) / Client()->GameTickSpeed();
+	}
+
+	char aBuf[32];
+	str_time((int64_t)Time * 100, ETimeFormat::DAYS, aBuf, sizeof(aBuf));
+	const float w = TextRender()->TextWidth(10.0f, aBuf, -1, -1.0f);
+	const auto Layout = HudLayout::Get(HudLayout::MODULE_GAME_TIMER, m_Width, m_Height);
+	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
+	return {Layout.m_X - w * Scale * 0.5f, Layout.m_Y, w * Scale, 10.0f * Scale};
 }
 
 int CHud::GetSpectatorCount() const
@@ -2773,10 +2849,146 @@ CUIRect CHud::GetPlayerStateHudEditorRect() const
 		return EmptyRect;
 	}
 
+	const int ClientId = GameClient()->m_Snap.m_SpecInfo.m_Active ? GameClient()->m_Snap.m_SpecInfo.m_SpectatorId : GameClient()->m_Snap.m_LocalClientId;
+	if(ClientId < 0 || ClientId >= MAX_CLIENTS)
+	{
+		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
+		return EmptyRect;
+	}
+
+	const CCharacterCore &pCharacter = GameClient()->m_aClients[ClientId].m_Predicted;
+	const CNetObj_Character &pPlayer = GameClient()->m_aClients[ClientId].m_RenderCur;
+
+	// mirror the jumps calculation in renderplayerstate
+	int TotalJumpsToDisplay = 0;
+	if(g_Config.m_ClShowhudJumpsIndicator)
+	{
+		if(GameClient()->m_Snap.m_aCharacters[ClientId].m_HasExtendedDisplayInfo)
+		{
+			const bool Grounded = Collision()->IsOnGround(vec2(pPlayer.m_X, pPlayer.m_Y), CCharacterCore::PhysicalSize());
+			int UsedJumps = pCharacter.m_JumpedTotal;
+			if(pCharacter.m_Jumps > 1)
+				UsedJumps += !Grounded;
+			else if(pCharacter.m_Jumps == 1)
+				UsedJumps = pPlayer.m_Jumped & 2;
+			else if(pCharacter.m_Jumps == -1)
+				UsedJumps = !Grounded;
+			if(pCharacter.m_EndlessJump && UsedJumps >= absolute(pCharacter.m_Jumps))
+				UsedJumps = absolute(pCharacter.m_Jumps) - 1;
+			TotalJumpsToDisplay = std::clamp(absolute(pCharacter.m_Jumps), 0, 10);
+		}
+		else
+		{
+			TotalJumpsToDisplay = std::clamp(absolute(GameClient()->m_Snap.m_aCharacters[ClientId].m_ExtendedData.m_Jumps), 0, 10);
+		}
+	}
+
+	// bounding box of the rows renderplayerstate actually draws, in local units relative to the layout anchor
+	float MinLeft = 0.0f, MinTop = 0.0f, MaxRight = 0.0f, MaxBottom = 0.0f;
+	bool Any = false;
+	auto IncludeRow = [&](float Left, float Top, float Right, float Bottom) {
+		if(!Any)
+		{
+			MinLeft = Left;
+			MinTop = Top;
+			MaxRight = Right;
+			MaxBottom = Bottom;
+			Any = true;
+		}
+		else
+		{
+			MinLeft = std::min(MinLeft, Left);
+			MinTop = std::min(MinTop, Top);
+			MaxRight = std::max(MaxRight, Right);
+			MaxBottom = std::max(MaxBottom, Bottom);
+		}
+	};
+
+	// weapons row (y = 0), x starts at 17 + initial offset in local coords
+	{
+		static constexpr float aWeaponWidth[NUM_WEAPONS] = {16, 12, 12, 12, 12, 12};
+		static constexpr float aWeaponInitialOffset[NUM_WEAPONS] = {-3, -4, -1, -1, -2, -4};
+		float RowLeft = 0.0f;
+		float SumWidth = 0.0f;
+		bool AnyWeapon = false;
+		for(int Weapon = 0; Weapon < NUM_WEAPONS; Weapon++)
+		{
+			if(!pCharacter.m_aWeapons[Weapon].m_Got)
+				continue;
+			if(!AnyWeapon)
+				RowLeft = 12.0f + aWeaponInitialOffset[Weapon]; // 17 + offset - anchor x (5)
+			SumWidth += aWeaponWidth[Weapon];
+			AnyWeapon = true;
+		}
+		if(AnyWeapon)
+			IncludeRow(RowLeft, 0.0f, RowLeft + SumWidth, 12.0f);
+	}
+
+	if(TotalJumpsToDisplay > 0)
+		IncludeRow(0.0f, 12.0f, TotalJumpsToDisplay * 12.0f, 24.0f);
+
+	const float CapabilitiesTop = 12.0f + (TotalJumpsToDisplay > 0 ? 12.0f : 0.0f);
+	int NumCapabilities = 0;
+	if(pCharacter.m_EndlessJump)
+		NumCapabilities++;
+	if(pCharacter.m_EndlessHook)
+		NumCapabilities++;
+	if(pCharacter.m_Jetpack)
+		NumCapabilities++;
+	if(pCharacter.m_HasTelegunGun && pCharacter.m_aWeapons[WEAPON_GUN].m_Got)
+		NumCapabilities++;
+	if(pCharacter.m_HasTelegunGrenade && pCharacter.m_aWeapons[WEAPON_GRENADE].m_Got)
+		NumCapabilities++;
+	if(pCharacter.m_HasTelegunLaser && pCharacter.m_aWeapons[WEAPON_LASER].m_Got)
+		NumCapabilities++;
+	if(NumCapabilities > 0)
+		IncludeRow(0.0f, CapabilitiesTop, NumCapabilities * 12.0f, CapabilitiesTop + 12.0f);
+
+	const float ProhibitedTop = CapabilitiesTop + (NumCapabilities > 0 ? 12.0f : 0.0f);
+	int NumProhibited = 0;
+	if(pCharacter.m_Solo)
+		NumProhibited++;
+	if(pCharacter.m_CollisionDisabled)
+		NumProhibited++;
+	if(pCharacter.m_HookHitDisabled)
+		NumProhibited++;
+	if(pCharacter.m_HammerHitDisabled)
+		NumProhibited++;
+	if(pCharacter.m_GrenadeHitDisabled && pCharacter.m_HasTelegunGun && pCharacter.m_aWeapons[WEAPON_GUN].m_Got)
+		NumProhibited++;
+	if(pCharacter.m_ShotgunHitDisabled && pCharacter.m_aWeapons[WEAPON_SHOTGUN].m_Got)
+		NumProhibited++;
+	if(pCharacter.m_GrenadeHitDisabled && pCharacter.m_aWeapons[WEAPON_GRENADE].m_Got)
+		NumProhibited++;
+	if(pCharacter.m_LaserHitDisabled && pCharacter.m_aWeapons[WEAPON_LASER].m_Got)
+		NumProhibited++;
+	if(NumProhibited > 0)
+		IncludeRow(0.0f, ProhibitedTop, NumProhibited * 12.0f, ProhibitedTop + 12.0f);
+
+	const float FreezeTop = ProhibitedTop + (NumProhibited > 0 ? 12.0f : 0.0f);
+	int NumModeFreeze = 0;
+	if(GameClient()->m_Snap.m_aCharacters[ClientId].m_HasExtendedDisplayInfo && GameClient()->m_Snap.m_aCharacters[ClientId].m_ExtendedData.m_Flags & CHARACTERFLAG_LOCK_MODE)
+		NumModeFreeze++;
+	if(GameClient()->m_Snap.m_aCharacters[ClientId].m_HasExtendedDisplayInfo && GameClient()->m_Snap.m_aCharacters[ClientId].m_ExtendedData.m_Flags & CHARACTERFLAG_PRACTICE_MODE)
+		NumModeFreeze++;
+	if(GameClient()->m_Snap.m_aCharacters[ClientId].m_HasExtendedDisplayInfo && GameClient()->m_Snap.m_aCharacters[ClientId].m_ExtendedData.m_Flags & CHARACTERFLAG_TEAM0_MODE)
+		NumModeFreeze++;
+	if(pCharacter.m_DeepFrozen)
+		NumModeFreeze++;
+	if(pCharacter.m_LiveFrozen)
+		NumModeFreeze++;
+	if(NumModeFreeze > 0)
+		IncludeRow(0.0f, FreezeTop, NumModeFreeze * 12.0f, FreezeTop + 12.0f);
+
+	if(!Any)
+	{
+		CUIRect EmptyRect = {0.0f, 0.0f, 0.0f, 0.0f};
+		return EmptyRect;
+	}
+
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_PLAYER_STATE, m_Width, m_Height);
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-	CUIRect BoxRect = {Layout.m_X, Layout.m_Y, 125.0f * Scale, 60.0f * Scale};
-	return BoxRect;
+	return {Layout.m_X + MinLeft * Scale, Layout.m_Y + MinTop * Scale, (MaxRight - MinLeft) * Scale, (MaxBottom - MinTop) * Scale};
 }
 
 CUIRect CHud::GetSpectatorCountHudEditorRect() const
@@ -2848,7 +3060,7 @@ CUIRect CHud::GetFpsPingHudEditorRect() const
 		BoxWidth = maximum(BoxWidth, TextRender()->TextWidth(12.0f, "0000"));
 	if(ShowPred)
 		BoxWidth = maximum(BoxWidth, TextRender()->TextWidth(12.0f, "0000 (0000)"));
-	const float BoxHeight = Showfps && ShowPred ? 37.0f : 17.0f;
+	const float BoxHeight = Showfps && ShowPred ? 27.0f : 12.0f;
 
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_FPS_PING, m_Width, m_Height);
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
@@ -2867,7 +3079,7 @@ CUIRect CHud::GetFrozenTextHudEditorRect() const
 	const float BoxWidth = TextRender()->TextWidth(10.0f, "00 / 00");
 	const auto Layout = HudLayout::Get(HudLayout::MODULE_FROZEN_TEXT, m_Width, m_Height);
 	const float Scale = std::clamp(Layout.m_Scale / 100.0f, 0.25f, 3.0f);
-	CUIRect BoxRect = {Layout.m_X - BoxWidth * Scale * 0.5f, Layout.m_Y, BoxWidth * Scale, 17.0f * Scale};
+	CUIRect BoxRect = {Layout.m_X - BoxWidth * Scale * 0.5f, Layout.m_Y, BoxWidth * Scale, 10.0f * Scale};
 	return BoxRect;
 }
 
